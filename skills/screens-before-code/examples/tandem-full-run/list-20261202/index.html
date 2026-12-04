@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tandem The List</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@500;700;800&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · feature page template (also fix sheets: PAGE.mode = 'fix').
+  How to use: copy this file to the page's folder, paste the app's stylesheet into #appcss (or set
+  PAGE.groundCss to the Ground's ground.css), then replace everything in the DATA block at the bottom.
+  Every section below the stage is drawn from data; a section with no data is hidden.
+  Read references/recipe.md for what each part is for.
+-->
+<style>
+/* Layout: header and Done when; the stage (journey left, the screen at its real size in the middle, notes
+   right); then rules, every state at once, research, flows, when it goes wrong, contract, build list,
+   planned against built, questions, not checked. Page chrome only: the app's look lives in #appcss. */
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5; --desk:#e6e9ef;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea; --part:#8a5a00; --part-bg:#fbefd2; --bad:#b42330; --bad-bg:#fbe7e9;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101216; --surface:#181b21; --ink:#eceef2; --muted:#9aa3b0; --line:#2b303a; --soft:#1f232b; --desk:#0b0d10;
+  --accent:#9d95ff; --accent-soft:#25234a; --ok:#5fd39b; --ok-bg:#12301f; --part:#f0c35c; --part-bg:#3a2d0c; --bad:#f0858f; --bad-bg:#3a1a1e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101216; --surface:#181b21; --ink:#eceef2; --muted:#9aa3b0; --line:#2b303a; --soft:#1f232b; --desk:#0b0d10;
+  --accent:#9d95ff; --accent-soft:#25234a; --ok:#5fd39b; --ok-bg:#12301f; --part:#f0c35c; --part-bg:#3a2d0c; --bad:#f0858f; --bad-bg:#3a1a1e; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600;letter-spacing:-.01em} h2{font-size:21px;font-weight:600}
+p{margin:0;max-width:68ch} a{color:var(--accent)}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.meta{color:var(--muted);font-size:13.5px}
+header{display:flex;flex-direction:column;gap:10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.done{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px 20px;display:grid;gap:6px}
+.done small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.done b{font-size:18px;font-weight:600;line-height:1.35;text-wrap:balance}
+.sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* stage */
+.stage{display:grid;grid-template-columns:230px auto minmax(0,1fr);gap:22px;align-items:start}
+.stage.wide{grid-template-columns:230px minmax(0,1fr)}
+.stage.wide .notes{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px}
+.stage.wide .notes>div:first-child{grid-column:1/-1}
+.journey{display:flex;flex-direction:column;gap:14px;max-height:720px;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+.jg{display:flex;flex-direction:column;gap:1px}
+.jg h3,.nrow h3,.gh,.shot>span{font-family:var(--body);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.jg h3{margin-bottom:4px}
+.jb{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:baseline;width:100%;padding:4px 8px 4px 4px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer}
+.jb span:first-child{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.jb:hover{background:var(--soft)}
+.jb[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.jb[aria-current="true"] span:first-child{color:var(--accent)}
+.jb.off span:last-child::after{content:" •";color:var(--bad)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mid{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:0;max-width:100%}
+.desk{padding:18px;border-radius:14px;background:var(--desk);max-width:100%;overflow:auto;display:flex;gap:16px;align-items:flex-start}
+.shot{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:none}
+.nav{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.nav button,.btn{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.nav button:hover,.btn:hover{background:var(--soft)}
+.btn.on,.btn.on:hover{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.nav output{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
+.notes{display:flex;flex-direction:column;gap:16px;min-width:0}
+.notes h2{font-size:24px}
+.nrow{display:flex;flex-direction:column;gap:4px}
+.nrow ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.plainbox{padding:12px 14px;border-radius:10px;background:var(--accent-soft);display:flex;flex-direction:column;gap:6px;font-size:15px}
+.plainbox b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;display:block}
+.plainbox .ex{color:var(--muted)}
+.qs .plainq{display:block;margin-top:4px}
+.qs .exq{display:block;color:var(--muted)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 26px;margin:0}
+.terms div{padding-top:8px;border-top:1px solid var(--line)}
+.terms dt{font-weight:600}
+.terms dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+.fitbar{display:flex;gap:6px}
+.ask{padding:9px 12px;border-radius:10px;background:var(--soft);font-size:14px;white-space:pre-wrap}
+.today{padding-left:11px;border-left:2px solid var(--line);color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--soft);font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.tag.real{background:var(--ok-bg);color:var(--ok)} .tag.ex{background:var(--part-bg);color:var(--part)} .tag.id,.tag.use{font-family:var(--mono);font-size:11.5px}
+.tag.proto{background:var(--accent-soft);color:var(--accent)}
+.open{padding:9px 12px;border-radius:10px;background:var(--part-bg);color:var(--part);font-size:13.5px}
+.proof{padding:9px 12px;border-radius:10px;background:var(--ok-bg);color:var(--ok);font-size:13.5px}
+.offbox{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+textarea{width:100%;min-height:54px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;resize:vertical}
+#jump{display:none;width:100%;max-width:360px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+/* phone chrome, drawn around the app's screen when PAGE.frame.device === 'phone' (a device, so its colours are fixed) */
+.phone{border-radius:50px;padding:11px;background:#0d0e10;box-shadow:0 0 0 1px #2a2d33 inset}
+.phone .glass{border-radius:40px;overflow:hidden;position:relative}
+.phone .island{position:absolute;top:11px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#000;z-index:3;pointer-events:none}
+/* sections */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 26px;margin:0;padding:0;list-style:none}
+.rules li{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.rules b{font-family:var(--display);font-weight:600;font-size:15px}
+.rules span{color:var(--muted)}
+.all{display:grid;grid-template-columns:repeat(auto-fill,var(--tile-w,300px));gap:26px 22px;justify-content:center}
+.tile{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:10px;max-width:100%}
+.tile>span{display:flex;gap:7px;align-items:baseline;font-size:13px;font-weight:600}
+.tile>span i{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--muted);font-weight:400}
+.tile .clip{overflow:hidden;border-radius:10px;pointer-events:none;max-width:100%}
+.tile .scaler{transform-origin:top left;display:flex;gap:16px}
+.gh{grid-column:1/-1;padding-top:6px;border-top:1px solid var(--line)}
+.flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.card .h{display:flex;gap:10px;align-items:baseline}
+.card .h em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--accent)}
+.card h3{font-family:var(--body);font-size:15px;font-weight:600}
+.card ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.id,td code{font-family:var(--mono);font-size:12px}
+td.id{color:var(--muted);white-space:nowrap}
+.grp td{background:var(--soft);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:7px 14px}
+.qs{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px;max-width:82ch}
+.qs .pick{display:block;margin-top:3px;color:var(--muted)}
+.qs .pick b{color:var(--accent);font-weight:600}
+.qs .decided{display:block;margin-top:3px;color:var(--ok)}
+.qs .ans{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:82ch;color:var(--muted)}
+.plain b{color:var(--ink);font-weight:600}
+.answerbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--accent-soft)}
+[hidden]{display:none!important}
+/* section tabs: stay at the top while scrolling, one per section that has content */
+.secnav{position:sticky;top:0;z-index:20;margin:0 -16px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a{flex:none;height:32px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:500;text-decoration:none;white-space:nowrap}
+.secnav a:hover{background:var(--soft)}
+.secnav a.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.secnav a small{font-family:var(--mono);font-size:11px;opacity:.7}
+.wrap>section,.wrap>.sec{scroll-margin-top:66px}
+/* state preview: a tile opens its state here, over the page, without moving the page */
+dialog.pv{border:0;border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:max-content;max-width:min(96vw,1180px);max-height:94vh;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+dialog.pv::backdrop{background:rgba(10,12,16,.6)}
+.pvh{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.pvh b{flex:1;min-width:0;font-family:var(--display);font-size:17px;font-weight:600}
+.pvh output{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:52px;text-align:center}
+.pvb{display:flex;gap:18px;padding:16px;overflow:auto;max-height:calc(94vh - 56px);align-items:flex-start}
+.pvs{background:var(--desk);border-radius:12px;padding:14px;flex:none}
+.pvs .scaler{transform-origin:top left;display:flex;gap:16px}
+.pvn{width:300px;flex:none;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.pvn ul{margin:0;padding-left:18px;display:grid;gap:3px}
+@media (max-width:760px){.pvb{flex-direction:column}.pvn{width:auto}}
+
+@media (max-width:980px){.stage,.stage.wide{grid-template-columns:minmax(0,1fr)}.stage.wide .notes{grid-column:auto}.stage .journey{display:none}#jump{display:block}.flows{grid-template-columns:1fr}}
+@media (max-width:520px){h1{font-size:26px}.desk{padding:8px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- The app's own stylesheet, pasted unchanged (or set PAGE.groundCss to the Ground's ground.css).
+     Applied only inside each drawn screen. Write each state's markup with the app's real class names.
+     `.app` is the screen root; `.app.dark` is set on the dark half of a light/dark pair.
+     The rules below are a stand-in: replace them. -->
+<script type="text/plain" id="appcss">
+/* Tandem Ground · direction B "the shop sprint", picked 2 Dec 2026.
+   Every Tandem page loads this. Tokens first, then the parts, by the names the pages use. */
+.app{
+  --paper:#FFFFFF; --ink:#0B0B0F; --mut:#5E5E66; --faint:#9A9AA2; --rule:#E2E2E6;
+  --acc:#2047FF;      /* the one blue: Send, Clear, Sam */
+  --warn:#FFE94A;     /* Not synced yet */
+  --bad:#E5312B;      /* something failed */
+  --ok:#0B0B0F;       /* ticked boxes are filled black */
+  --s1:4px; --s2:8px; --s3:14px; --s4:20px;   /* spacing */
+  --t-title:800 40px/1 Archivo,system-ui,sans-serif;
+  --t-head:800 20px/1.2 Archivo,system-ui,sans-serif;
+  --t-item:700 18px/1.3 Archivo,system-ui,sans-serif;
+  --t-body:500 15px/1.35 Archivo,system-ui,sans-serif;
+  --t-note:500 13px/1.3 Archivo,system-ui,sans-serif;
+  --t-label:800 13px/1 Archivo,system-ui,sans-serif;
+  background:var(--paper);color:var(--ink);font:var(--t-item);display:flex;flex-direction:column}
+.app.dark{--paper:#0B0B0F;--ink:#FFFFFF;--mut:#A6A6AE;--faint:#6E6E76;--rule:#26262C;--ok:#FFFFFF}
+/* phone chrome */
+.sb{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font:700 15px Archivo,sans-serif}
+.sbi{display:flex;gap:3px;align-items:center}.sbi i{width:4px;height:9px;background:var(--ink)}.sbi b{width:22px;height:11px;border:2px solid var(--ink);margin-left:5px}
+.home{height:34px;flex:none;display:flex;justify-content:center;align-items:center}.home::after{content:"";width:134px;height:5px;background:var(--ink)}
+/* title bar */
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding:14px var(--s4) 14px;border-bottom:3px solid var(--ink)}
+.title{font:var(--t-title);letter-spacing:-.03em}
+.back{font:var(--t-label);text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+/* people */
+.avs{display:flex;gap:var(--s1)}
+.av{width:30px;height:30px;display:grid;place-items:center;font:800 13px Archivo,sans-serif;background:var(--ink);color:var(--paper);flex:none}
+.av.s{background:var(--acc);color:#fff}.av.wait{background:var(--paper);border:2px dashed var(--ink);color:var(--ink)}.av.gone{background:var(--rule);color:var(--mut)}
+/* notices */
+.banner{margin:var(--s3) var(--s4) 0;padding:var(--s3) 0;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;gap:10px}
+.banner b{display:block;font:var(--t-head)}.banner span{font:var(--t-body);color:var(--mut)}
+.sync{margin:10px var(--s4) 0;padding:8px 10px;background:var(--warn);color:#0B0B0F;font:700 14px Archivo,sans-serif}
+.err{margin:10px var(--s4) 0;padding:8px 10px;background:var(--bad);color:#fff;font:700 14px Archivo,sans-serif}
+.toast{margin:0 var(--s4) 8px;padding:12px 14px;background:var(--ink);color:var(--paper);display:flex;justify-content:space-between;align-items:center;font:var(--t-body)}.toast u{text-decoration:none;color:#8FA4FF;font:var(--t-label);text-transform:uppercase;letter-spacing:.06em}
+/* buttons */
+.btn{align-self:flex-start;height:44px;padding:0 18px;border:0;background:var(--acc);color:#fff;font:800 15px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.04em;display:inline-flex;align-items:center;gap:8px}
+.btn.wide{align-self:stretch;justify-content:center;height:56px}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.line{background:none;border:2px solid var(--ink);color:var(--ink)}
+.btn.danger{background:var(--bad)}
+.link{font:var(--t-label);text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+/* the list */
+.list{flex:1;overflow:hidden;padding:0 var(--s4);display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:var(--s3);padding:15px 0;border-bottom:1.5px solid var(--rule)}
+.box{width:28px;height:28px;border:3px solid var(--ink);flex:none;display:grid;place-items:center;font:800 16px Archivo,sans-serif;color:var(--paper)}
+.nm{flex:1;display:flex;flex-direction:column;min-width:0}.nm b{font:var(--t-item)}.nm small{font:var(--t-note);color:var(--mut)}
+.qty{font:800 15px Archivo,sans-serif;color:var(--mut);margin-right:2px}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:18px 0 4px;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase}.sec u{text-decoration:none;color:var(--acc)}
+.item.done b{color:var(--faint);text-decoration:line-through;font-weight:500}.item.done .box{background:var(--ok);border-color:var(--ok)}
+.item.new{background:linear-gradient(90deg,rgba(32,71,255,.08),transparent 70%)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--s1);padding:0 var(--s4)}.empty b{font:800 30px/1.05 Archivo,sans-serif;letter-spacing:-.02em}.empty span{font:500 17px Archivo,sans-serif;color:var(--mut)}
+/* adding */
+.add{margin:10px var(--s4) 0;display:flex;align-items:center;background:var(--ink);color:var(--paper);height:56px;padding:0 6px 0 18px;flex:none}
+.field{flex:1;color:var(--faint);font:500 17px Archivo,sans-serif}.field.typed{color:var(--paper)}
+.caret{display:inline-block;width:2px;height:20px;background:var(--acc);vertical-align:middle;margin-left:1px}
+.go{width:44px;height:44px;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 20px Archivo,sans-serif}
+.kb{height:291px;flex:none;background:#D1D3D9;display:grid;grid-template-rows:repeat(4,1fr);gap:10px;padding:10px 4px 46px}
+.kb div{display:flex;gap:6px;justify-content:center}.kb i{flex:0 0 32px;height:42px;background:#fff;border-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+/* settings rows */
+.rows{display:flex;flex-direction:column;padding:0 var(--s4)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1.5px solid var(--rule);font:var(--t-item)}.row small{display:block;font:var(--t-note);color:var(--mut)}
+.tog{width:51px;height:31px;background:var(--acc);border-radius:999px;position:relative;flex:none}.tog::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff}
+.tog.off{background:var(--rule)}.tog.off::after{left:2px;right:auto}
+/* system pieces drawn as the system draws them */
+.sheet{margin-top:auto;background:#F2F2F7;border-radius:14px 14px 0 0;padding:14px 16px 30px;display:flex;flex-direction:column;gap:12px;font:400 15px -apple-system,system-ui,sans-serif;color:#000}
+.sheet .apps{display:flex;gap:18px}.sheet .apps i{width:56px;height:56px;border-radius:14px;background:#fff;display:block}
+.push{margin:8px 10px 0;padding:12px 14px;border-radius:20px;background:rgba(245,245,247,.92);font:400 14px -apple-system,system-ui,sans-serif;color:#000;display:flex;gap:10px}.push b{font-weight:600}.push .ico{width:38px;height:38px;border-radius:9px;background:#0B0B0F;color:#fff;display:grid;place-items:center;font:800 15px Archivo,sans-serif;flex:none}
+
+</script>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+  <div class="facts" id="facts"></div>
+  <p class="meta" id="links"></p>
+</header>
+
+<nav class="secnav" id="secnav" aria-label="Sections of this page"></nav>
+
+<section><div class="done"><small>Done when</small><b id="doneWhen"></b></div></section>
+
+<section class="answerbar" id="answerbar" hidden>
+  <span>Step through, press <b>This is off</b> on any state that is wrong, and answer the questions at the bottom.</span>
+  <button type="button" class="btn" id="copyAnswers">Copy answers</button><span class="meta" id="copyMsg" aria-live="polite"></span>
+</section>
+
+<section class="stage" id="secStage" aria-label="Every state, one by one">
+  <nav class="journey" id="journey" aria-label="States"></nav>
+  <div class="mid">
+    <select id="jump" aria-label="Go to a state"></select>
+    <div class="desk" id="desk"></div>
+    <div class="fitbar" id="fitbar" hidden><button type="button" class="btn on" id="fitBtn">Fit</button><button type="button" class="btn" id="realBtn">Real size</button></div>
+    <div class="nav"><button type="button" id="prev">‹ Back</button><output id="count"></output><button type="button" id="next">Next ›</button></div>
+  </div>
+  <div class="notes" id="notes" aria-live="polite"></div>
+</section>
+
+<section class="sec" id="secRules"><h2 id="rulesTitle">Rules every state follows</h2><ul class="rules" id="rules"></ul></section>
+
+<section class="sec" id="secAll">
+  <h2>Every state at once</h2>
+  <p class="meta">Side by side, to catch the state that does not match the rest. Press one to see it bigger, right here.</p>
+  <div class="all" id="all"></div>
+</section>
+
+<section class="sec" id="secResearch"><h2>How the good ones do it</h2>
+  <div class="scroll"><table><thead><tr><th>Product</th><th>What it gets right</th><th>What we take</th></tr></thead><tbody id="research"></tbody></table></div></section>
+
+<section class="sec" id="secFlows"><h2>The flows that must work</h2>
+  <p class="meta">The acceptance test. Walked by real input when built, and again by someone else.</p>
+  <div class="flows" id="flows"></div></section>
+
+<section class="sec" id="secWrong"><h2>When it goes wrong</h2>
+  <p class="meta">Every case ends in one plain sentence and a way forward. A failed step changes nothing.</p>
+  <div class="scroll"><table><thead><tr><th>What happens</th><th>What the person sees</th><th>What it does</th><th>State</th></tr></thead><tbody id="wrong"></tbody></table></div></section>
+
+<section class="sec" id="secContract"><h2>The contract</h2>
+  <div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Example</th><th>Notes</th></tr></thead><tbody id="contract"></tbody></table></div></section>
+
+<section class="sec" id="secBuild"><h2>What gets built</h2>
+  <p class="meta" id="buildNote"></p>
+  <div class="scroll"><table><thead><tr><th>Id</th><th>Piece</th><th>What it is</th><th>States</th><th>Tier</th></tr></thead><tbody id="build"></tbody></table></div></section>
+
+<section class="sec" id="secBuilt"><h2>Planned against built</h2>
+  <div class="scroll"><table><thead><tr><th>State</th><th>Built</th><th>Note</th></tr></thead><tbody id="built"></tbody></table></div></section>
+
+<section class="sec" id="secTerms"><h2>Words on this page</h2><p class="meta">Every technical word on this page, in plain language.</p><dl class="terms" id="terms"></dl></section>
+
+<section class="sec" id="secQs"><h2>Questions for you</h2><ol class="qs" id="questions"></ol></section>
+
+<section class="sec" id="secOpen"><h2>Still open, and not checked</h2><ul class="plain" id="notChecked"></ul></section>
+</div>
+
+<dialog class="pv" id="pv" aria-label="State preview">
+  <div class="pvh"><b id="pvTitle"></b><button type="button" class="btn" id="pvPrev" aria-label="Previous state">‹</button><output id="pvCount"></output><button type="button" class="btn" id="pvNext" aria-label="Next state">›</button><button type="button" class="btn" id="pvClose">Close</button></div>
+  <div class="pvb"><div class="pvs" id="pvScreen"></div><div class="pvn" id="pvNotes"></div></div>
+</dialog>
+
+<script>
+/* ======================= DATA: replace everything in this block ======================= */
+const PAGE={
+  eyebrow:'Tandem · The list · 2 Dec 2026 · a plan, nothing is built',
+  title:'Add something once, and it’s on both phones',
+  lede:'The heart of Tandem: adding an item, seeing it arrive on your flatmate’s phone, and ticking it off in the shop. Every state at iPhone size in the B look. Step through it and tell me the number of any state that is off.',
+  links:'<a href="../pages.html">All pages</a> · Next: <a href="../sync-20261203/index.html">keeping both phones the same</a> · Decisions: <a href="../decisions.md">32 decisions</a> · Look: <a href="../ground/index.html">the Ground</a> · Map: <a href="../map/index.html">screens 6–10 and 14</a>',
+  doneWhen:'Alex types “2 lemons” on one phone, Sam sees it on the other within a couple of seconds without asking, ticks it off in the shop with no signal, and both lists agree once the signal is back.',
+  mode:'feature',
+  frame:{w:390,h:844,device:'phone',label:'iPhone 390 × 844, light'},
+  pairs:false, widths:null, groundCss:'',
+  today:'Today, without Tandem',
+  rows:{ask:'You type',see:'What you see',press:'What you press'},
+  answers:false, realLabel:'Real content',
+  rulesTitle:'Rules every state follows'
+};
+const GROUPS=[['itself','The list itself'],['add','Adding, start to finish'],['shop','In the shop: ticking'],['both','Both of you at once'],['nothing','Answers that change nothing'],['stops','When it stops'],['android','On Android']];
+const STATES=[];
+const S=(id,group,title,notes,draw,before)=>STATES.push({id,group,title,...notes,draw,before});
+const SB=`<div class="sb"><span>9:41</span><span class="sbi"><i></i><i></i><i></i><b></b></span></div>`;
+const HOME=`<div class="home"></div>`;
+const topbar=(t,b)=>`<div class="top"><div class="title">${t||'Our list'}</div><div class="avs"><span class="av">${b==='sam'?'S':'A'}</span><span class="av s">${b==='sam'?'A':'S'}</span></div></div>`;
+const it=(n,w,note,done,cls,q)=>`<div class="item${done?' done':''}${cls?' '+cls:''}"><span class="box">${done?'✓':''}</span><span class="nm"><b>${q?`<span class="qty">${q}</span> `:''}${n}</b>${note?`<small>${note}</small>`:''}</span><span class="av ${w==='O'?'s':''}">${w==='O'?'S':'A'}</span></div>`;
+/* on Sam's phone the viewer is Sam: Sam is black, Alex is blue */
+const itS=(n,w,note,done,cls,q)=>`<div class="item${done?' done':''}${cls?' '+cls:''}"><span class="box">${done?'✓':''}</span><span class="nm"><b>${q?`<span class="qty">${q}</span> `:''}${n}</b>${note?`<small>${note}</small>`:''}</span><span class="av ${w==='O'?'s':''}">${w==='O'?'A':'S'}</span></div>`;
+const ADD=(t)=>`<div class="add"><span class="field${t?' typed':''}">${t?t+'<span class="caret"></span>':'Add an item, like “2 milk”'}</span><span class="go">↑</span></div>`;
+const KB=`<div class="kb"><div>${'<i></i>'.repeat(10)}</div><div>${'<i></i>'.repeat(9)}</div><div>${'<i></i>'.repeat(7)}</div><div><i style="flex-basis:220px"></i><i style="flex-basis:80px;background:#2047FF"></i></div></div>`;
+const BASE=()=>it('Oat milk','O','Sam added this',0,'','2')+it('Eggs','A')+it('Bread','O','Sam added this')+it('Washing-up liquid','A');
+
+S('waiting','itself','First open, before Sam joins',{
+  plain:'Your list is empty and Sam hasn’t joined yet. You can already add things; Sam will see them the moment they join.',
+  example:'Like writing on a fridge note before your flatmate moves in: it’s there waiting for them.',
+  see:['“Our list”, your black square and Sam’s dashed one.','“Waiting for Sam to join” with Send the link again.','An empty list that says what to do first.','The black add bar at the bottom.'],
+  press:'Type the first item, or send the link again.',
+  today:'You’d text Sam “we need milk” and hope they read it.', src:'example', ids:['LI-01'], uses:['.top','.av.wait','.banner','.empty','.add']},
+  ()=>`${SB}${topbar()}<div class="banner"><div><b>Waiting for Sam to join</b><span>Tandem works for you in the meantime.</span></div><button class="btn">Send the link again</button></div><div class="empty"><b>Nothing on the list yet</b><span>Type the first thing you need below.</span></div>${ADD()}${HOME}`);
+
+S('inuse','itself','The list in use',{
+  plain:'What you see most days: what’s needed, and a small square showing who added each thing.',
+  example:'Like a shared note where each line has the writer’s initial next to it.',
+  see:['Four items. Sam’s have a blue square, yours a black one.','“Sam added this” under Sam’s items.','No buttons except the add bar: the list is the screen.'],
+  press:'Tap a box to tick it, or type a new item.',
+  today:'A WhatsApp thread where “milk” is buried under twenty other messages.', src:'example', ids:['LI-02'], uses:['.item','.box','.av','.av.s']},
+  ()=>`${SB}${topbar()}<div class="list">${BASE()}</div>${ADD()}${HOME}`);
+
+S('typing','add','Typing an item',{
+  ask:'2 lemons',
+  plain:'You type what you need. A number at the start is read as the amount.',
+  example:'Typing “2 lemons” is the same as writing “lemons ×2” on paper.',
+  see:['The add bar shows what you typed, with the blue arrow.','The keyboard is up; the list stays visible above it.'],
+  press:'Enter, or the blue arrow.',
+  today:'Open WhatsApp, find Sam, type, send.', src:'example', ids:['LI-03'], uses:['.add','.field.typed','.kb']},
+  ()=>`${SB}${topbar()}<div class="list">${it('Oat milk','O','Sam added this',0,'','2')}${it('Eggs','A')}</div>${ADD('2 lemons')}${KB}`);
+
+S('added','add','Added: it’s on the list',{
+  plain:'Your item goes to the top, lightly highlighted, and the box clears so you can type the next one straight away.',
+  example:'Like a new line on a whiteboard that stays bold for a moment so you notice it.',
+  see:['“2 Lemons” at the top, with a faint blue glow and “just now”.','The add bar is empty again; the keyboard stays up for the next item.'],
+  press:'Type the next item, or swipe the keyboard away.',
+  today:'You don’t know if Sam saw your text.', src:'example', ids:['LI-03','LI-04'], uses:['.item.new','.qty']},
+  ()=>`${SB}${topbar()}<div class="list">${it('Lemons','A','You added this just now',0,'new','2')}${it('Oat milk','O','Sam added this',0,'','2')}${it('Eggs','A')}</div>${ADD()}${KB}`);
+
+S('arrives','add','On Sam’s phone: it arrives',{
+  plain:'A second or two later the lemons appear on Sam’s phone, at the top, marked as yours. On Sam’s phone, Sam is the black square and you are the blue one.',
+  example:'Like a message appearing in a chat, except it lands straight on the list.',
+  see:['Sam’s list with “2 Lemons” at the top: “Alex added this just now”.','Alex’s square is blue here, because on each phone the owner is black.'],
+  press:'Nothing: it just appears.',
+  today:'Sam has to open your text and remember it in the shop.', src:'example', ids:['LI-05'], uses:['.item.new','.av.s']},
+  ()=>`${SB}${topbar('Our list','sam')}<div class="list">${itS('Lemons','O','Alex added this just now',0,'new','2')}${itS('Oat milk','A','You added this',0,'','2')}${itS('Eggs','O')}</div>${ADD()}${HOME}`);
+
+S('push','add','On Sam’s phone: one bundled notification',{
+  plain:'If Sam isn’t in the app, their phone buzzes once with everything you added in the last minute, not once per item.',
+  example:'Like a waiter bringing all the drinks on one tray instead of one trip per glass.',
+  see:['A lock-screen notification: “Alex added lemons, coffee, rice”.','At most one a minute.'],
+  press:'Tap it to open the list.',
+  today:'Three separate WhatsApp buzzes.', src:'example', ids:['LI-06'], uses:['.push']},
+  ()=>`<div style="flex:1;background:linear-gradient(#26304d,#0f1220);display:flex;flex-direction:column"><div class="sb" style="color:#fff"><span>9:41</span><span></span></div><div style="text-align:center;color:#fff;font:300 76px/1 -apple-system,system-ui;margin-top:40px">9:41</div><div style="height:60px"></div><div class="push"><span class="ico">T</span><span><b>Tandem</b><br>Alex added lemons, coffee, rice</span></div></div>`);
+
+S('tick','shop','Ticking an item in the shop',{
+  plain:'Tap the box and the item drops into “Got it” at the bottom, with your initial on it. A black bar lets you undo for a few seconds.',
+  example:'Like crossing a line off a paper list, except you can un-cross it.',
+  see:['Eggs moved to “Got it”, crossed out, box filled black.','“Ticked Eggs · Undo” bar above the add bar.'],
+  press:'Undo, or keep shopping.',
+  today:'You cross it off a paper list Sam can’t see.', src:'example', ids:['LI-07'], uses:['.item.done','.sec','.toast']},
+  ()=>`${SB}${topbar()}<div class="list">${it('Oat milk','O','Sam added this',0,'','2')}${it('Bread','O','Sam added this')}${it('Washing-up liquid','A')}<div class="sec"><span>Got it · 1</span><u>Clear</u></div>${it('Eggs','A','You ticked this',1)}</div><div class="toast">Ticked Eggs<u>Undo</u></div>${ADD()}${HOME}`);
+
+S('undo','shop','Undo puts it back',{
+  plain:'Undo puts the item back exactly where it was, as if you never tapped it.',
+  example:'Like Ctrl+Z on a document.',
+  see:['Eggs back in the list, unticked, in its old place.','The undo bar is gone.'],
+  press:'Nothing more.',
+  today:'There’s nothing to undo on paper; you just write it again.', src:'example', ids:['LI-07'], uses:['.item']},
+  ()=>`${SB}${topbar()}<div class="list">${BASE()}</div>${ADD()}${HOME}`);
+
+S('clear','shop','Clearing “Got it”',{
+  plain:'When the shop is done, one tap on Clear empties “Got it” for both of you. You can still undo.',
+  example:'Like throwing away the old receipt once the shopping is put away.',
+  see:['“Got it” is gone; only what’s still needed remains.','“Cleared 3 items · Undo”.'],
+  press:'Undo, or nothing.',
+  today:'You throw the paper list away and start a new one.', src:'example', ids:['LI-08'], uses:['.toast']},
+  ()=>`${SB}${topbar()}<div class="list">${it('Washing-up liquid','A')}</div><div class="toast">Cleared 3 items<u>Undo</u></div>${ADD()}${HOME}`);
+
+S('conflict','both','Sam removes what you just ticked',{
+  plain:'You ticked milk in the shop at the same moment Sam removed it at home. The newest change wins, and the list says so instead of milk silently vanishing.',
+  example:'Like two people editing the same line on a shared doc: you see who changed it last.',
+  see:['A grey line where milk was: “Sam removed Oat milk just now”.','A Put back link.'],
+  press:'Put back, or nothing.',
+  open:'How long does “Sam removed this” stay before it fades? My pick: until you leave the list.',
+  today:'You both buy milk.', src:'example', ids:['LI-09'], proto:'logic', uses:['.item','.link']},
+  ()=>`${SB}${topbar()}<div class="list"><div class="item" style="color:var(--faint)"><span class="nm"><b style="font-weight:500">Sam removed Oat milk just now</b></span><span class="link">Put back</span></div>${it('Bread','O','Sam added this')}${it('Washing-up liquid','A')}</div>${ADD()}${HOME}`);
+
+S('same','both','You both add the same thing',{
+  plain:'You and Sam both add “milk” within a minute. Tandem keeps one line, not two, and says Sam wanted it too.',
+  example:'Like two people writing “milk” on the fridge note: you’d cross one out.',
+  see:['One “Milk” line: “You added this · Sam added it too”.'],
+  press:'Nothing.',
+  open:'Merge the two into one line? My pick: yes, when the names match exactly (ignoring capitals).',
+  today:'You both buy milk.', src:'example', ids:['LI-10'], proto:'logic', uses:['.item']},
+  ()=>`${SB}${topbar()}<div class="list">${it('Milk','A','You added this · Sam added it too')}${it('Bread','O','Sam added this')}${it('Washing-up liquid','A')}</div>${ADD()}${HOME}`);
+
+S('emptyenter','nothing','Enter with nothing typed',{
+  plain:'Pressing Enter on an empty box does nothing: no empty line, no error.',
+  example:'Like pressing a doorbell that isn’t wired up: nothing happens, and nothing breaks.',
+  see:['The list is unchanged.','The keyboard stays up.'],
+  press:'Type something, or swipe the keyboard away.',
+  today:'—', src:'example', ids:['LI-03'], uses:['.add']},
+  ()=>`${SB}${topbar()}<div class="list">${it('Oat milk','O','Sam added this',0,'','2')}${it('Eggs','A')}</div>${ADD()}${KB}`);
+
+S('quiet','nothing','Notifications off: it arrives silently',{
+  plain:'If Sam turned notifications off, the lemons still land on Sam’s list; Sam just isn’t buzzed.',
+  example:'Like a letter in the post box with the doorbell switched off.',
+  see:['Sam’s list with the new item, exactly as in state 5.','No buzz.'],
+  press:'Nothing.',
+  today:'—', src:'example', ids:['LI-06'], uses:['.item.new']},
+  ()=>`${SB}${topbar('Our list','sam')}<div class="list">${itS('Lemons','O','Alex added this just now',0,'new','2')}${itS('Oat milk','A','You added this',0,'','2')}</div>${ADD()}${HOME}`);
+
+S('offline','stops','No signal in the shop',{
+  plain:'You’re in a basement with no signal. Adding and ticking still work; a yellow bar says your changes will go across when the signal is back.',
+  example:'Like writing a letter on a plane and posting it when you land.',
+  see:['Yellow “Not synced yet” bar under the title.','Your ticks and new items look normal.'],
+  press:'Keep shopping.',
+  today:'Your WhatsApp message sits on one grey tick.', src:'example', ids:['LI-11'], uses:['.sync']},
+  ()=>`${SB}${topbar()}<div class="sync">Not synced yet · it goes across when you have signal</div><div class="list">${it('Oat milk','O','Sam added this',0,'','2')}${it('Bread','O','Sam added this')}<div class="sec"><span>Got it · 1</span><u>Clear</u></div>${it('Eggs','A','You ticked this',1)}</div>${ADD()}${HOME}`);
+
+S('back','stops','Signal back: it all goes across',{
+  plain:'When the signal returns, everything you did goes to Sam’s phone, and the yellow bar disappears.',
+  example:'Like a backlog of texts all sending at once when you leave the tunnel.',
+  see:['The yellow bar is gone.','Sam’s phone now shows your ticks.'],
+  press:'Nothing.',
+  today:'—', src:'example', ids:['LI-11'], uses:['.list']},
+  ()=>`${SB}${topbar()}<div class="list">${it('Oat milk','O','Sam added this',0,'','2')}${it('Bread','O','Sam added this')}<div class="sec"><span>Got it · 1</span><u>Clear</u></div>${it('Eggs','A','You ticked this',1)}</div>${ADD()}${HOME}`);
+
+S('down','stops','Tandem can’t be reached for a while',{
+  plain:'Your phone has signal, but Tandem’s server isn’t answering. Your list is safe on your phone and keeps working; it catches up when Tandem is back.',
+  example:'Like a post office that’s closed: you keep your letters until it opens.',
+  see:['Red bar: “Couldn’t reach Tandem · your list is safe on this phone”.','Adding and ticking still work.'],
+  press:'Nothing; it retries by itself.',
+  today:'—', src:'example', ids:['LI-12'], uses:['.err']},
+  ()=>`${SB}${topbar()}<div class="err">Couldn’t reach Tandem · your list is safe on this phone</div><div class="list">${BASE()}</div>${ADD()}${HOME}`);
+
+S('left','stops','Sam moved out',{
+  plain:'Sam left the list. You keep every item, Sam’s included, and can invite someone new.',
+  example:'Like a flatmate moving out and leaving the fridge note behind.',
+  see:['“Sam left the list” banner with Invite someone.','Sam’s items stay, now with a grey square.'],
+  press:'Invite someone, or keep using it alone.',
+  today:'—', src:'example', ids:['LI-13'], uses:['.banner','.av.gone']},
+  ()=>`${SB}<div class="top"><div class="title">Our list</div><div class="avs"><span class="av">A</span><span class="av wait">?</span></div></div><div class="banner"><div><b>Sam left the list</b><span>You keep everything. Invite someone new whenever you like.</span></div><button class="btn">Invite someone</button></div><div class="list">${it('Oat milk','A','Sam added this',0,'','2').replace('<span class="av ">A</span>','<span class="av gone">–</span>')}${it('Eggs','A')}</div>${ADD()}${HOME}`);
+
+S('formerdeleted','stops','A former flatmate deleted their account',{
+  plain:'If someone deletes their account, their items stay on your list, marked as added by a former flatmate.',
+  example:'Like a note in someone else’s handwriting after they’ve left: still useful, just unsigned.',
+  see:['“added by a former flatmate” under those items, with a grey square.'],
+  press:'Nothing.',
+  today:'—', src:'example', ids:['LI-13'], uses:['.av.gone']},
+  ()=>`${SB}<div class="top"><div class="title">Our list</div><div class="avs"><span class="av">A</span></div></div><div class="list"><div class="item"><span class="box"></span><span class="nm"><b><span class="qty">2</span> Oat milk</b><small>Added by a former flatmate</small></span><span class="av gone">–</span></div>${it('Eggs','A')}</div>${ADD()}${HOME}`);
+
+S('android','android','The list on Android',{
+  plain:'The same list on an Android phone. The look is the same; only the phone’s own bits differ.',
+  example:'Like the same newspaper printed on slightly different paper.',
+  see:['Same title, items and add bar.','Android’s status bar and gesture bar; the back gesture closes the keyboard.','Sign-in is with Google instead of Apple (Joining page).'],
+  press:'Same as on iPhone.',
+  today:'—', src:'example', ids:['LI-14'], uses:['.item','.add']},
+  ()=>`<div class="sb" style="height:36px;align-items:center;padding:0 22px"><span>9:41</span><span class="sbi"><i></i><i></i><b></b></span></div>${topbar()}<div class="list">${BASE()}</div>${ADD()}<div class="home" style="height:24px"></div>`);
+
+const RULES=[
+ ['You are always black','On every phone, the owner’s square is black and the flatmate’s is blue. So “mine” and “theirs” never need reading.'],
+ ['One way to add','The black bar at the bottom, always. No plus buttons, no forms.'],
+ ['Nothing vanishes silently','Every tick, clear and removal says who did it and can be undone or put back.'],
+ ['Who touched it last','Each item’s small line says who added, ticked or removed it.'],
+ ['Every notice says what happens next','Yellow: it will go across later. Red: it’s safe here and retrying. No notice ever just says “error”.'],
+ ['Big targets','Tick boxes and the add bar are big enough to hit with a thumb while pushing a trolley (at least 44 points).']];
+const RESEARCH=[
+ ['OurGroceries','Very fast to add and syncs quickly between two phones','The speed bar: adding must beat sending a text'],
+ ['AnyList','Shows who added what and keeps crossed-off items until cleared','“Got it” stays until someone clears it'],
+ ['Bring!','A single notification when the list changes, not one per item','Bundled notifications, one a minute']];
+const FLOWS=[
+ {id:'F1',title:'Add and see it on the other phone',steps:['Alex types “2 lemons” and presses Enter (3, 4).','Within about two seconds, Sam’s list shows it at the top, marked as Alex’s (5).','If Sam is out of the app, one notification arrives (6).']},
+ {id:'F2',title:'Tick in the shop, then clear',steps:['Sam taps Eggs; it moves to Got it with an Undo bar (7).','Sam taps Undo; Eggs is back (8). Taps it again.','At home, Clear empties Got it on both phones (9).']},
+ {id:'F3',title:'No signal, then signal',steps:['In the basement, the yellow bar shows; ticks still work (15).','Outside, the bar disappears and Alex’s phone shows the ticks (16).']},
+ {id:'F4',title:'Both change the same item',steps:['Alex ticks milk while Sam removes it (10).','Both phones agree on the newest change and say who made it; Put back restores it.']},
+ {id:'F5',title:'Speed',steps:['From Enter on one phone to the item showing on the other: under 2 seconds on normal signal, measured on two real phones.']}];
+const WRONG=[
+ ['No signal','Not synced yet · it goes across when you have signal','Keeps every change on the phone and sends it later','offline'],
+ ['Tandem’s server is down','Couldn’t reach Tandem · your list is safe on this phone','Keeps working on the phone, retries by itself','down'],
+ ['Two changes to one item at once','Sam removed Oat milk just now · Put back','The newest change wins; the older one is shown, not lost','conflict'],
+ ['The same item added twice','You added this · Sam added it too','Keeps one line','same'],
+ ['Flatmate left','Sam left the list · Invite someone','You keep every item','left']];
+const CONTRACT=[];
+const BUILD_NOTE='Pieces the build ticks. Every state maps to at least one. Tiers from MODELS.md.';
+const BUILD=[['Part 1 · the list on one phone'],['LI-01','Empty list, waiting for Sam','Banner, empty state','waiting','mid'],['LI-02','The list','Items, squares, who-line','inuse','mid'],['LI-03','The add bar','Type, Enter, amounts, empty Enter','typing emptyenter','mid'],['LI-04','New item highlight','Top of list, “just now”','added','mid'],['LI-07','Tick and undo','Got it section, undo bar','tick undo','mid'],['LI-08','Clear','Clear with undo','clear','mid'],['LI-14','Android','Same list, Android chrome','android','mid'],
+ ['Part 2 · two phones'],['LI-05','Arrives on the other phone','Live updates, viewer is black','arrives quiet','strongest'],['LI-06','Bundled notifications','At most one a minute','push quiet','mid'],['LI-09','Newest change wins','Removed-but-shown line, Put back','conflict','strongest'],['LI-10','Same item twice','Merge exact matches','same','strongest'],['LI-11','Offline and catching up','Yellow bar, queue, send later','offline back','strongest'],['LI-12','Server unreachable','Red bar, retry','down','mid'],['LI-13','Flatmate gone','Left / former flatmate','left formerdeleted','mid']];
+const BUILT={};
+const QUESTIONS=[
+ {id:'q1',q:'Dark mode in version 1?',plain:'Should Tandem turn dark when the phone is in dark mode?',example:'Like a room’s lights dimming at night.',pick:'Not in version 1. B is drawn light; dark comes after, using the dark colours already in the Ground.',decided:'3 Dec: not in version 1.'},
+ {id:'q2',q:'New items at the top?',plain:'Where does a new item land: top or bottom of the list?',example:'Top is like a pile where the newest is on top.',pick:'Top, so the person who added it sees it land, and the other person sees what’s new first.',decided:'3 Dec: new items land at the top.'},
+ {id:'q3',q:'Undo lasts 5 seconds?',plain:'How long the black Undo bar stays after a tick or clear.',example:'Like “Undo send” in email.',pick:'5 seconds, or until your next action.',decided:'3 Dec: 5 seconds, or until your next action.'},
+ {id:'q4',q:'Merge the same item added twice?',plain:'If you both add “milk”, keep one line?',example:'Crossing out the second “milk” on the fridge note.',pick:'Yes, when the names match exactly, ignoring capitals.',decided:'3 Dec: merged when the names match, ignoring capitals.'},
+ {id:'q5',q:'How long does “Sam removed this” stay?',plain:'The grey line that shows something was removed.',example:'Like a strikethrough that fades later.',pick:'Until you leave the list screen.',decided:'3 Dec: until you leave the list screen.'},
+ {id:'q6',q:'No buzz while the app is open?',plain:'If Sam has Tandem open, should their phone still buzz?',example:'You don’t need a doorbell if you’re standing at the door.',pick:'No buzz while the app is open; the item just appears.',decided:'3 Dec: no buzz while the app is open.'},
+ {id:'q7',q:'Prototype two phones before building?',plain:'Two phones changing the same item at once is hard to judge from pictures.',example:'Like testing a revolving door with two people before installing it.',pick:'Yes: a throwaway two-phone prototype of states 10, 11, 15 and 16 first, about an hour.',decided:'3 Dec: prototype states 10, 11, 15 and 16 on two phones before building.'}];
+const TERMS=[['Sync','Making both phones show the same list, by sending each change to the other.'],['Offline','Your phone has no internet connection right now.'],['Server','The computer on the internet that passes changes between the two phones.'],['Notification','The message that pops up on the lock screen.'],['Undo','Taking back the last thing you did.'],['Prototype','A quick throwaway version to try something before building it for real.']];
+const NOT_CHECKED=['<b>Speed is a target, not a measurement.</b> “Under 2 seconds” must be timed on two real phones (F5).','<b>The research rows</b> are from what these apps are known for, not re-checked today.','<b>The Android drawing</b> is the iPhone layout with Android’s bars; real Android spacing needs checking on a device.'];
+/* ===================================== END OF DATA ===================================== */
+
+
+(()=>{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KEY='sbc:'+location.pathname+':answers';
+const ANS=store.get(KEY)||{off:{},q:{}};
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;
+if(document.title==='FEATURE NAME')document.title=PAGE.title;
+$('lede').textContent=PAGE.lede;$('links').innerHTML=PAGE.links||'';$('doneWhen').textContent=PAGE.doneWhen;$('rulesTitle').textContent=PAGE.rulesTitle;
+const N=STATES.length,num=i=>String(i+1),idx=id=>STATES.findIndex(s=>s.id===id);
+const fix=PAGE.mode==='fix';
+const real=STATES.filter(s=>s.src==='real').length;
+$('facts').innerHTML=`<span><b>${N}</b> states</span><span><b>${GROUPS.length}</b> groups</span><span><b>${real}</b> with real content</span><span><b>${N-real}</b> with example content</span><span>${PAGE.frame.label||''}</span>${fix?'<span>Before and After</span>':''}`;
+/* the app's styles, sealed inside each drawn screen */
+const sheet=new CSSStyleSheet();sheet.replaceSync($('appcss').textContent);
+if(PAGE.groundCss){fetch(PAGE.groundCss).then(r=>r.ok?r.text():Promise.reject()).then(t=>{sheet.replaceSync(t);paintAll()}).catch(()=>{})}
+const size=s=>s.frame||PAGE.frame;
+function screen(s,dark,which,fo){
+  const f=fo||size(s),host=document.createElement('div'),root=host.attachShadow({mode:'open'});root.adoptedStyleSheets=[sheet];
+  const fn=which==='before'&&s.before?s.before:s.draw;
+  root.innerHTML=`<div class="app${dark?' dark':''}" style="width:${f.w}px;height:${f.h}px">${fn()}</div>`;
+  if(PAGE.frame.device==='phone'){const ph=document.createElement('div');ph.className='phone';ph.innerHTML=`<div class="glass" style="width:${f.w}px;height:${f.h}px"><div class="island"></div></div>`;ph.firstChild.append(host);return ph}
+  return host;
+}
+/* which screens a state shows: Before (fix mode), then light, or light and dark */
+function shots(s){const out=[];const b=fix&&s.before;
+  if(PAGE.widths){PAGE.widths.forEach(W=>out.push([W.label||W.w+' wide',false,'after',W]));return out}
+  if(b)out.push(['Before',false,'before']);
+  if(PAGE.pairs)out.push([b?'After · light':'Light',false,'after'],[b?'After · dark':'Dark',true,'after']);
+  else out.push([b?'After':'',false,'after']);
+  return out}
+let FIT=true;
+function drawInto(el,s,tile){el.innerHTML='';for(const [label,dark,which,W] of shots(s)){const w=document.createElement('div');w.className='shot';if(label){const l=document.createElement('span');l.textContent=label;w.append(l)}
+  const scr=screen(s,dark,which,W);
+  if(W&&!tile&&FIT&&W.w>600){const k=Math.min(1,500/W.w),box=document.createElement('div');box.style.cssText=`width:${Math.round(W.w*k)}px;height:${Math.round(W.h*k)}px;overflow:hidden`;scr.style.transform=`scale(${k})`;scr.style.transformOrigin='top left';box.append(scr);w.append(box)}else w.append(scr);
+  el.append(w)}}
+/* journey + picker */
+let cur=0;const J=$('journey'),jump=$('jump');
+GROUPS.forEach(([g,name])=>{
+  const el=document.createElement('div');el.className='jg';el.innerHTML=`<h3>${name}</h3>`;
+  const og=document.createElement('optgroup');og.label=name;
+  STATES.forEach((s,i)=>{if(s.group!==g)return;
+    const b=document.createElement('button');b.type='button';b.className='jb';b.dataset.i=i;b.innerHTML=`<span>${num(i)}</span><span>${s.title}</span>`;b.onclick=()=>go(i,true);el.append(b);
+    const o=document.createElement('option');o.value=i;o.textContent=`${num(i)} · ${s.title}`;og.append(o)});
+  J.append(el);jump.append(og)});
+jump.onchange=()=>go(+jump.value,true);
+const R=PAGE.rows||{};
+function notes(s,i){const g=(GROUPS.find(x=>x[0]===s.group)||['',''])[1];
+  const off=ANS.off[s.id];
+  $('notes').innerHTML=`<div><span class="eyebrow">${num(i)} of ${N} · ${g}</span><h2>${s.title}</h2></div>
+  ${s.plain?`<div class="plainbox"><div><b>In plain words</b>${s.plain}</div>${s.example?`<div class="ex"><b>For example</b>${s.example}</div>`:''}</div>`:''}
+  ${s.ask?`<div class="nrow"><h3>${R.ask||'You ask'}</h3><div class="ask">${s.ask}</div></div>`:''}
+  <div class="nrow"><h3>${R.see||'What you see'}</h3><ul>${(s.see||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  ${s.press?`<div class="nrow"><h3>${R.press||'What you press'}</h3><p>${s.press}</p></div>`:''}
+  <div class="nrow"><h3>${PAGE.today}</h3><p class="today">${s.today||'—'}</p></div>
+  ${s.open?`<div class="open"><b>Open:</b> ${s.open}</div>`:''}
+  ${s.proof?`<div class="proof"><b>Proven by:</b> ${s.proof}</div>`:''}
+  <div class="tags">${s.src==='real'?`<span class="tag real">${PAGE.realLabel}</span>`:'<span class="tag ex">Example content</span>'}${s.proto?`<span class="tag proto">Needs a prototype: ${s.proto}</span>`:''}${(s.ids||[]).map(x=>`<span class="tag id">${x}</span>`).join('')}${(s.uses||[]).map(x=>`<span class="tag use">${x}</span>`).join('')}</div>
+  ${PAGE.answers?`<div class="offbox"><button type="button" class="btn${off!=null?' on':''}" id="offBtn">${off!=null?'Marked off · undo':'This is off'}</button><textarea id="offTxt" placeholder="What is wrong with this state?" ${off==null?'hidden':''}>${off||''}</textarea></div>`:''}`;
+  if(PAGE.answers){const b=$('offBtn'),t=$('offTxt');
+    b.onclick=()=>{if(ANS.off[s.id]==null){ANS.off[s.id]=''}else{delete ANS.off[s.id]}store.set(KEY,ANS);notes(s,i);markOff();if(ANS.off[s.id]!=null)$('offTxt').focus()};
+    t.oninput=()=>{ANS.off[s.id]=t.value;store.set(KEY,ANS)}}
+}
+function markOff(){J.querySelectorAll('.jb').forEach(b=>b.classList.toggle('off',ANS.off[STATES[+b.dataset.i].id]!=null))}
+function go(i,setHash){cur=(i+N)%N;const s=STATES[cur];drawInto($('desk'),s);notes(s,cur);jump.value=cur;$('count').textContent=`${cur+1} / ${N}`;
+  J.querySelectorAll('.jb').forEach(b=>{const on=+b.dataset.i===cur;b.setAttribute('aria-current',on);if(on&&J.scrollHeight>J.clientHeight)b.scrollIntoView({block:'nearest'})});
+  if(setHash){try{history.replaceState(null,'','#'+s.id)}catch(e){location.hash=s.id}}}
+$('prev').onclick=()=>go(cur-1,true);$('next').onclick=()=>go(cur+1,true);
+document.addEventListener('keydown',e=>{if(e.composedPath().some(n=>['TEXTAREA','SELECT','INPUT'].includes(n.tagName)))return;
+  if(e.key==='ArrowRight')go(cur+1,true);if(e.key==='ArrowLeft')go(cur-1,true)});
+const fromHash=()=>{const i=idx(location.hash.slice(1));return i<0?0:i};
+addEventListener('hashchange',()=>{const i=idx(location.hash.slice(1));if(i>=0){go(i,false);document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'})}});
+/* every state at once: each tile holds the same screens as the stage, scaled to fit */
+const F=PAGE.frame,ch=F.device==='phone'?22:0,cnt=PAGE.widths?PAGE.widths.length:(fix&&STATES.some(s=>s.before)?1:0)+(PAGE.pairs?2:1);
+const natW=PAGE.widths?PAGE.widths.reduce((a,W)=>a+W.w,0)+16*(cnt-1):(F.w+ch)*cnt+16*(cnt-1),natH=(PAGE.widths?Math.max(...PAGE.widths.map(W=>W.h)):F.h+ch)+(cnt>1?24:0);
+const scale=Math.min(1,(cnt>1?520:300)/natW),tw=Math.round(natW*scale),th=Math.round(natH*scale);
+const all=$('all');all.style.setProperty('--tile-w',`min(${tw}px,100%)`);const tiles=[];
+GROUPS.forEach(([g,name])=>{const h=document.createElement('div');h.className='gh';h.textContent=name;all.append(h);
+  STATES.forEach((s,i)=>{if(s.group!==g)return;const t=document.createElement('button');t.type='button';t.className='tile';
+    t.innerHTML=`<span><i>${num(i)}</i>${s.title}</span><div class="clip" style="width:${tw}px;height:${th}px"><div class="scaler" style="transform:scale(${scale});width:${natW}px"></div></div>`;
+    t.onclick=()=>preview(i);all.append(t);tiles.push([t.querySelector('.scaler'),s])})});
+document.querySelector('.stage').classList.toggle('wide',natW>560||!!PAGE.widths);
+function paintAll(){tiles.forEach(([h,s])=>drawInto(h,s,true));go(cur,false)}
+if(PAGE.widths){$('fitbar').hidden=false;const fb=$('fitBtn'),rb=$('realBtn');fb.onclick=()=>{FIT=true;fb.classList.add('on');rb.classList.remove('on');go(cur,false)};rb.onclick=()=>{FIT=false;rb.classList.add('on');fb.classList.remove('on');go(cur,false)}}
+/* sections drawn from data; an empty one is hidden */
+const refLink=id=>{const i=idx(id);return i<0?id:`<a href="#${id}">${num(i)}</a>`};
+const refs=v=>String(v||'').split(/[\s,]+/).filter(Boolean).map(refLink).join(' ');
+const fill=(sec,el,html)=>{$(el).innerHTML=html;$(sec).hidden=!html};
+fill('secRules','rules',RULES.map(([b,t])=>`<li><b>${b}</b><span>${t}</span></li>`).join(''));
+fill('secResearch','research',RESEARCH.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join(''));
+fill('secFlows','flows',FLOWS.map(f=>`<div class="card"><div class="h"><em>${f.id}</em><h3>${f.title}</h3></div><ol>${f.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join(''));
+fill('secWrong','wrong',WRONG.map(([a,b,c,st])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td><td>${refs(st)}</td></tr>`).join(''));
+fill('secContract','contract',CONTRACT.map(([a,b,c,d])=>`<tr><td><code>${a}</code></td><td>${b}</td><td><code>${c}</code></td><td>${d||''}</td></tr>`).join(''));
+$('buildNote').textContent=BUILD_NOTE;
+fill('secBuild','build',BUILD.map(r=>r.length===1?`<tr class="grp"><td colspan="5">${r[0]}</td></tr>`:`<tr><td class="id">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${refs(r[3])}</td><td>${r[4]||''}</td></tr>`).join(''));
+fill('secBuilt','built',Object.keys(BUILT).length?STATES.map((s,i)=>{const b=BUILT[s.id];return `<tr><td>${num(i)} · ${s.title}</td><td>${b?(b[0]==='built'?'<span class="tag real">Built</span>':'<span class="tag ex">Different</span>'):'<span class="tag">Not yet</span>'}</td><td>${b&&b[1]||''}</td></tr>`}).join(''):'');
+fill('secTerms','terms',(typeof TERMS!=='undefined'?TERMS:[]).map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join(''));
+function qs(){fill('secQs','questions',QUESTIONS.map(q=>{const a=ANS.q[q.id]||{};
+  return `<li><b>${q.q}</b>${q.plain?`<span class="plainq">${q.plain}</span>`:''}${q.example?`<span class="exq">For example: ${q.example}</span>`:''}${q.decided?`<span class="decided">Decided, ${q.decided}</span>`:`<span class="pick"><b>My pick:</b> ${q.pick}</span>`}
+  ${PAGE.answers&&!q.decided?`<div class="ans"><button type="button" class="btn${a.v==='yes'?' on':''}" data-q="${q.id}" data-v="yes">Yes, take your pick</button><button type="button" class="btn${a.v==='else'?' on':''}" data-q="${q.id}" data-v="else">Something else</button></div>${a.v==='else'?`<textarea data-qt="${q.id}" placeholder="What would you like instead?">${a.t||''}</textarea>`:''}`:''}</li>`}).join(''));
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ANS.q[b.dataset.q]={...(ANS.q[b.dataset.q]||{}),v:b.dataset.v};store.set(KEY,ANS);qs()});
+  document.querySelectorAll('[data-qt]').forEach(t=>t.oninput=()=>{ANS.q[t.dataset.qt].t=t.value;store.set(KEY,ANS)})}
+qs();
+const opens=STATES.map((s,i)=>s.open?`<li><b>${num(i)} · ${s.title}.</b> ${s.open}</li>`:'').join('');
+$('notChecked').innerHTML=opens+NOT_CHECKED.map(x=>`<li>${x}</li>`).join('');
+/* answers: kept in this browser, and copied out as plain text */
+if(PAGE.answers){$('answerbar').hidden=false;markOff();
+  const fallback=t=>{let ta=$('copyFallback');if(!ta){ta=document.createElement('textarea');ta.id='copyFallback';$('answerbar').append(ta)}ta.value=t;ta.select()};
+  $('copyAnswers').onclick=()=>{const lines=[`Answers for: ${PAGE.title}`];
+    STATES.forEach((s,i)=>{if(ANS.off[s.id]!=null)lines.push(`State ${num(i)} (${s.title}) is off: ${ANS.off[s.id]||'(no note)'}`)});
+    QUESTIONS.forEach((q,i)=>{const a=ANS.q[q.id];if(a&&a.v)lines.push(`Q${i+1} ${q.q} — ${a.v==='yes'?'Yes, take your pick':'Something else: '+(a.t||'')}`)});
+    const text=lines.join('\n'),msg=m=>{$('copyMsg').textContent=m};
+    try{navigator.clipboard.writeText(text).then(()=>msg('Copied. Paste it into a message.'),()=>{fallback(text);msg('Select the text below and copy it.')})}catch(e){fallback(text);msg('Select the text below and copy it.')}}}
+/* section tabs: built from the sections that have content; a tab jumps straight to its section */
+(()=>{const nav=$('secnav');if(!nav)return;
+  const cnt=(id,sel)=>{const el=$(id);return el?el.querySelectorAll(sel).length:0};
+  const T=[['secStage','States',N],['secRules','Rules'],['secAll','All states'],['secResearch','Research'],['secFlows','Flows',cnt('flows','.card')],['secWrong','When it goes wrong'],['secContract','Contract'],['secBuild','What gets built'],['secBuilt','Planned vs built'],['secTerms','Words',cnt('terms','dt')],['secQs','Questions',QUESTIONS.filter(q=>!q.decided).length||null],['secOpen','Still open']];
+  const live=T.filter(([id])=>{const el=$(id);return el&&!el.hidden});
+  nav.innerHTML=live.map(([id,l,n])=>`<a href="#${id}" data-sec="${id}">${l}${n?` <small>${n}</small>`:''}</a>`).join('');
+  const navH=()=>nav.getBoundingClientRect().height;
+  const light=id=>nav.querySelectorAll('a').forEach(a=>{const on=a.dataset.sec===id;a.classList.toggle('on',on);
+    if(on){const l=a.offsetLeft-nav.offsetLeft,r=l+a.offsetWidth;if(l<nav.scrollLeft||r>nav.scrollLeft+nav.clientWidth)nav.scrollLeft=Math.max(0,l-16)}});
+  let held=null,heldT=0;
+  nav.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();const id=a.dataset.sec;
+    window.scrollTo({top:$(id).getBoundingClientRect().top+window.scrollY-navH()-10,behavior:'auto'});
+    held=id;clearTimeout(heldT);heldT=setTimeout(()=>{held=null},700);light(id)});
+  let raf=0;const pick=()=>{raf=0;if(held)return light(held);const line=navH()+24;let cur=live[0][0];
+    for(const [id] of live)if($(id).getBoundingClientRect().top<=line)cur=id;
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2)cur=live[live.length-1][0];light(cur)};
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(pick)},{passive:true});pick()})();
+/* preview: pressing a tile shows that state over the page; the page stays where it is */
+let pvAt=0;const pv=$('pv');
+function preview(i){pvAt=(i+N)%N;const s=STATES[pvAt],g=(GROUPS.find(x=>x[0]===s.group)||['',''])[1];
+  $('pvTitle').textContent=`${num(pvAt)} · ${s.title}`;$('pvCount').textContent=`${pvAt+1} / ${N}`;
+  const aw=Math.min(innerWidth*.96,1180)-(innerWidth>760?318:0)-60,ah=innerHeight*.94-56-60;
+  const k=Math.min(1,aw/natW,ah/natH),box=$('pvScreen');
+  box.innerHTML=`<div style="width:${Math.round(natW*k)}px;height:${Math.round(natH*k)}px;overflow:hidden"><div class="scaler" style="transform:scale(${k});width:${natW}px"></div></div>`;
+  drawInto(box.querySelector('.scaler'),s,true);
+  $('pvNotes').innerHTML=`<span class="eyebrow">${g}${k<1?` · shown at ${Math.round(k*100)}%`:' · real size'}</span>${s.plain?`<div class="plainbox"><div><b>In plain words</b>${s.plain}</div>${s.example?`<div class="ex"><b>For example</b>${s.example}</div>`:''}</div>`:''}${(s.see||[]).length?`<div class="nrow"><h3>${R.see||'What you see'}</h3><ul>${s.see.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${s.open?`<div class="open"><b>Open:</b> ${s.open}</div>`:''}`;
+  if(!pv.open)pv.showModal()}
+$('pvPrev').onclick=()=>preview(pvAt-1);$('pvNext').onclick=()=>preview(pvAt+1);$('pvClose').onclick=()=>pv.close();
+pv.addEventListener('click',e=>{if(e.target===pv)pv.close()});
+pv.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){preview(pvAt+1);e.preventDefault()}if(e.key==='ArrowLeft'){preview(pvAt-1);e.preventDefault()}e.stopPropagation()});
+new MutationObserver(paintAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintAll);
+paintAll();go(fromHash(),false);
+})();
+</script>
+</body>
+</html>

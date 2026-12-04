@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tandem Ground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@500;700;800&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · Ground template. Two modes:
+  - 'directions': a new app with no look. Three directions, each drawing the SAME two real screens.
+  - 'ground': the chosen look: colours, type, spacing and every component, drawn live from ground.css.
+  The look itself lives in each direction's css (directions mode) or in #groundcss / ground.css (ground mode).
+  Save the final look as ground.css beside this page: every feature page loads it.
+-->
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5; --desk:#e6e9ef;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--desk:#0b0d10;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--desk:#0b0d10;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600} h2{font-size:21px;font-weight:600} h3{font-size:16px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.meta{color:var(--muted);font-size:13.5px}
+header,.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dirs{display:grid;grid-template-columns:1fr;gap:22px}
+.dir{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;min-width:0}
+.dir .txt{display:flex;flex-direction:column;gap:10px}
+.dir .sw2{display:flex;flex-wrap:wrap;gap:6px}
+.dir .sw2 i{width:28px;height:28px;border-radius:8px;box-shadow:0 0 0 1px var(--line) inset}
+.phone{border-radius:44px;padding:9px;background:#0d0e10;flex:none}
+.phone .glass{border-radius:36px;overflow:hidden}
+.shotcap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+@media (max-width:860px){.dir{grid-template-columns:1fr}}
+.dir .k{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dir .k span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.desk{background:var(--desk);border-radius:12px;padding:16px;display:flex;gap:18px;justify-content:center;overflow-x:auto}
+.clip{overflow:hidden;border-radius:12px;flex:none}
+.scaler{transform-origin:top left}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:56px}
+.sw div{padding:8px 10px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.sw div b{display:block;color:var(--ink);font-family:var(--body);font-size:13px;font-weight:600}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.comp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.comp .live{border-radius:10px;overflow:hidden;min-height:90px;display:flex;box-shadow:0 0 0 1px var(--line) inset}
+.comp .live>div{flex:1;display:flex}
+.pair{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.pair figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.pair figcaption{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pair img{border-radius:12px;border:1px solid var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<script type="text/plain" id="groundcss">
+/* Tandem Ground · direction B "the shop sprint", picked 2 Dec 2026.
+   Every Tandem page loads this. Tokens first, then the parts, by the names the pages use. */
+.app{
+  --paper:#FFFFFF; --ink:#0B0B0F; --mut:#5E5E66; --faint:#9A9AA2; --rule:#E2E2E6;
+  --acc:#2047FF;      /* the one blue: Send, Clear, Sam */
+  --warn:#FFE94A;     /* Not synced yet */
+  --bad:#E5312B;      /* something failed */
+  --ok:#0B0B0F;       /* ticked boxes are filled black */
+  --s1:4px; --s2:8px; --s3:14px; --s4:20px;   /* spacing */
+  --t-title:800 40px/1 Archivo,system-ui,sans-serif;
+  --t-head:800 20px/1.2 Archivo,system-ui,sans-serif;
+  --t-item:700 18px/1.3 Archivo,system-ui,sans-serif;
+  --t-body:500 15px/1.35 Archivo,system-ui,sans-serif;
+  --t-note:500 13px/1.3 Archivo,system-ui,sans-serif;
+  --t-label:800 13px/1 Archivo,system-ui,sans-serif;
+  background:var(--paper);color:var(--ink);font:var(--t-item);display:flex;flex-direction:column}
+.app.dark{--paper:#0B0B0F;--ink:#FFFFFF;--mut:#A6A6AE;--faint:#6E6E76;--rule:#26262C;--ok:#FFFFFF}
+/* phone chrome */
+.sb{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font:700 15px Archivo,sans-serif}
+.sbi{display:flex;gap:3px;align-items:center}.sbi i{width:4px;height:9px;background:var(--ink)}.sbi b{width:22px;height:11px;border:2px solid var(--ink);margin-left:5px}
+.home{height:34px;flex:none;display:flex;justify-content:center;align-items:center}.home::after{content:"";width:134px;height:5px;background:var(--ink)}
+/* title bar */
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding:14px var(--s4) 14px;border-bottom:3px solid var(--ink)}
+.title{font:var(--t-title);letter-spacing:-.03em}
+.back{font:var(--t-label);text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+/* people */
+.avs{display:flex;gap:var(--s1)}
+.av{width:30px;height:30px;display:grid;place-items:center;font:800 13px Archivo,sans-serif;background:var(--ink);color:var(--paper);flex:none}
+.av.s{background:var(--acc);color:#fff}.av.wait{background:var(--paper);border:2px dashed var(--ink);color:var(--ink)}.av.gone{background:var(--rule);color:var(--mut)}
+/* notices */
+.banner{margin:var(--s3) var(--s4) 0;padding:var(--s3) 0;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;gap:10px}
+.banner b{display:block;font:var(--t-head)}.banner span{font:var(--t-body);color:var(--mut)}
+.sync{margin:10px var(--s4) 0;padding:8px 10px;background:var(--warn);color:#0B0B0F;font:700 14px Archivo,sans-serif}
+.err{margin:10px var(--s4) 0;padding:8px 10px;background:var(--bad);color:#fff;font:700 14px Archivo,sans-serif}
+.toast{margin:0 var(--s4) 8px;padding:12px 14px;background:var(--ink);color:var(--paper);display:flex;justify-content:space-between;align-items:center;font:var(--t-body)}.toast u{text-decoration:none;color:#8FA4FF;font:var(--t-label);text-transform:uppercase;letter-spacing:.06em}
+/* buttons */
+.btn{align-self:flex-start;height:44px;padding:0 18px;border:0;background:var(--acc);color:#fff;font:800 15px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.04em;display:inline-flex;align-items:center;gap:8px}
+.btn.wide{align-self:stretch;justify-content:center;height:56px}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.line{background:none;border:2px solid var(--ink);color:var(--ink)}
+.btn.danger{background:var(--bad)}
+.link{font:var(--t-label);text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+/* the list */
+.list{flex:1;overflow:hidden;padding:0 var(--s4);display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:var(--s3);padding:15px 0;border-bottom:1.5px solid var(--rule)}
+.box{width:28px;height:28px;border:3px solid var(--ink);flex:none;display:grid;place-items:center;font:800 16px Archivo,sans-serif;color:var(--paper)}
+.nm{flex:1;display:flex;flex-direction:column;min-width:0}.nm b{font:var(--t-item)}.nm small{font:var(--t-note);color:var(--mut)}
+.qty{font:800 15px Archivo,sans-serif;color:var(--mut);margin-right:2px}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:18px 0 4px;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase}.sec u{text-decoration:none;color:var(--acc)}
+.item.done b{color:var(--faint);text-decoration:line-through;font-weight:500}.item.done .box{background:var(--ok);border-color:var(--ok)}
+.item.new{background:linear-gradient(90deg,rgba(32,71,255,.08),transparent 70%)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--s1);padding:0 var(--s4)}.empty b{font:800 30px/1.05 Archivo,sans-serif;letter-spacing:-.02em}.empty span{font:500 17px Archivo,sans-serif;color:var(--mut)}
+/* adding */
+.add{margin:10px var(--s4) 0;display:flex;align-items:center;background:var(--ink);color:var(--paper);height:56px;padding:0 6px 0 18px;flex:none}
+.field{flex:1;color:var(--faint);font:500 17px Archivo,sans-serif}.field.typed{color:var(--paper)}
+.caret{display:inline-block;width:2px;height:20px;background:var(--acc);vertical-align:middle;margin-left:1px}
+.go{width:44px;height:44px;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 20px Archivo,sans-serif}
+.kb{height:291px;flex:none;background:#D1D3D9;display:grid;grid-template-rows:repeat(4,1fr);gap:10px;padding:10px 4px 46px}
+.kb div{display:flex;gap:6px;justify-content:center}.kb i{flex:0 0 32px;height:42px;background:#fff;border-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+/* settings rows */
+.rows{display:flex;flex-direction:column;padding:0 var(--s4)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1.5px solid var(--rule);font:var(--t-item)}.row small{display:block;font:var(--t-note);color:var(--mut)}
+.tog{width:51px;height:31px;background:var(--acc);border-radius:999px;position:relative;flex:none}.tog::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff}
+.tog.off{background:var(--rule)}.tog.off::after{left:2px;right:auto}
+/* system pieces drawn as the system draws them */
+.sheet{margin-top:auto;background:#F2F2F7;border-radius:14px 14px 0 0;padding:14px 16px 30px;display:flex;flex-direction:column;gap:12px;font:400 15px -apple-system,system-ui,sans-serif;color:#000}
+.sheet .apps{display:flex;gap:18px}.sheet .apps i{width:56px;height:56px;border-radius:14px;background:#fff;display:block}
+.push{margin:8px 10px 0;padding:12px 14px;border-radius:20px;background:rgba(245,245,247,.92);font:400 14px -apple-system,system-ui,sans-serif;color:#000;display:flex;gap:10px}.push b{font-weight:600}.push .ico{width:38px;height:38px;border-radius:9px;background:#0B0B0F;color:#fff;display:grid;place-items:center;font:800 15px Archivo,sans-serif;flex:none}
+
+</script>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+</header>
+
+<section class="sec" id="secDirs">
+  <h2>Three directions, the same two screens</h2>
+  <p class="meta">Pick one, or mix parts (“A’s colours, B’s buttons”). The pick becomes the Ground every page draws from.</p>
+  <div class="dirs" id="dirs"></div>
+</section>
+
+<section class="sec" id="secColour"><h2>Colour</h2><div class="swatches" id="swatches"></div></section>
+<section class="sec" id="secType"><h2>Type</h2><div id="type" class="comps"></div></section>
+<section class="sec" id="secComps"><h2>Every component</h2><div class="comps" id="comps"></div></section>
+<section class="sec" id="secCompare"><h2>Does it match the real app?</h2>
+  <p class="meta">A screenshot of the real app beside the same screen drawn from this Ground. They should be hard to tell apart.</p>
+  <div class="pair" id="compare"></div></section>
+<section class="sec" id="secSource"><h2>Where each value came from</h2><ul class="meta" id="source"></ul></section>
+</div>
+
+<script>
+/* ================================ DATA ================================ */
+const PAGE={eyebrow:'Tandem · Ground · picked 2 Dec 2026 · direction B, the shop sprint',title:'The look every Tandem screen is drawn in',
+  lede:'Big black type, one electric blue, square tick boxes: built to read from arm’s length while you push a trolley. Every colour, size and part below is drawn live from ground.css, the one file every Tandem page loads. The three directions you chose from are kept in directions.html.',
+  mode:'ground',frame:{w:390,h:844}};
+const DIRECTIONS=[],SCREENS=[];
+const TYPE=[['Title','font:var(--t-title);letter-spacing:-.03em','Our list'],['Heading','font:var(--t-head)','Waiting for Sam to join'],['Item','font:var(--t-item)','Washing-up liquid'],['Body','font:var(--t-body);color:var(--mut)','Tandem works for you in the meantime.'],['Note','font:var(--t-note);color:var(--mut)','Sam added this just now'],['Label','font:var(--t-label);letter-spacing:.06em;text-transform:uppercase','Got it · 3']];
+const COMPONENTS=[
+ {name:'Buttons',note:'One main action, always blue. Black for the second, outlined for the third, red only to delete.',draw:()=>`<div style="display:flex;flex-direction:column;gap:8px"><button class="btn">Invite your flatmate</button><button class="btn ink">Sign in with Apple</button><button class="btn line">Not now</button><button class="btn danger">Delete my account</button></div>`},
+ {name:'An item on the list',note:'Square box, name, a note on who touched it, and that person’s square.',draw:()=>`<div style="align-self:stretch;padding:0" class="list"><div class="item"><span class="box"></span><span class="nm"><b><span class="qty">2</span> Oat milk</b><small>Sam added this</small></span><span class="av s">S</span></div><div class="item new"><span class="box"></span><span class="nm"><b>Bread</b><small>Sam added this just now</small></span><span class="av s">S</span></div><div class="item done"><span class="box">✓</span><span class="nm"><b>Bananas</b><small>Sam ticked this</small></span><span class="av s">S</span></div></div>`},
+ {name:'The two of you',note:'You are black, Sam is blue. Dashed while Sam hasn’t joined, grey for a former flatmate.',draw:()=>`<div class="avs" style="gap:12px"><span class="av">A</span><span class="av s">S</span><span class="av wait">S</span><span class="av gone">–</span></div>`},
+ {name:'Notices',note:'Yellow: waiting to sync. Red: something failed. Black bar: undo for a few seconds.',draw:()=>`<div style="width:340px;display:flex;flex-direction:column;gap:8px"><div class="sync" style="margin:0">Not synced yet · it goes across when you have signal</div><div class="err" style="margin:0">Couldn’t reach Tandem · your list is safe on this phone</div><div class="toast" style="margin:0">Cleared 3 items<u>Undo</u></div></div>`},
+ {name:'Adding',note:'One black bar at the bottom. Type, press Enter or the blue arrow.',draw:()=>`<div style="width:360px"><div class="add" style="margin:0"><span class="field typed">2 milk<span class="caret"></span></span><span class="go">↑</span></div></div>`},
+ {name:'A settings row',note:'Name on the left, a switch or a value on the right, a plain line under it.',draw:()=>`<div class="rows" style="width:340px;padding:0"><div class="row"><span>Notifications<small>One a minute at most</small></span><span class="tog"></span></div></div>`}];
+const COMPARE=null;
+const SOURCE=['Picked by the person on 2 Dec 2026 from three directions (directions.html): B, the shop sprint.','Font: Archivo (Google Fonts), 500 / 700 / 800.','Dark mode: tokens are set in ground.css (.app.dark) but not yet decided: a question on the first feature page.'];
+/* ============================== END DATA ============================== */
+(()=>{const $=id=>document.getElementById(id);
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;$('lede').textContent=PAGE.lede;
+if(document.title==='GROUND')document.title=PAGE.title;
+const dirMode=PAGE.mode==='directions',F=PAGE.frame;
+const sheetOf=css=>{const s=new CSSStyleSheet();s.replaceSync(css);return s};
+const draw=(sheet,html,w,h)=>{const host=document.createElement('div'),r=host.attachShadow({mode:'open'});r.adoptedStyleSheets=[sheet];
+  r.innerHTML=`<div class="app" style="${w?`width:${w}px;height:${h}px;`:'flex:1;min-height:90px;padding:18px;align-items:center;justify-content:center;'}display:flex;flex-direction:column">${html}</div>`;return host};
+const scaled=(sheet,html,cap)=>{const sc=PAGE.dirScale||0.72,c=document.createElement('div');c.className='clip';c.style.cssText=`width:${Math.round(F.w*sc)}px;height:${Math.round(F.h*sc)}px`;
+  const s=document.createElement('div');s.className='scaler';s.style.transform=`scale(${sc})`;s.append(draw(sheet,html,F.w,F.h));c.append(s);
+  const ph=document.createElement('div');ph.className='phone';const g=document.createElement('div');g.className='glass';g.append(c);ph.append(g);
+  const w=document.createElement('div');if(cap){const k=document.createElement('div');k.className='shotcap';k.textContent=cap;w.append(k)}w.append(ph);return w};
+$('secDirs').hidden=!dirMode;['secColour','secType','secComps','secCompare','secSource'].forEach(id=>$(id).hidden=dirMode);
+if(dirMode){DIRECTIONS.forEach(d=>{const el=document.createElement('div');el.className='dir';const sh=sheetOf(d.css);
+  el.innerHTML=`<div class="txt"><h3>${d.id} · ${d.name}</h3><p class="meta">${d.why}</p>${d.plain?`<p>${d.plain}</p>`:''}${d.swatches?`<div class="sw2">${d.swatches.map(c=>`<i style="background:${c}" title="${c}"></i>`).join('')}</div>`:''}${d.type?`<p class="meta">${d.type}</p>`:''}</div>`;
+  const desk=document.createElement('div');desk.className='desk';SCREENS.forEach(s=>desk.append(scaled(sh,s.draw(),s.title)));el.append(desk);$('dirs').append(el)});return}
+const gcss=$('groundcss').textContent,sheet=sheetOf(gcss);
+/* swatches: every colour token declared on .app */
+const toks=[...new Map([...gcss.matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\))/g)].reverse().map(m=>[m[1],m])).values()].reverse(); /* first value of each token: the light theme */
+$('swatches').innerHTML=toks.map(([,n,v])=>`<div class="sw"><i style="background:${v}"></i><div><b>--${n}</b>${v}</div></div>`).join('');$('secColour').hidden=!toks.length;
+TYPE.forEach(([n,style,sample])=>{const c=document.createElement('div');c.className='comp';c.innerHTML=`<h3>${n}</h3><span class="meta">${style}</span>`;const l=document.createElement('div');l.className='live';l.append(draw(sheet,`<div style="${style}">${sample}</div>`));c.append(l);$('type').append(c)});
+COMPONENTS.forEach(k=>{const c=document.createElement('div');c.className='comp';c.innerHTML=`<h3>${k.name}</h3><span class="meta">${k.note||''}</span>`;const l=document.createElement('div');l.className='live';l.append(draw(sheet,k.draw()));c.append(l);$('comps').append(c)});
+if(COMPARE){$('compare').innerHTML=`<figure><figcaption>The real app</figcaption><img src="${COMPARE.img}" width="${F.w}" alt="Screenshot of the real app"></figure>`;const fig=document.createElement('figure');fig.innerHTML='<figcaption>Drawn from this Ground</figcaption>';fig.append(draw(sheet,COMPARE.draw(),F.w,F.h));$('compare').append(fig)}else $('secCompare').hidden=true;
+$('source').innerHTML=SOURCE.map(x=>`<li>${x}</li>`).join('');$('secSource').hidden=!SOURCE.length;
+})();
+</script>
+</body>
+</html>

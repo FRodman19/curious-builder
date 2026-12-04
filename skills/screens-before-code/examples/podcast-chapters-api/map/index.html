@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Podcast App Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · App map template. Every screen of the app, grouped by area, each with its status
+  and a link to its feature page, plus where it leads. Update a screen's status when its page is decided,
+  when the build starts, and when the close finds it built.
+-->
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea; --part:#8a5a00; --part-bg:#fbefd2; --info:#2f6aa6; --info-bg:#e6effa;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;--part:#f0c35c;--part-bg:#3a2d0c;--info:#8fb8e6;--info-bg:#1c2a3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;--part:#f0c35c;--part-bg:#3a2d0c;--info:#8fb8e6;--info-bg:#1c2a3a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600} h2{font-size:20px;font-weight:600} h3{font-size:15px;font-weight:600}
+p{margin:0;max-width:68ch} a{color:var(--accent)}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+header,.area{display:flex;flex-direction:column;gap:12px}
+.counts{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.pill.decided{background:var(--accent-soft);color:var(--accent)} .pill.building{background:var(--part-bg);color:var(--part)} .pill.built{background:var(--ok-bg);color:var(--ok)} .pill.designed{background:var(--info-bg);color:var(--info)}
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.scr{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;scroll-margin-top:16px}
+.scr:target{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.scr .k{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scr .k span{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.thumb{background:var(--soft);border-radius:10px;display:flex;justify-content:center;padding:10px;overflow:hidden}
+.clip{overflow:hidden;border-radius:10px}
+.scaler{transform-origin:top left}
+.to{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--muted)}
+.to a{font-family:var(--mono);font-size:11.5px}
+.meta{color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<script type="text/plain" id="groundcss">/* stand-in look until the web app's stylesheet arrives (Q1 on the feature page) */
+.app{font:15px/1.45 Inter,-apple-system,system-ui,sans-serif;background:#f7f7f8;color:#1b1e24;display:flex;flex-direction:column;gap:10px;padding:16px}
+.bar{font-weight:650;font-size:20px} .row{padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #e4e6ea}
+.drop{border:1.5px dashed #c9cdd4;border-radius:10px;padding:40px 16px;text-align:center;color:#4b5563}
+.btn{align-self:flex-start;padding:8px 14px;border-radius:8px;background:#2f3a4f;color:#fff;font-weight:600}
+.wave{height:52px;border-radius:8px;background:repeating-linear-gradient(90deg,#b7bcc6 0 3px,#fff 3px 5px);border:1px solid #e4e6ea}
+</script>
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+  <div class="counts" id="counts"></div>
+</header>
+<div id="areas" style="display:flex;flex-direction:column;gap:36px"></div>
+</div>
+<script>
+/* ================================ DATA ================================ */
+const PAGE={eyebrow:'Podcast web app · App map · 2 Dec 2026',title:'The screens chapters touch, and the service behind them',
+  lede:'Only the screens around automatic chapters are on the map so far; it grows feature by feature. Click a screen to open its states. Status moves Designed → Decided → Building → Built.',frame:{w:480,h:520},groundCss:''};
+const AREAS=[
+  {name:'Episodes',screens:[
+    {id:'upload',title:'Upload page (New episode)',status:'designed',page:'../podcast-chapters-20261202/index.html#upload-start',to:['editor','api'],
+      draw:()=>`<div class="bar">New episode</div><div class="drop">Drop your recording here</div><div class="row">☑ Find chapters automatically</div><div class="btn">Save episode</div>`},
+    {id:'editor',title:'Episode editor · Chapters panel',status:'designed',page:'../podcast-chapters-20261202/index.html#editor-chapters',to:['upload'],
+      draw:()=>`<div class="bar">Ep. 112 · Hiring your first editor</div><div class="wave"></div><div class="row">0:00:00 Welcome and what’s new</div><div class="row">0:04:35 Why we waited two years to hire</div><div class="row">0:13:02 Writing the job post</div>`}]},
+  {name:'Behind the screens (no screen of its own)',screens:[
+    {id:'api',title:'Chapters API · jobs and ready messages',status:'designed',page:'../podcast-chapters-20261202/index.html#job-created',to:['editor']}]}
+];
+/* ============================== END DATA ============================== */
+(()=>{const $=id=>document.getElementById(id);
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;$('lede').textContent=PAGE.lede;
+if(document.title==='APP MAP')document.title=PAGE.title;
+const sheet=new CSSStyleSheet();sheet.replaceSync($('groundcss').textContent);
+const LABEL={planned:'Planned',designed:'Designed',decided:'Decided',building:'Building',built:'Built'};
+const all=AREAS.flatMap(a=>a.screens),F=PAGE.frame,sc=Math.min(1,150/F.w);
+$('counts').innerHTML=`<span class="pill">${all.length} screens</span>`+Object.keys(LABEL).map(k=>{const n=all.filter(s=>s.status===k).length;return n?`<span class="pill ${k}">${n} ${LABEL[k]}</span>`:''}).join('');
+const title=id=>(all.find(s=>s.id===id)||{title:id}).title;
+function render(){$('areas').innerHTML='';AREAS.forEach(a=>{const el=document.createElement('section');el.className='area';el.innerHTML=`<h2>${a.name}</h2>`;
+  const g=document.createElement('div');g.className='screens';
+  a.screens.forEach(s=>{const c=document.createElement('div');c.className='scr';c.id=s.id;
+    c.innerHTML=`<div class="k"><h3>${s.page?`<a href="${s.page}">${s.title}</a>`:s.title}</h3><span class="pill ${s.status}">${LABEL[s.status]||s.status}</span></div>`;
+    if(s.draw){const t=document.createElement('div');t.className='thumb';const clip=document.createElement('div');clip.className='clip';clip.style.cssText=`width:${Math.round(F.w*sc)}px;height:${Math.round(F.h*sc)}px`;
+      const sca=document.createElement('div');sca.className='scaler';sca.style.transform=`scale(${sc})`;const host=document.createElement('div');const r=host.attachShadow({mode:'open'});r.adoptedStyleSheets=[sheet];
+      r.innerHTML=`<div class="app" style="width:${F.w}px;height:${F.h}px">${s.draw()}</div>`;sca.append(host);clip.append(sca);t.append(clip);c.append(t)}
+    if(s.to&&s.to.length){const to=document.createElement('div');to.className='to';to.innerHTML='Leads to '+s.to.map(id=>`<a href="#${id}">${title(id)}</a>`).join(' · ');c.append(to)}
+    g.append(c)});el.append(g);$('areas').append(el)})}
+render();
+if(PAGE.groundCss)fetch(PAGE.groundCss).then(r=>r.ok?r.text():Promise.reject()).then(t=>{sheet.replaceSync(t);render()}).catch(()=>{});
+})();
+</script>
+</body>
+</html>

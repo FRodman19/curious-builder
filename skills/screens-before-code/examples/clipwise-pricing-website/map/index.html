@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clipwise App Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · App map template. Every screen of the app, grouped by area, each with its status
+  and a link to its feature page, plus where it leads. Update a screen's status when its page is decided,
+  when the build starts, and when the close finds it built.
+-->
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea; --part:#8a5a00; --part-bg:#fbefd2; --info:#2f6aa6; --info-bg:#e6effa;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;--part:#f0c35c;--part-bg:#3a2d0c;--info:#8fb8e6;--info-bg:#1c2a3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;--part:#f0c35c;--part-bg:#3a2d0c;--info:#8fb8e6;--info-bg:#1c2a3a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600} h2{font-size:20px;font-weight:600} h3{font-size:15px;font-weight:600}
+p{margin:0;max-width:68ch} a{color:var(--accent)}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+header,.area{display:flex;flex-direction:column;gap:12px}
+.counts{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.pill.decided{background:var(--accent-soft);color:var(--accent)} .pill.building{background:var(--part-bg);color:var(--part)} .pill.built{background:var(--ok-bg);color:var(--ok)} .pill.designed{background:var(--info-bg);color:var(--info)}
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.scr{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;scroll-margin-top:16px}
+.scr:target{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.scr .k{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scr .k span{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.thumb{background:var(--soft);border-radius:10px;display:flex;justify-content:center;padding:10px;overflow:hidden}
+.clip{overflow:hidden;border-radius:10px}
+.scaler{transform-origin:top left}
+.to{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--muted)}
+.to a{font-family:var(--mono);font-size:11.5px}
+.meta{color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<script type="text/plain" id="groundcss">
+/* Clipwise · Ground · 2 Dec 2026
+   From the brand: deep green #0E5A43, an off-white page, Inter. Everything else is derived from those three.
+   Tokens sit on .app. A drawn page wraps its content in .page, which is the width container:
+   the phone layout switches at 640px of the page's own width (in the build: the same 640px as a media query). */
+.app{
+  --green:#0E5A43; --green-press:#0A4533; --green-soft:#E6F0EB; --green-line:#B7D3C6;
+  --bg:#FAF8F3; --surface:#FFFFFF; --soft:#F2EFE7; --line:#E4E0D5; --field:#CBC6B8;
+  --ink:#13201A; --muted:#55625C;
+  --error:#B42318; --error-soft:#FDEDEB; --error-line:#F3C3BD; --warn-soft:#FFF5DC; --warn-line:#EDD596;
+  --r-sm:8px; --r:12px; --r-lg:20px; --r-xl:28px;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.app *{box-sizing:border-box}
+.app a{color:inherit;text-decoration:none}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.page{container-type:inline-size;height:100%;overflow:hidden;position:relative;background:var(--bg)}
+.wrapx{width:100%;max-width:1200px;margin:0 auto;padding:0 48px}
+.muted{color:var(--muted)} .small{font-size:14px;color:var(--muted)} .center{text-align:center}
+
+/* logo and top bar */
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.015em;color:var(--ink)}
+.logo svg{flex:none}
+.nav{height:72px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--bg)}
+.navin{display:flex;align-items:center;gap:40px}
+.navlinks{display:flex;gap:28px;font-size:15px;color:var(--muted);font-weight:500}
+.navlinks .on{color:var(--ink);font-weight:600}
+.navend{margin-left:auto;display:flex;align-items:center;gap:10px}
+.menu{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menu i{display:block;width:16px;height:2px;border-radius:2px;background:var(--ink)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--green-soft);color:var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.planpill{height:26px;padding:0 10px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+
+/* buttons: one filled green per screen; the rest outlined or plain */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 22px;border-radius:var(--r);border:1px solid transparent;font:inherit;font-size:16px;font-weight:600;white-space:nowrap;cursor:pointer;line-height:1}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-press)}
+.btn.secondary{background:var(--surface);color:var(--green);border-color:var(--green-line)}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.inverse{background:#fff;color:var(--green)}
+.btn.google{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.current{background:var(--soft);color:var(--muted);border-color:var(--line);cursor:default}
+.btn.sm{height:40px;padding:0 16px;font-size:15px}
+.btn.lg{height:56px;padding:0 28px;font-size:17px}
+.btn.block{width:100%}
+.link{color:var(--green);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+
+/* heading block */
+.hero{padding:56px 0 36px;text-align:center}
+.hero.compact{padding:32px 0 24px}
+.kicker{font-size:14px;font-weight:600;color:var(--green);letter-spacing:.01em}
+.display{font-size:54px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:12px auto 0;max-width:18ch;text-wrap:balance}
+.hero.compact .display{font-size:40px;max-width:none}
+.lede{font-size:19px;line-height:1.5;color:var(--muted);max-width:56ch;margin:16px auto 0;text-wrap:pretty}
+.h2{font-size:36px;line-height:1.12;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.h3{font-size:24px;line-height:1.2;letter-spacing:-.015em;font-weight:700}
+
+/* monthly / yearly switch */
+.toggle{display:inline-flex;gap:4px;padding:4px;margin-top:28px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.toggle button{height:40px;padding:0 18px;border:0;border-radius:999px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.toggle button.on{background:var(--green);color:#fff}
+.save{height:22px;padding:0 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center}
+.toggle .on .save{background:rgba(255,255,255,.2);color:#fff}
+
+/* plan cards */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.plan{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;display:flex;flex-direction:column;gap:18px}
+.plan.pick{border:2px solid var(--green);padding:27px;box-shadow:0 18px 40px -24px rgba(14,90,67,.45)}
+.badge{position:absolute;top:-13px;left:26px;height:26px;padding:0 12px;border-radius:999px;background:var(--green);color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+.plan h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.for{font-size:15px;color:var(--muted);margin-top:2px}
+.price{display:flex;align-items:baseline;gap:6px}
+.price b{font-size:48px;line-height:1;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.price span{font-size:15px;color:var(--muted)}
+.billed{font-size:14px;color:var(--muted);margin-top:8px;min-height:21px}
+.billed.alt{margin-top:2px;color:var(--green);font-weight:500}
+.feats{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:15px}
+.feats li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start}
+.feats svg{margin-top:2px}
+.more{font-size:14px;color:var(--muted)}
+.fine{font-size:14px;color:var(--muted);text-align:center;margin-top:20px}
+.plansec{padding-bottom:24px}
+
+/* comparison table */
+.section{padding:64px 0}
+.cmp{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.crow{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.crow:first-child{border-top:0}
+.crow>div{padding:12px 20px;font-size:15px;display:flex;align-items:center}
+.crow .cv{justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.crow .hl{background:var(--green-soft)}
+.chead .cv{flex-direction:column;gap:6px;padding:20px 16px}
+.chead b{font-size:17px}
+.cp{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cgroup{padding:10px 20px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft);border-top:1px solid var(--line)}
+.no{color:#A39E91}
+
+/* questions */
+.faqgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:64px;align-items:start}
+.faqgrid .muted{margin-top:14px;max-width:34ch}
+.faq{border-bottom:1px solid var(--line)}
+.faq:first-child{border-top:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-size:18px;font-weight:600;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;font-weight:400;line-height:1;color:var(--green)}
+.faq[open] summary::after{content:"\2212"}
+.faq p{padding:0 0 22px;color:var(--muted);max-width:62ch;font-size:16px}
+
+/* the last ask, and the footer */
+.band{background:var(--green);color:#fff;border-radius:var(--r-xl);padding:56px 64px;display:flex;align-items:center;justify-content:space-between;gap:40px}
+.band .h2{color:#fff;max-width:18ch}
+.band p{color:rgba(255,255,255,.82);margin-top:12px;font-size:17px}
+.bandact{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none}
+.bandlink{color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.foot{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--muted)}
+.footin{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.footin nav{display:flex;gap:24px}
+
+/* the phone-only Creator bar */
+.sticky{display:none;position:absolute;left:12px;right:12px;bottom:12px;z-index:5;align-items:center;gap:12px;padding:10px 10px 10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px -12px rgba(19,32,26,.35)}
+.sticky .t{flex:1;font-size:13.5px;color:var(--muted);line-height:1.35}
+.sticky .t b{display:block;font-size:15.5px;color:var(--ink)}
+
+/* notices */
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);background:var(--green-soft);border:1px solid var(--green-line);font-size:15px;text-align:left}
+.notice.warn{background:var(--warn-soft);border-color:var(--warn-line)}
+.notice.err{background:var(--error-soft);border-color:var(--error-line);color:#7A1A12}
+.notice b{font-weight:600}
+.noticebar{padding-top:24px}
+
+/* forms */
+.authwrap{padding:48px 16px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.auth{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:36px;display:flex;flex-direction:column;gap:18px}
+.auth.center{text-align:center;align-items:center}
+.chip-plan{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r);background:var(--green-soft);font-size:15px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:600}
+.input{height:48px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--field);border-radius:10px;background:#fff;font-size:16px;color:var(--ink)}
+.input .ph{color:#8E897E}
+.input.focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(14,90,67,.16)}
+.field.bad .input{border-color:var(--error);box-shadow:0 0 0 3px rgba(180,35,24,.1)}
+.ferr{font-size:14px;color:var(--error)}
+.okmark{width:56px;height:56px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center}
+
+/* phone: the page's own width is 640px or less */
+@container (max-width:640px){
+  .wrapx{padding:0 16px}
+  .nav{height:64px}
+  .navlinks,.hide-phone{display:none!important}
+  .menu{display:flex}
+  .hero{padding:32px 0 24px}
+  .hero.compact{padding:20px 0 16px}
+  .display{font-size:36px;max-width:none}
+  .hero.compact .display{font-size:28px}
+  .lede{font-size:17px}
+  .toggle{margin-top:22px}
+  .plans{grid-template-columns:minmax(0,1fr);gap:24px}
+  .plan{padding:22px}
+  .plan.pick{order:-1;padding:21px}
+  .price b{font-size:42px}
+  .section{padding:44px 0}
+  .h2{font-size:28px}
+  .cmp{margin-top:20px;border-radius:var(--r)}
+  .crow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .crow .lab{grid-column:1/-1;padding:12px 14px 2px;font-size:14px;color:var(--muted)}
+  .crow>div{padding:4px 8px 12px;font-size:15px}
+  .chead .lab{display:none}
+  .chead .cv{padding:14px 6px;gap:2px}
+  .chead b{font-size:15px}
+  .cp{font-size:13px}
+  .cgroup{padding:8px 14px;font-size:11.5px}
+  .faqgrid{grid-template-columns:minmax(0,1fr);gap:20px}
+  .faq summary{font-size:17px;padding:18px 0}
+  .band{flex-direction:column;align-items:stretch;padding:32px 24px;gap:24px;border-radius:var(--r-lg)}
+  .band .btn{width:100%}
+  .bandact{align-items:stretch;text-align:center}
+  .footin{flex-direction:column;align-items:flex-start}
+  .sticky{display:flex}
+  .authwrap{padding:20px 16px}
+  .auth{padding:24px 20px;border-radius:var(--r)}
+}
+</script>
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+  <div class="counts" id="counts"></div>
+</header>
+<div id="areas" style="display:flex;flex-direction:column;gap:36px"></div>
+</div>
+<script>
+/* ================================ DATA ================================ */
+const PAGE={eyebrow:'CLIPWISE · App map · 2 Dec 2026',title:'The screens around pricing, and where each one stands',
+  lede:'Only the screens the pricing page touches, for now; the map grows feature by feature. Click a screen to open its states. Status moves Planned → Designed → Decided → Building → Built.',frame:{w:390,h:844},groundCss:'../ground/ground.css'};
+const MK='<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0E5A43"/><rect x="7.5" y="7" width="5" height="14" rx="2" fill="#fff"/><rect x="15.5" y="10" width="5" height="11" rx="2" fill="#fff" opacity=".6"/></svg>';
+const TOP=(end)=>`<header class="nav"><div class="wrapx navin"><span class="logo">${MK}Clipwise</span><div class="navend">${end||'<span class="menu"><i></i><i></i></span>'}</div></div></header>`;
+const AREAS=[
+  {name:'Website',screens:[
+    {id:'home',title:'Home page',status:'planned',to:['pricing']},
+    {id:'pricing',title:'Pricing',status:'designed',page:'../pricing-20261202/index.html#first-monthly',to:['signup','signup-free'],
+     draw:()=>`<div class="page">${TOP()}<section class="hero"><div class="wrapx"><p class="kicker">Pricing</p><h1 class="display">Simple pricing for podcast clips</h1><div class="toggle"><button class="on">Monthly</button><button>Yearly <span class="save">Save 20%</span></button></div></div></section><div class="wrapx" style="padding-top:14px"><article class="plan pick"><span class="badge">Best for weekly shows</span><div><h3>Creator</h3><p class="for">One show, posting every week.</p></div><div class="price"><b>$19</b><span>/ month</span></div><a class="btn block primary">Start Creator</a></article></div></div>`}]},
+  {name:'Sign up and pay',screens:[
+    {id:'signup',title:'Sign up (paid plan)',status:'designed',page:'../pricing-20261202/index.html#signup-creator',to:['checkout'],
+     draw:()=>`<div class="page">${TOP('<a class="btn ghost sm">Log in</a>')}<main class="authwrap"><div class="auth"><h1 class="h3">Create your Clipwise account</h1><div class="chip-plan"><span><b>Creator</b> · $19 a month</span><a class="link">Change</a></div><div class="field"><label>Email</label><div class="input"><span class="ph">you@yourshow.com</span></div></div><a class="btn primary block">Continue to payment</a></div></main></div>`},
+    {id:'signup-free',title:'Sign up (Free)',status:'designed',page:'../pricing-20261202/index.html#signup-free',to:['upload']},
+    {id:'checkout',title:'Payment (Stripe’s own page)',status:'planned',to:['welcome','pricing']}]},
+  {name:'In Clipwise',screens:[
+    {id:'welcome',title:'Welcome on Creator',status:'designed',page:'../pricing-20261202/index.html#welcome-creator',to:['upload'],
+     draw:()=>`<div class="page">${TOP('<span class="planpill">Creator</span>')}<main class="authwrap"><div class="auth center"><h1 class="h3">You’re on Creator</h1><p class="muted">60 clips a month, starting today.</p><a class="btn primary block">Upload your first episode</a></div></main></div>`},
+    {id:'upload',title:'Upload an episode',status:'planned',to:[]},
+    {id:'limit',title:'Out of clips message',status:'planned',to:['pricing']},
+    {id:'billing',title:'Settings: plan and billing',status:'planned',to:['pricing']}]}
+];
+/* ============================== END DATA ============================== */
+(()=>{const $=id=>document.getElementById(id);
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;$('lede').textContent=PAGE.lede;
+if(document.title==='APP MAP')document.title=PAGE.title;
+const sheet=new CSSStyleSheet();sheet.replaceSync($('groundcss').textContent);
+const LABEL={planned:'Planned',designed:'Designed',decided:'Decided',building:'Building',built:'Built'};
+const all=AREAS.flatMap(a=>a.screens),F=PAGE.frame,sc=Math.min(1,150/F.w);
+$('counts').innerHTML=`<span class="pill">${all.length} screens</span>`+Object.keys(LABEL).map(k=>{const n=all.filter(s=>s.status===k).length;return n?`<span class="pill ${k}">${n} ${LABEL[k]}</span>`:''}).join('');
+const title=id=>(all.find(s=>s.id===id)||{title:id}).title;
+function render(){$('areas').innerHTML='';AREAS.forEach(a=>{const el=document.createElement('section');el.className='area';el.innerHTML=`<h2>${a.name}</h2>`;
+  const g=document.createElement('div');g.className='screens';
+  a.screens.forEach(s=>{const c=document.createElement('div');c.className='scr';c.id=s.id;
+    c.innerHTML=`<div class="k"><h3>${s.page?`<a href="${s.page}">${s.title}</a>`:s.title}</h3><span class="pill ${s.status}">${LABEL[s.status]||s.status}</span></div>`;
+    if(s.draw){const t=document.createElement('div');t.className='thumb';const clip=document.createElement('div');clip.className='clip';clip.style.cssText=`width:${Math.round(F.w*sc)}px;height:${Math.round(F.h*sc)}px`;
+      const sca=document.createElement('div');sca.className='scaler';sca.style.transform=`scale(${sc})`;const host=document.createElement('div');const r=host.attachShadow({mode:'open'});r.adoptedStyleSheets=[sheet];
+      r.innerHTML=`<div class="app" style="width:${F.w}px;height:${F.h}px">${s.draw()}</div>`;sca.append(host);clip.append(sca);t.append(clip);c.append(t)}
+    if(s.to&&s.to.length){const to=document.createElement('div');to.className='to';to.innerHTML='Leads to '+s.to.map(id=>`<a href="#${id}">${title(id)}</a>`).join(' · ');c.append(to)}
+    g.append(c)});el.append(g);$('areas').append(el)})}
+render();
+if(PAGE.groundCss)fetch(PAGE.groundCss).then(r=>r.ok?r.text():Promise.reject()).then(t=>{sheet.replaceSync(t);render()}).catch(()=>{});
+})();
+</script>
+</body>
+</html>

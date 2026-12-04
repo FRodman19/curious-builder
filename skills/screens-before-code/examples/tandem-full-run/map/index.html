@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tandem App Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@500;700;800&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · App map template. Every screen of the app, grouped by area, each with its status
+  and a link to its feature page, plus where it leads. Update a screen's status when its page is decided,
+  when the build starts, and when the close finds it built.
+-->
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea; --part:#8a5a00; --part-bg:#fbefd2; --info:#2f6aa6; --info-bg:#e6effa;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;--part:#f0c35c;--part-bg:#3a2d0c;--info:#8fb8e6;--info-bg:#1c2a3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;--part:#f0c35c;--part-bg:#3a2d0c;--info:#8fb8e6;--info-bg:#1c2a3a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600} h2{font-size:20px;font-weight:600} h3{font-size:15px;font-weight:600}
+p{margin:0;max-width:68ch} a{color:var(--accent)}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+header,.area{display:flex;flex-direction:column;gap:12px}
+.counts{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.pill.decided{background:var(--accent-soft);color:var(--accent)} .pill.building{background:var(--part-bg);color:var(--part)} .pill.built{background:var(--ok-bg);color:var(--ok)} .pill.designed{background:var(--info-bg);color:var(--info)}
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.scr{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;scroll-margin-top:16px}
+.scr:target{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.scr .k{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scr .k span{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.thumb{background:var(--soft);border-radius:10px;display:flex;justify-content:center;padding:10px;overflow:hidden}
+.clip{overflow:hidden;border-radius:10px}
+.scaler{transform-origin:top left}
+.to{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--muted)}
+.to a{font-family:var(--mono);font-size:11.5px}
+.meta{color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<script type="text/plain" id="groundcss">
+/* Tandem Ground · direction B "the shop sprint", picked 2 Dec 2026.
+   Every Tandem page loads this. Tokens first, then the parts, by the names the pages use. */
+.app{
+  --paper:#FFFFFF; --ink:#0B0B0F; --mut:#5E5E66; --faint:#9A9AA2; --rule:#E2E2E6;
+  --acc:#2047FF;      /* the one blue: Send, Clear, Sam */
+  --warn:#FFE94A;     /* Not synced yet */
+  --bad:#E5312B;      /* something failed */
+  --ok:#0B0B0F;       /* ticked boxes are filled black */
+  --s1:4px; --s2:8px; --s3:14px; --s4:20px;   /* spacing */
+  --t-title:800 40px/1 Archivo,system-ui,sans-serif;
+  --t-head:800 20px/1.2 Archivo,system-ui,sans-serif;
+  --t-item:700 18px/1.3 Archivo,system-ui,sans-serif;
+  --t-body:500 15px/1.35 Archivo,system-ui,sans-serif;
+  --t-note:500 13px/1.3 Archivo,system-ui,sans-serif;
+  --t-label:800 13px/1 Archivo,system-ui,sans-serif;
+  background:var(--paper);color:var(--ink);font:var(--t-item);display:flex;flex-direction:column}
+.app.dark{--paper:#0B0B0F;--ink:#FFFFFF;--mut:#A6A6AE;--faint:#6E6E76;--rule:#26262C;--ok:#FFFFFF}
+/* phone chrome */
+.sb{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font:700 15px Archivo,sans-serif}
+.sbi{display:flex;gap:3px;align-items:center}.sbi i{width:4px;height:9px;background:var(--ink)}.sbi b{width:22px;height:11px;border:2px solid var(--ink);margin-left:5px}
+.home{height:34px;flex:none;display:flex;justify-content:center;align-items:center}.home::after{content:"";width:134px;height:5px;background:var(--ink)}
+/* title bar */
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding:14px var(--s4) 14px;border-bottom:3px solid var(--ink)}
+.title{font:var(--t-title);letter-spacing:-.03em}
+.back{font:var(--t-label);text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+/* people */
+.avs{display:flex;gap:var(--s1)}
+.av{width:30px;height:30px;display:grid;place-items:center;font:800 13px Archivo,sans-serif;background:var(--ink);color:var(--paper);flex:none}
+.av.s{background:var(--acc);color:#fff}.av.wait{background:var(--paper);border:2px dashed var(--ink);color:var(--ink)}.av.gone{background:var(--rule);color:var(--mut)}
+/* notices */
+.banner{margin:var(--s3) var(--s4) 0;padding:var(--s3) 0;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;gap:10px}
+.banner b{display:block;font:var(--t-head)}.banner span{font:var(--t-body);color:var(--mut)}
+.sync{margin:10px var(--s4) 0;padding:8px 10px;background:var(--warn);color:#0B0B0F;font:700 14px Archivo,sans-serif}
+.err{margin:10px var(--s4) 0;padding:8px 10px;background:var(--bad);color:#fff;font:700 14px Archivo,sans-serif}
+.toast{margin:0 var(--s4) 8px;padding:12px 14px;background:var(--ink);color:var(--paper);display:flex;justify-content:space-between;align-items:center;font:var(--t-body)}.toast u{text-decoration:none;color:#8FA4FF;font:var(--t-label);text-transform:uppercase;letter-spacing:.06em}
+/* buttons */
+.btn{align-self:flex-start;height:44px;padding:0 18px;border:0;background:var(--acc);color:#fff;font:800 15px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.04em;display:inline-flex;align-items:center;gap:8px}
+.btn.wide{align-self:stretch;justify-content:center;height:56px}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.line{background:none;border:2px solid var(--ink);color:var(--ink)}
+.btn.danger{background:var(--bad)}
+.link{font:var(--t-label);text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+/* the list */
+.list{flex:1;overflow:hidden;padding:0 var(--s4);display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:var(--s3);padding:15px 0;border-bottom:1.5px solid var(--rule)}
+.box{width:28px;height:28px;border:3px solid var(--ink);flex:none;display:grid;place-items:center;font:800 16px Archivo,sans-serif;color:var(--paper)}
+.nm{flex:1;display:flex;flex-direction:column;min-width:0}.nm b{font:var(--t-item)}.nm small{font:var(--t-note);color:var(--mut)}
+.qty{font:800 15px Archivo,sans-serif;color:var(--mut);margin-right:2px}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:18px 0 4px;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase}.sec u{text-decoration:none;color:var(--acc)}
+.item.done b{color:var(--faint);text-decoration:line-through;font-weight:500}.item.done .box{background:var(--ok);border-color:var(--ok)}
+.item.new{background:linear-gradient(90deg,rgba(32,71,255,.08),transparent 70%)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--s1);padding:0 var(--s4)}.empty b{font:800 30px/1.05 Archivo,sans-serif;letter-spacing:-.02em}.empty span{font:500 17px Archivo,sans-serif;color:var(--mut)}
+/* adding */
+.add{margin:10px var(--s4) 0;display:flex;align-items:center;background:var(--ink);color:var(--paper);height:56px;padding:0 6px 0 18px;flex:none}
+.field{flex:1;color:var(--faint);font:500 17px Archivo,sans-serif}.field.typed{color:var(--paper)}
+.caret{display:inline-block;width:2px;height:20px;background:var(--acc);vertical-align:middle;margin-left:1px}
+.go{width:44px;height:44px;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 20px Archivo,sans-serif}
+.kb{height:291px;flex:none;background:#D1D3D9;display:grid;grid-template-rows:repeat(4,1fr);gap:10px;padding:10px 4px 46px}
+.kb div{display:flex;gap:6px;justify-content:center}.kb i{flex:0 0 32px;height:42px;background:#fff;border-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+/* settings rows */
+.rows{display:flex;flex-direction:column;padding:0 var(--s4)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1.5px solid var(--rule);font:var(--t-item)}.row small{display:block;font:var(--t-note);color:var(--mut)}
+.tog{width:51px;height:31px;background:var(--acc);border-radius:999px;position:relative;flex:none}.tog::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff}
+.tog.off{background:var(--rule)}.tog.off::after{left:2px;right:auto}
+/* system pieces drawn as the system draws them */
+.sheet{margin-top:auto;background:#F2F2F7;border-radius:14px 14px 0 0;padding:14px 16px 30px;display:flex;flex-direction:column;gap:12px;font:400 15px -apple-system,system-ui,sans-serif;color:#000}
+.sheet .apps{display:flex;gap:18px}.sheet .apps i{width:56px;height:56px;border-radius:14px;background:#fff;display:block}
+.push{margin:8px 10px 0;padding:12px 14px;border-radius:20px;background:rgba(245,245,247,.92);font:400 14px -apple-system,system-ui,sans-serif;color:#000;display:flex;gap:10px}.push b{font-weight:600}.push .ico{width:38px;height:38px;border-radius:9px;background:#0B0B0F;color:#fff;display:grid;place-items:center;font:800 15px Archivo,sans-serif;flex:none}
+
+</script>
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+  <div class="counts" id="counts"></div>
+</header>
+<div id="areas" style="display:flex;flex-direction:column;gap:36px"></div>
+</div>
+<script>
+/* ================================ DATA ================================ */
+const PAGE={eyebrow:'Tandem · App map · 2 Dec 2026 · version 1',title:'Every screen of Tandem, and where each one stands',
+  lede:'Fourteen screens in four areas, plus the sync service behind them, drawn in the B look. Each one moves Planned → Designed → Decided → Building → Built as its feature page is drawn and decided. The sync service has no screen; it has its own page, linked under “Behind the screens”.',frame:{w:390,h:844},groundCss:''};
+const SB=`<div class="sb"><span>9:41</span><span class="sbi"><i></i><i></i><i></i><b></b></span></div>`;
+const it=(n,w,note,done,cls)=>`<div class="item${done?' done':''}${cls?' '+cls:''}"><span class="box">${done?'✓':''}</span><span class="nm"><b>${n}</b>${note?`<small>${note}</small>`:''}</span><span class="av ${w==='S'?'s':''}">${w}</span></div>`;
+const ADD=`<div class="add"><span class="field">Add an item, like “2 milk”</span><span class="go">↑</span></div><div class="home"></div>`;
+const AREAS=[
+ {name:'Getting started',screens:[
+  {id:'welcome',title:'1 · Welcome',status:'planned',page:'../joining-20261202/',to:['signin'],draw:()=>`${SB}<div class="empty"><b>One shopping list for the two of you.</b><span>Add it once, it shows on both phones.</span></div><div style="padding:0 20px 20px"><button class="btn wide">Start our list</button></div><div class="home"></div>`},
+  {id:'signin',title:'2 · Sign in',status:'planned',page:'../joining-20261202/',to:['invite'],draw:()=>`${SB}<div class="top"><div class="title">Sign in</div></div><div class="banner"><b>So your list survives a new phone</b><span>One tap. No password.</span></div><div style="flex:1"></div><div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:8px"><button class="btn ink wide">Sign in with Apple</button></div><div class="home"></div>`},
+  {id:'invite',title:'3 · Invite your flatmate',status:'planned',page:'../joining-20261202/',to:['waiting'],draw:()=>`${SB}<div class="top"><div class="title">Invite</div></div><div class="banner"><b>Send Sam the link</b><span>They tap it and land in your list.</span></div><div class="sheet"><b>Share</b><div class="apps"><i></i><i></i><i></i><i></i></div></div><div class="home"></div>`},
+  {id:'joined',title:'4 · Sam taps the link',status:'planned',page:'../joining-20261202/',to:['inuse'],draw:()=>`${SB}<div class="empty"><b>You’re in Alex’s list.</b><span>Everything you add shows on both phones.</span></div><div style="padding:0 20px 20px"><button class="btn wide">Open our list</button></div><div class="home"></div>`},
+  {id:'full',title:'5 · A third person taps it',status:'planned',page:'../joining-20261202/',to:['welcome'],draw:()=>`${SB}<div class="empty"><b>This list already has two people.</b><span>Start your own list instead.</span></div><div style="padding:0 20px 20px"><button class="btn wide">Start my own list</button></div><div class="home"></div>`}]},
+ {name:'The list',screens:[
+  {id:'waiting',title:'6 · Our list, Sam not joined',status:'decided',page:'../list-20261202/',to:['adding','invite'],draw:()=>`${SB}<div class="top"><div class="title">Our list</div><div class="avs"><span class="av">A</span><span class="av wait">S</span></div></div><div class="banner"><div><b>Waiting for Sam to join</b><span>Tandem works for you in the meantime.</span></div><button class="btn">Send the link again</button></div><div class="empty"><b>Nothing on the list yet</b><span>Type the first thing you need below.</span></div>${ADD}`},
+  {id:'inuse',title:'7 · Our list, in use',status:'decided',page:'../list-20261202/',to:['adding','gotit','settings'],draw:()=>`${SB}<div class="top"><div class="title">Our list</div><div class="avs"><span class="av">A</span><span class="av s">S</span></div></div><div class="list">${it('Oat milk','S','2 · Sam added this')}${it('Eggs','A')}${it('Bread','S','Sam added this just now',0,'new')}${it('Washing-up liquid','A')}</div>${ADD}`},
+  {id:'adding',title:'8 · Adding an item',status:'decided',page:'../list-20261202/',to:['inuse'],draw:()=>`${SB}<div class="top"><div class="title">Our list</div><div class="avs"><span class="av">A</span><span class="av s">S</span></div></div><div class="list">${it('Oat milk','S')}${it('Eggs','A')}</div><div class="add"><span class="field typed">2 lemons<span class="caret"></span></span><span class="go">↑</span></div><div class="kb"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i style="flex-basis:200px"></i></div></div>`},
+  {id:'gotit',title:'9 · Ticked, “Got it”',status:'decided',page:'../list-20261202/',to:['inuse'],draw:()=>`${SB}<div class="top"><div class="title">Our list</div><div class="avs"><span class="av">A</span><span class="av s">S</span></div></div><div class="list">${it('Eggs','A')}<div class="sec"><span>Got it · 3</span><u>Clear</u></div>${it('Bananas','S','Sam ticked this',1)}${it('Rice','A','',1)}${it('Coffee','A','',1)}</div><div class="toast">Ticked Coffee<u>Undo</u></div>${ADD}`},
+  {id:'offline',title:'10 · No signal',status:'decided',page:'../list-20261202/',to:['inuse'],draw:()=>`${SB}<div class="top"><div class="title">Our list</div><div class="avs"><span class="av">A</span><span class="av s">S</span></div></div><div class="sync">Not synced yet · it goes across when you have signal</div><div class="list">${it('Oat milk','S')}${it('Eggs','A','',1)}</div>${ADD}`}]},
+ {name:'Settings and leaving',screens:[
+  {id:'settings',title:'11 · Settings',status:'planned',page:'../settings-20261202/',to:['leave','delete'],draw:()=>`${SB}<div class="top"><div class="title">Settings</div></div><div class="rows"><div class="row"><span>Notifications<small>One a minute at most</small></span><span class="tog"></span></div><div class="row"><span>Shared with Sam</span></div><div class="row"><span>What leaves your phone<small>Only your items, who added them, when</small></span></div><div class="row"><span>Leave this list</span></div><div class="row"><span style="color:var(--bad)">Delete my account</span></div></div><div style="flex:1"></div><div class="home"></div>`},
+  {id:'leave',title:'12 · Leave this list',status:'planned',page:'../settings-20261202/',to:['welcome'],draw:()=>`${SB}<div class="top"><div class="title">Leave?</div></div><div class="banner"><b>Sam keeps every item.</b><span>You start with an empty list.</span></div><div style="flex:1"></div><div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:8px"><button class="btn ink wide">Leave this list</button><button class="btn line wide">Stay</button></div><div class="home"></div>`},
+  {id:'delete',title:'13 · Delete my account',status:'planned',page:'../settings-20261202/',to:['welcome'],draw:()=>`${SB}<div class="top"><div class="title">Delete?</div></div><div class="banner"><b>This can’t be undone.</b><span>Your items stay on Sam’s list, marked “added by a former flatmate”.</span></div><div style="flex:1"></div><div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:8px"><button class="btn danger wide">Delete my account</button><button class="btn line wide">Keep it</button></div><div class="home"></div>`}]},
+ {name:'Outside the app',screens:[
+  {id:'push',title:'14 · A notification',status:'decided',page:'../list-20261202/',to:['inuse'],draw:()=>`<div style="flex:1;background:linear-gradient(#2a2f45,#121420);display:flex;flex-direction:column;padding-top:120px"><div class="push"><span class="ico">T</span><span><b>Tandem</b><br>Sam added milk, eggs, bread</span></div></div>`},
+  {id:'sync',title:'Behind the screens · keeping both phones the same',status:'decided',page:'../sync-20261203/',to:['inuse','offline']}]}
+];
+/* ============================== END DATA ============================== */
+(()=>{const $=id=>document.getElementById(id);
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;$('lede').textContent=PAGE.lede;
+if(document.title==='APP MAP')document.title=PAGE.title;
+const sheet=new CSSStyleSheet();sheet.replaceSync($('groundcss').textContent);
+const LABEL={planned:'Planned',designed:'Designed',decided:'Decided',building:'Building',built:'Built'};
+const all=AREAS.flatMap(a=>a.screens),F=PAGE.frame,sc=Math.min(1,150/F.w);
+$('counts').innerHTML=`<span class="pill">${all.length} screens</span>`+Object.keys(LABEL).map(k=>{const n=all.filter(s=>s.status===k).length;return n?`<span class="pill ${k}">${n} ${LABEL[k]}</span>`:''}).join('');
+const title=id=>(all.find(s=>s.id===id)||{title:id}).title;
+function render(){$('areas').innerHTML='';AREAS.forEach(a=>{const el=document.createElement('section');el.className='area';el.innerHTML=`<h2>${a.name}</h2>`;
+  const g=document.createElement('div');g.className='screens';
+  a.screens.forEach(s=>{const c=document.createElement('div');c.className='scr';c.id=s.id;
+    const href=s.page&&s.status!=='planned'?s.page.replace(/\/$/,'/index.html'):'';
+    c.innerHTML=`<div class="k"><h3>${href?`<a href="${href}">${s.title}</a>`:s.title}</h3><span class="pill ${s.status}">${LABEL[s.status]||s.status}</span></div>`;
+    if(s.draw){const t=document.createElement('div');t.className='thumb';const clip=document.createElement('div');clip.className='clip';clip.style.cssText=`width:${Math.round(F.w*sc)}px;height:${Math.round(F.h*sc)}px`;
+      const sca=document.createElement('div');sca.className='scaler';sca.style.transform=`scale(${sc})`;const host=document.createElement('div');const r=host.attachShadow({mode:'open'});r.adoptedStyleSheets=[sheet];
+      r.innerHTML=`<div class="app" style="width:${F.w}px;height:${F.h}px">${s.draw()}</div>`;sca.append(host);clip.append(sca);t.append(clip);c.append(t)}
+    if(s.to&&s.to.length){const to=document.createElement('div');to.className='to';to.innerHTML='Leads to '+s.to.map(id=>`<a href="#${id}">${title(id)}</a>`).join(' · ');c.append(to)}
+    g.append(c)});el.append(g);$('areas').append(el)})}
+render();
+if(PAGE.groundCss)fetch(PAGE.groundCss).then(r=>r.ok?r.text():Promise.reject()).then(t=>{sheet.replaceSync(t);render()}).catch(()=>{});
+})();
+</script>
+</body>
+</html>

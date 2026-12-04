@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tandem API Ground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · Ground template. Two modes:
+  - 'directions': a new app with no look. Three directions, each drawing the SAME two real screens.
+  - 'ground': the chosen look: colours, type, spacing and every component, drawn live from ground.css.
+  The look itself lives in each direction's css (directions mode) or in #groundcss / ground.css (ground mode).
+  Save the final look as ground.css beside this page: every feature page loads it.
+-->
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5; --desk:#e6e9ef;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--desk:#0b0d10;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--desk:#0b0d10;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600} h2{font-size:21px;font-weight:600} h3{font-size:16px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.meta{color:var(--muted);font-size:13.5px}
+header,.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.dir{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.dir .k{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dir .k span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.desk{background:var(--desk);border-radius:12px;padding:14px;display:flex;gap:12px;justify-content:center;overflow:hidden}
+.clip{overflow:hidden;border-radius:12px;flex:none}
+.scaler{transform-origin:top left}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:56px}
+.sw div{padding:8px 10px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.sw div b{display:block;color:var(--ink);font-family:var(--body);font-size:13px;font-weight:600}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.comp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.comp .live{background:var(--desk);border-radius:10px;padding:16px;min-height:90px;display:flex;align-items:center;justify-content:center}
+.pair{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.pair figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.pair figcaption{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pair img{border-radius:12px;border:1px solid var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<script type="text/plain" id="groundcss">
+/* Tandem public API · Ground (2 Dec 2026)
+   The API has no screen, so its "look" is the console every state is drawn in:
+   what the developer sends (left), what comes back, and their own code beside it (right).
+   Tokens first, then components. Every feature page about the API loads this file. */
+.app{
+  --paper:#fbfbf8;--card:#ffffff;--ink:#1b1d22;--muted:#69707c;--line:#e3e5ea;--soft:#f1f2f5;--hl:#fff4c2;
+  --accent:#e2582b;
+  --c2:#127a4a;--c2bg:#dcf2e6;--c3:#2a62a8;--c3bg:#e2ecfa;--c4:#955800;--c4bg:#fcedd0;--c5:#b3202e;--c5bg:#fbe3e6;
+  --jk:#7a3ea0;--js:#1d7a3a;--jn:#b35c00;--jb:#2a62a8;
+  --code:#17191e;--code-ink:#e4e7ec;--code-muted:#8a93a2;--ck:#ff9e7a;--cs:#b9e07c;--cc:#7f8898;
+  --radius:10px;--space:16px;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:"Inter",-apple-system,system-ui,sans-serif;
+  font:14px/1.5 var(--sans);color:var(--ink);background:var(--paper);
+  display:grid;grid-template-columns:minmax(0,1fr) 384px;overflow:hidden}
+/* left: the wire, what goes over the internet */
+.wire{padding:var(--space);display:flex;flex-direction:column;gap:10px;overflow:auto;min-width:0}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;flex:none}
+.half{padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.half+.half{border-top:1px dashed var(--line);background:#fdfdfc}
+.lbl{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.reqline{font-family:var(--mono);font-size:13px;font-weight:500;word-break:break-all}
+.m{display:inline-block;min-width:44px;padding:1px 6px;margin-right:6px;border-radius:5px;font-size:11.5px;font-weight:600;text-align:center;color:#fff;background:var(--c3)}
+.m.post{background:var(--accent)} .m.delete,.m.patch{background:#6b6f78}
+.st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-family:var(--mono);font-size:12px;font-weight:600}
+.st.s2{background:var(--c2bg);color:var(--c2)} .st.s3{background:var(--c3bg);color:var(--c3)}
+.st.s4{background:var(--c4bg);color:var(--c4)} .st.s5{background:var(--c5bg);color:var(--c5)}
+.st.none{background:var(--soft);color:var(--muted)}
+.hd{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.55;word-break:break-all}
+.hd div{padding:0 4px;margin:0 -4px;border-radius:4px}
+.hd b{color:var(--ink);font-weight:500}
+.hl{background:var(--hl)}
+pre.json{margin:2px 0 0;font-family:var(--mono);font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.jk{color:var(--jk)} .js{color:var(--js)} .jn{color:var(--jn)} .jb{color:var(--jb);font-weight:500}
+.between{font-size:13px;color:var(--muted);padding:2px 4px;display:flex;gap:8px;align-items:center}
+.between::before{content:"";width:14px;height:1px;background:var(--muted)}
+.empty{font-family:var(--mono);font-size:12px;color:var(--muted);font-style:italic}
+/* right: the developer's own code and what their app does with the answer */
+.side{background:var(--code);color:var(--code-ink);display:flex;flex-direction:column;min-width:0}
+.ph{padding:12px 16px 0;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--code-muted);font-weight:600}
+pre.code{margin:0;padding:10px 16px 14px;font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;flex:1;overflow:auto}
+.ck{color:var(--ck)} .cs{color:var(--cs)} .cc{color:var(--cc);font-style:italic}
+.does{margin:0 12px 12px;padding:10px 12px;border-radius:8px;background:#22252c;border-left:3px solid var(--c2);font-size:13.5px;line-height:1.45}
+.does b{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--code-muted);font-weight:600;margin-bottom:3px}
+.does.wait{border-left-color:#e7a93b} .does.fix{border-left-color:#ef6b78} .does.same{border-left-color:#7aa7e6}
+</script>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+</header>
+
+<section class="sec" id="secDirs">
+  <h2>Three directions, the same two screens</h2>
+  <p class="meta">Pick one, or mix parts (“A’s colours, B’s buttons”). The pick becomes the Ground every page draws from.</p>
+  <div class="dirs" id="dirs"></div>
+</section>
+
+<section class="sec" id="secColour"><h2>Colour</h2><div class="swatches" id="swatches"></div></section>
+<section class="sec" id="secType"><h2>Type</h2><div id="type" class="comps"></div></section>
+<section class="sec" id="secComps"><h2>Every component</h2><div class="comps" id="comps"></div></section>
+<section class="sec" id="secCompare"><h2>Does it match the real app?</h2>
+  <p class="meta">A screenshot of the real app beside the same screen drawn from this Ground. They should be hard to tell apart.</p>
+  <div class="pair" id="compare"></div></section>
+<section class="sec" id="secSource"><h2>Where each value came from</h2><ul class="meta" id="source"></ul></section>
+</div>
+
+<script>
+/* ================================ DATA ================================ */
+const PAGE={eyebrow:'Tandem · Public API · Ground · 2 Dec 2026',title:'What every Tandem API answer looks like, and the console it is drawn in',
+  lede:'The API has no screen, so its look is its habits: how an answer is shaped, how ids and times are written, how a failure reads. The console below is what every state on the API pages is drawn in: what the app sends and gets back on the left, the developer’s own code and what their app does on the right. One direction, not three: an API has no visual brand to choose between. Confirm it as question 1 on the feature page.',mode:'ground',
+  frame:{w:1000,h:640}};
+const DIRECTIONS=[];const SCREENS=[];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function J(v,d=0){const pad='  '.repeat(d),p1='  '.repeat(d+1);
+  if(v===null)return '<span class="jb">null</span>';if(typeof v==='boolean')return `<span class="jb">${v}</span>`;
+  if(typeof v==='number')return `<span class="jn">${v}</span>`;if(typeof v==='string')return `<span class="js">"${esc(v)}"</span>`;
+  if(Array.isArray(v))return v.length?'[\n'+v.map(x=>p1+J(x,d+1)).join(',\n')+'\n'+pad+']':'[]';
+  const ks=Object.keys(v);if(!ks.length)return '{}';
+  if(d>=2||(d>=1&&ks.length<=2))return '{ '+ks.map(k=>`<span class="jk">"${k}"</span>: ${J(v[k],9)}`).join(', ')+' }';
+  return '{\n'+ks.map(k=>`${p1}<span class="jk">"${k}"</span>: ${J(v[k],d+1)}`).join(',\n')+'\n'+pad+'}'}
+const box=(inner,w=520)=>`<div style="width:${w}px;padding:12px;background:var(--paper)">${inner}</div>`;
+const ITEM={id:'itm_Zt5bVe',name:'Coffee beans',quantity:1,added_by:{id:'usr_alex',name:'Alex'},done:false,created_at:'2026-12-02T08:14:03Z',updated_at:'2026-12-02T08:14:03Z'};
+const TYPE=[
+  ['Wire text','font-family:var(--mono);font-size:13px;font-weight:500','POST /v1/items'],
+  ['Body text','font-size:14px','Says “Added coffee beans”.'],
+  ['Label','font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600','Your app sends']];
+const COMPONENTS=[
+  {name:'Request line',note:'The kind of ask, coloured (GET blue, POST orange, others grey), then the address.',
+    draw:()=>box(`<div class="reqline"><span class="m get">GET</span>/v1/items</div><div class="reqline" style="margin-top:6px"><span class="m post">POST</span>/v1/items</div><div class="reqline" style="margin-top:6px"><span class="m delete">DELETE</span>/v1/items/itm_8Kd2pQ</div>`,360)},
+  {name:'Status',note:'Green: it worked. Blue: nothing new. Amber: your app must change something. Red: Tandem’s problem. Grey: no answer arrived.',
+    draw:()=>box(`<div style="display:flex;flex-wrap:wrap;gap:6px"><span class="st s2">201 Created</span><span class="st s3">304 Not Modified</span><span class="st s4">422 Unprocessable Content</span><span class="st s5">503 Service Unavailable</span><span class="st none">No answer</span></div>`,360)},
+  {name:'Headers',note:'Name in ink, value muted. The line that matters in a state is highlighted.',
+    draw:()=>box(`<div class="hd"><div><b>RateLimit-Limit:</b> 60</div><div class="hl"><b>RateLimit-Remaining:</b> 3</div><div><b>RateLimit-Reset:</b> 18</div></div>`,360)},
+  {name:'An item',note:'snake_case fields; ids start with what they are; times in UTC. Nested small objects on one line.',
+    draw:()=>box(`<pre class="json">${J(ITEM)}</pre>`)},
+  {name:'A failure',note:'Always this one shape. code for programs, message for people, field when one field is to blame, request_id for support.',
+    draw:()=>box(`<pre class="json">${J({error:{code:'name_missing',message:'Every item needs a name. Add "name", for example "Coffee beans".',field:'name',request_id:'req_7Yd2kQ9w'}})}</pre>`)},
+  {name:'One exchange',note:'What the app sends on top, what it gets back below, dashed line between.',
+    draw:()=>box(`<div class="ex"><div class="half"><span class="lbl">Your app sends</span><div class="reqline"><span class="m get">GET</span>/v1/items/itm_Zt5bVe</div><div class="hd"><div><b>Authorization:</b> Bearer tdm_4b7e…c21a</div></div></div><div class="half"><span class="lbl">It gets back</span><div class="reqline"><span class="st s2">200 OK</span></div><pre class="json">${J({id:'itm_Zt5bVe',name:'Coffee beans','…':'…'})}</pre></div></div>`)},
+  {name:'Between two exchanges',note:'What happened in between, in one plain line.',
+    draw:()=>box(`<div class="between">8 seconds later, your app sends the same thing again, with the same label:</div>`)},
+  {name:'Your code',note:'The developer’s side, dark. JavaScript (Node 18+) on every page; the same ideas hold in any language.',
+    draw:()=>`<div class="side" style="width:384px"><div class="ph">Your code · JavaScript (Node 18+)</div><pre class="code"><span class="ck">const</span> res = <span class="ck">await</span> fetch(<span class="cs">'https://api.tandem.app/v1/items'</span>);
+<span class="ck">if</span> (res.status === 429) <span class="cc">// wait, then try again</span></pre></div>`},
+  {name:'What your app does',note:'Green: carried on. Amber: waits. Red: a person must change something. Blue: nothing changed.',
+    draw:()=>`<div class="side" style="width:384px;padding-top:12px"><div class="does"><b>What your app does</b>Says “Added coffee beans”.</div><div class="does wait"><b>What your app does</b>Waits 12 seconds, then adds it.</div><div class="does fix"><b>What your app does</b>Alex pastes the new key.</div><div class="does same"><b>What your app does</b>Leaves the display as it is.</div></div>`}
+];
+const COMPARE=null;
+const SOURCE=['New: no Tandem code exists yet, so every value here was chosen for this page.','Status colours follow what developers already read: 2xx worked, 3xx nothing new, 4xx the caller must change something, 5xx the service failed.','House style follows the habits of Stripe’s and GitHub’s public APIs (from memory, not re-read today).','When the API is built, its error codes and field names should come from one shared list the docs are generated from, so this page and the API cannot drift apart.'];
+/* ============================== END DATA ============================== */
+(()=>{const $=id=>document.getElementById(id);
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;$('lede').textContent=PAGE.lede;
+if(document.title==='GROUND')document.title=PAGE.title;
+const dirMode=PAGE.mode==='directions',F=PAGE.frame;
+const sheetOf=css=>{const s=new CSSStyleSheet();s.replaceSync(css);return s};
+const draw=(sheet,html,w,h)=>{const host=document.createElement('div'),r=host.attachShadow({mode:'open'});r.adoptedStyleSheets=[sheet];
+  r.innerHTML=`<div class="app" style="${w?`width:${w}px;height:${h}px;`:''}display:flex;flex-direction:column">${html}</div>`;return host};
+const scaled=(sheet,html)=>{const sc=Math.min(1,150/F.w),c=document.createElement('div');c.className='clip';c.style.cssText=`width:${Math.round(F.w*sc)}px;height:${Math.round(F.h*sc)}px`;
+  const s=document.createElement('div');s.className='scaler';s.style.transform=`scale(${sc})`;s.append(draw(sheet,html,F.w,F.h));c.append(s);return c};
+$('secDirs').hidden=!dirMode;['secColour','secType','secComps','secCompare','secSource'].forEach(id=>$(id).hidden=dirMode);
+if(dirMode){DIRECTIONS.forEach(d=>{const el=document.createElement('div');el.className='dir';const sh=sheetOf(d.css);
+  el.innerHTML=`<div class="k"><h3>${d.id} · ${d.name}</h3><span>${d.id}</span></div><p class="meta">${d.why}</p>`;
+  const desk=document.createElement('div');desk.className='desk';SCREENS.forEach(s=>desk.append(scaled(sh,s.draw())));el.append(desk);$('dirs').append(el)});return}
+const gcss=$('groundcss').textContent,sheet=sheetOf(gcss);
+/* swatches: every colour token declared on .app */
+const toks=[...gcss.matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\))/g)];
+$('swatches').innerHTML=toks.map(([,n,v])=>`<div class="sw"><i style="background:${v}"></i><div><b>--${n}</b>${v}</div></div>`).join('');$('secColour').hidden=!toks.length;
+TYPE.forEach(([n,style,sample])=>{const c=document.createElement('div');c.className='comp';c.innerHTML=`<h3>${n}</h3><span class="meta">${style}</span>`;const l=document.createElement('div');l.className='live';l.append(draw(sheet,`<div style="${style}">${sample}</div>`));c.append(l);$('type').append(c)});
+COMPONENTS.forEach(k=>{const c=document.createElement('div');c.className='comp';c.innerHTML=`<h3>${k.name}</h3><span class="meta">${k.note||''}</span>`;const l=document.createElement('div');l.className='live';l.append(draw(sheet,k.draw()));c.append(l);$('comps').append(c)});
+if(COMPARE){$('compare').innerHTML=`<figure><figcaption>The real app</figcaption><img src="${COMPARE.img}" width="${F.w}" alt="Screenshot of the real app"></figure>`;const fig=document.createElement('figure');fig.innerHTML='<figcaption>Drawn from this Ground</figcaption>';fig.append(draw(sheet,COMPARE.draw(),F.w,F.h));$('compare').append(fig)}else $('secCompare').hidden=true;
+$('source').innerHTML=SOURCE.map(x=>`<li>${x}</li>`).join('');$('secSource').hidden=!SOURCE.length;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+/* Tandem public API · Ground (2 Dec 2026)
+   The API has no screen, so its "look" is the console every state is drawn in:
+   what the developer sends (left), what comes back, and their own code beside it (right).
+   Tokens first, then components. Every feature page about the API loads this file. */
+.app{
+  --paper:#fbfbf8;--card:#ffffff;--ink:#1b1d22;--muted:#69707c;--line:#e3e5ea;--soft:#f1f2f5;--hl:#fff4c2;
+  --accent:#e2582b;
+  --c2:#127a4a;--c2bg:#dcf2e6;--c3:#2a62a8;--c3bg:#e2ecfa;--c4:#955800;--c4bg:#fcedd0;--c5:#b3202e;--c5bg:#fbe3e6;
+  --jk:#7a3ea0;--js:#1d7a3a;--jn:#b35c00;--jb:#2a62a8;
+  --code:#17191e;--code-ink:#e4e7ec;--code-muted:#8a93a2;--ck:#ff9e7a;--cs:#b9e07c;--cc:#7f8898;
+  --radius:10px;--space:16px;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:"Inter",-apple-system,system-ui,sans-serif;
+  font:14px/1.5 var(--sans);color:var(--ink);background:var(--paper);
+  display:grid;grid-template-columns:minmax(0,1fr) 384px;overflow:hidden}
+/* left: the wire, what goes over the internet */
+.wire{padding:var(--space);display:flex;flex-direction:column;gap:10px;overflow:auto;min-width:0}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;flex:none}
+.half{padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.half+.half{border-top:1px dashed var(--line);background:#fdfdfc}
+.lbl{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.reqline{font-family:var(--mono);font-size:13px;font-weight:500;word-break:break-all}
+.m{display:inline-block;min-width:44px;padding:1px 6px;margin-right:6px;border-radius:5px;font-size:11.5px;font-weight:600;text-align:center;color:#fff;background:var(--c3)}
+.m.post{background:var(--accent)} .m.delete,.m.patch{background:#6b6f78}
+.st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-family:var(--mono);font-size:12px;font-weight:600}
+.st.s2{background:var(--c2bg);color:var(--c2)} .st.s3{background:var(--c3bg);color:var(--c3)}
+.st.s4{background:var(--c4bg);color:var(--c4)} .st.s5{background:var(--c5bg);color:var(--c5)}
+.st.none{background:var(--soft);color:var(--muted)}
+.hd{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.55;word-break:break-all}
+.hd div{padding:0 4px;margin:0 -4px;border-radius:4px}
+.hd b{color:var(--ink);font-weight:500}
+.hl{background:var(--hl)}
+pre.json{margin:2px 0 0;font-family:var(--mono);font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.jk{color:var(--jk)} .js{color:var(--js)} .jn{color:var(--jn)} .jb{color:var(--jb);font-weight:500}
+.between{font-size:13px;color:var(--muted);padding:2px 4px;display:flex;gap:8px;align-items:center}
+.between::before{content:"";width:14px;height:1px;background:var(--muted)}
+.empty{font-family:var(--mono);font-size:12px;color:var(--muted);font-style:italic}
+/* right: the developer's own code and what their app does with the answer */
+.side{background:var(--code);color:var(--code-ink);display:flex;flex-direction:column;min-width:0}
+.ph{padding:12px 16px 0;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--code-muted);font-weight:600}
+pre.code{margin:0;padding:10px 16px 14px;font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;flex:1;overflow:auto}
+.ck{color:var(--ck)} .cs{color:var(--cs)} .cc{color:var(--cc);font-style:italic}
+.does{margin:0 12px 12px;padding:10px 12px;border-radius:8px;background:#22252c;border-left:3px solid var(--c2);font-size:13.5px;line-height:1.45}
+.does b{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--code-muted);font-weight:600;margin-bottom:3px}
+.does.wait{border-left-color:#e7a93b} .does.fix{border-left-color:#ef6b78} .does.same{border-left-color:#7aa7e6}

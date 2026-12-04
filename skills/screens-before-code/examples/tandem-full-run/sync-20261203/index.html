@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tandem Sync</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@500;700;800&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · feature page template (also fix sheets: PAGE.mode = 'fix').
+  How to use: copy this file to the page's folder, paste the app's stylesheet into #appcss (or set
+  PAGE.groundCss to the Ground's ground.css), then replace everything in the DATA block at the bottom.
+  Every section below the stage is drawn from data; a section with no data is hidden.
+  Read references/recipe.md for what each part is for.
+-->
+<style>
+/* Layout: header and Done when; the stage (journey left, the screen at its real size in the middle, notes
+   right); then rules, every state at once, research, flows, when it goes wrong, contract, build list,
+   planned against built, questions, not checked. Page chrome only: the app's look lives in #appcss. */
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5; --desk:#e6e9ef;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea; --part:#8a5a00; --part-bg:#fbefd2; --bad:#b42330; --bad-bg:#fbe7e9;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101216; --surface:#181b21; --ink:#eceef2; --muted:#9aa3b0; --line:#2b303a; --soft:#1f232b; --desk:#0b0d10;
+  --accent:#9d95ff; --accent-soft:#25234a; --ok:#5fd39b; --ok-bg:#12301f; --part:#f0c35c; --part-bg:#3a2d0c; --bad:#f0858f; --bad-bg:#3a1a1e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101216; --surface:#181b21; --ink:#eceef2; --muted:#9aa3b0; --line:#2b303a; --soft:#1f232b; --desk:#0b0d10;
+  --accent:#9d95ff; --accent-soft:#25234a; --ok:#5fd39b; --ok-bg:#12301f; --part:#f0c35c; --part-bg:#3a2d0c; --bad:#f0858f; --bad-bg:#3a1a1e; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600;letter-spacing:-.01em} h2{font-size:21px;font-weight:600}
+p{margin:0;max-width:68ch} a{color:var(--accent)}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.meta{color:var(--muted);font-size:13.5px}
+header{display:flex;flex-direction:column;gap:10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.done{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px 20px;display:grid;gap:6px}
+.done small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.done b{font-size:18px;font-weight:600;line-height:1.35;text-wrap:balance}
+.sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* stage */
+.stage{display:grid;grid-template-columns:230px auto minmax(0,1fr);gap:22px;align-items:start}
+.stage.wide{grid-template-columns:230px minmax(0,1fr)}
+.stage.wide .notes{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px}
+.stage.wide .notes>div:first-child{grid-column:1/-1}
+.journey{display:flex;flex-direction:column;gap:14px;max-height:720px;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+.jg{display:flex;flex-direction:column;gap:1px}
+.jg h3,.nrow h3,.gh,.shot>span{font-family:var(--body);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.jg h3{margin-bottom:4px}
+.jb{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:baseline;width:100%;padding:4px 8px 4px 4px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer}
+.jb span:first-child{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.jb:hover{background:var(--soft)}
+.jb[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.jb[aria-current="true"] span:first-child{color:var(--accent)}
+.jb.off span:last-child::after{content:" •";color:var(--bad)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mid{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:0;max-width:100%}
+.desk{padding:18px;border-radius:14px;background:var(--desk);max-width:100%;overflow:auto;display:flex;gap:16px;align-items:flex-start}
+.shot{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:none}
+.nav{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.nav button,.btn{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.nav button:hover,.btn:hover{background:var(--soft)}
+.btn.on,.btn.on:hover{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.nav output{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
+.notes{display:flex;flex-direction:column;gap:16px;min-width:0}
+.notes h2{font-size:24px}
+.nrow{display:flex;flex-direction:column;gap:4px}
+.nrow ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.plainbox{padding:12px 14px;border-radius:10px;background:var(--accent-soft);display:flex;flex-direction:column;gap:6px;font-size:15px}
+.plainbox b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;display:block}
+.plainbox .ex{color:var(--muted)}
+.qs .plainq{display:block;margin-top:4px}
+.qs .exq{display:block;color:var(--muted)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 26px;margin:0}
+.terms div{padding-top:8px;border-top:1px solid var(--line)}
+.terms dt{font-weight:600}
+.terms dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+.fitbar{display:flex;gap:6px}
+.ask{padding:9px 12px;border-radius:10px;background:var(--soft);font-size:14px;white-space:pre-wrap}
+.today{padding-left:11px;border-left:2px solid var(--line);color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--soft);font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.tag.real{background:var(--ok-bg);color:var(--ok)} .tag.ex{background:var(--part-bg);color:var(--part)} .tag.id,.tag.use{font-family:var(--mono);font-size:11.5px}
+.tag.proto{background:var(--accent-soft);color:var(--accent)}
+.open{padding:9px 12px;border-radius:10px;background:var(--part-bg);color:var(--part);font-size:13.5px}
+.proof{padding:9px 12px;border-radius:10px;background:var(--ok-bg);color:var(--ok);font-size:13.5px}
+.offbox{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+textarea{width:100%;min-height:54px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;resize:vertical}
+#jump{display:none;width:100%;max-width:360px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+/* phone chrome, drawn around the app's screen when PAGE.frame.device === 'phone' (a device, so its colours are fixed) */
+.phone{border-radius:50px;padding:11px;background:#0d0e10;box-shadow:0 0 0 1px #2a2d33 inset}
+.phone .glass{border-radius:40px;overflow:hidden;position:relative}
+.phone .island{position:absolute;top:11px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#000;z-index:3;pointer-events:none}
+/* sections */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 26px;margin:0;padding:0;list-style:none}
+.rules li{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.rules b{font-family:var(--display);font-weight:600;font-size:15px}
+.rules span{color:var(--muted)}
+.all{display:grid;grid-template-columns:repeat(auto-fill,var(--tile-w,300px));gap:26px 22px;justify-content:center}
+.tile{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:10px;max-width:100%}
+.tile>span{display:flex;gap:7px;align-items:baseline;font-size:13px;font-weight:600}
+.tile>span i{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--muted);font-weight:400}
+.tile .clip{overflow:hidden;border-radius:10px;pointer-events:none;max-width:100%}
+.tile .scaler{transform-origin:top left;display:flex;gap:16px}
+.gh{grid-column:1/-1;padding-top:6px;border-top:1px solid var(--line)}
+.flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.card .h{display:flex;gap:10px;align-items:baseline}
+.card .h em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--accent)}
+.card h3{font-family:var(--body);font-size:15px;font-weight:600}
+.card ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.id,td code{font-family:var(--mono);font-size:12px}
+td.id{color:var(--muted);white-space:nowrap}
+.grp td{background:var(--soft);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:7px 14px}
+.qs{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px;max-width:82ch}
+.qs .pick{display:block;margin-top:3px;color:var(--muted)}
+.qs .pick b{color:var(--accent);font-weight:600}
+.qs .decided{display:block;margin-top:3px;color:var(--ok)}
+.qs .ans{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:82ch;color:var(--muted)}
+.plain b{color:var(--ink);font-weight:600}
+.answerbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--accent-soft)}
+[hidden]{display:none!important}
+/* section tabs: stay at the top while scrolling, one per section that has content */
+.secnav{position:sticky;top:0;z-index:20;margin:0 -16px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a{flex:none;height:32px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:500;text-decoration:none;white-space:nowrap}
+.secnav a:hover{background:var(--soft)}
+.secnav a.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.secnav a small{font-family:var(--mono);font-size:11px;opacity:.7}
+.wrap>section,.wrap>.sec{scroll-margin-top:66px}
+/* state preview: a tile opens its state here, over the page, without moving the page */
+dialog.pv{border:0;border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:max-content;max-width:min(96vw,1180px);max-height:94vh;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+dialog.pv::backdrop{background:rgba(10,12,16,.6)}
+.pvh{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.pvh b{flex:1;min-width:0;font-family:var(--display);font-size:17px;font-weight:600}
+.pvh output{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:52px;text-align:center}
+.pvb{display:flex;gap:18px;padding:16px;overflow:auto;max-height:calc(94vh - 56px);align-items:flex-start}
+.pvs{background:var(--desk);border-radius:12px;padding:14px;flex:none}
+.pvs .scaler{transform-origin:top left;display:flex;gap:16px}
+.pvn{width:300px;flex:none;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.pvn ul{margin:0;padding-left:18px;display:grid;gap:3px}
+@media (max-width:760px){.pvb{flex-direction:column}.pvn{width:auto}}
+
+@media (max-width:980px){.stage,.stage.wide{grid-template-columns:minmax(0,1fr)}.stage.wide .notes{grid-column:auto}.stage .journey{display:none}#jump{display:block}.flows{grid-template-columns:1fr}}
+@media (max-width:520px){h1{font-size:26px}.desk{padding:8px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- The app's own stylesheet, pasted unchanged (or set PAGE.groundCss to the Ground's ground.css).
+     Applied only inside each drawn screen. Write each state's markup with the app's real class names.
+     `.app` is the screen root; `.app.dark` is set on the dark half of a light/dark pair.
+     The rules below are a stand-in: replace them. -->
+<script type="text/plain" id="appcss">
+/* Tandem Ground · direction B "the shop sprint", picked 2 Dec 2026.
+   Every Tandem page loads this. Tokens first, then the parts, by the names the pages use. */
+.app{
+  --paper:#FFFFFF; --ink:#0B0B0F; --mut:#5E5E66; --faint:#9A9AA2; --rule:#E2E2E6;
+  --acc:#2047FF;      /* the one blue: Send, Clear, Sam */
+  --warn:#FFE94A;     /* Not synced yet */
+  --bad:#E5312B;      /* something failed */
+  --ok:#0B0B0F;       /* ticked boxes are filled black */
+  --s1:4px; --s2:8px; --s3:14px; --s4:20px;   /* spacing */
+  --t-title:800 40px/1 Archivo,system-ui,sans-serif;
+  --t-head:800 20px/1.2 Archivo,system-ui,sans-serif;
+  --t-item:700 18px/1.3 Archivo,system-ui,sans-serif;
+  --t-body:500 15px/1.35 Archivo,system-ui,sans-serif;
+  --t-note:500 13px/1.3 Archivo,system-ui,sans-serif;
+  --t-label:800 13px/1 Archivo,system-ui,sans-serif;
+  background:var(--paper);color:var(--ink);font:var(--t-item);display:flex;flex-direction:column}
+.app.dark{--paper:#0B0B0F;--ink:#FFFFFF;--mut:#A6A6AE;--faint:#6E6E76;--rule:#26262C;--ok:#FFFFFF}
+/* phone chrome */
+.sb{height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font:700 15px Archivo,sans-serif}
+.sbi{display:flex;gap:3px;align-items:center}.sbi i{width:4px;height:9px;background:var(--ink)}.sbi b{width:22px;height:11px;border:2px solid var(--ink);margin-left:5px}
+.home{height:34px;flex:none;display:flex;justify-content:center;align-items:center}.home::after{content:"";width:134px;height:5px;background:var(--ink)}
+/* title bar */
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding:14px var(--s4) 14px;border-bottom:3px solid var(--ink)}
+.title{font:var(--t-title);letter-spacing:-.03em}
+.back{font:var(--t-label);text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+/* people */
+.avs{display:flex;gap:var(--s1)}
+.av{width:30px;height:30px;display:grid;place-items:center;font:800 13px Archivo,sans-serif;background:var(--ink);color:var(--paper);flex:none}
+.av.s{background:var(--acc);color:#fff}.av.wait{background:var(--paper);border:2px dashed var(--ink);color:var(--ink)}.av.gone{background:var(--rule);color:var(--mut)}
+/* notices */
+.banner{margin:var(--s3) var(--s4) 0;padding:var(--s3) 0;border-bottom:1.5px solid var(--ink);display:flex;flex-direction:column;gap:10px}
+.banner b{display:block;font:var(--t-head)}.banner span{font:var(--t-body);color:var(--mut)}
+.sync{margin:10px var(--s4) 0;padding:8px 10px;background:var(--warn);color:#0B0B0F;font:700 14px Archivo,sans-serif}
+.err{margin:10px var(--s4) 0;padding:8px 10px;background:var(--bad);color:#fff;font:700 14px Archivo,sans-serif}
+.toast{margin:0 var(--s4) 8px;padding:12px 14px;background:var(--ink);color:var(--paper);display:flex;justify-content:space-between;align-items:center;font:var(--t-body)}.toast u{text-decoration:none;color:#8FA4FF;font:var(--t-label);text-transform:uppercase;letter-spacing:.06em}
+/* buttons */
+.btn{align-self:flex-start;height:44px;padding:0 18px;border:0;background:var(--acc);color:#fff;font:800 15px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.04em;display:inline-flex;align-items:center;gap:8px}
+.btn.wide{align-self:stretch;justify-content:center;height:56px}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.line{background:none;border:2px solid var(--ink);color:var(--ink)}
+.btn.danger{background:var(--bad)}
+.link{font:var(--t-label);text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+/* the list */
+.list{flex:1;overflow:hidden;padding:0 var(--s4);display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:var(--s3);padding:15px 0;border-bottom:1.5px solid var(--rule)}
+.box{width:28px;height:28px;border:3px solid var(--ink);flex:none;display:grid;place-items:center;font:800 16px Archivo,sans-serif;color:var(--paper)}
+.nm{flex:1;display:flex;flex-direction:column;min-width:0}.nm b{font:var(--t-item)}.nm small{font:var(--t-note);color:var(--mut)}
+.qty{font:800 15px Archivo,sans-serif;color:var(--mut);margin-right:2px}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:18px 0 4px;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase}.sec u{text-decoration:none;color:var(--acc)}
+.item.done b{color:var(--faint);text-decoration:line-through;font-weight:500}.item.done .box{background:var(--ok);border-color:var(--ok)}
+.item.new{background:linear-gradient(90deg,rgba(32,71,255,.08),transparent 70%)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--s1);padding:0 var(--s4)}.empty b{font:800 30px/1.05 Archivo,sans-serif;letter-spacing:-.02em}.empty span{font:500 17px Archivo,sans-serif;color:var(--mut)}
+/* adding */
+.add{margin:10px var(--s4) 0;display:flex;align-items:center;background:var(--ink);color:var(--paper);height:56px;padding:0 6px 0 18px;flex:none}
+.field{flex:1;color:var(--faint);font:500 17px Archivo,sans-serif}.field.typed{color:var(--paper)}
+.caret{display:inline-block;width:2px;height:20px;background:var(--acc);vertical-align:middle;margin-left:1px}
+.go{width:44px;height:44px;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 20px Archivo,sans-serif}
+.kb{height:291px;flex:none;background:#D1D3D9;display:grid;grid-template-rows:repeat(4,1fr);gap:10px;padding:10px 4px 46px}
+.kb div{display:flex;gap:6px;justify-content:center}.kb i{flex:0 0 32px;height:42px;background:#fff;border-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+/* settings rows */
+.rows{display:flex;flex-direction:column;padding:0 var(--s4)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1.5px solid var(--rule);font:var(--t-item)}.row small{display:block;font:var(--t-note);color:var(--mut)}
+.tog{width:51px;height:31px;background:var(--acc);border-radius:999px;position:relative;flex:none}.tog::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff}
+.tog.off{background:var(--rule)}.tog.off::after{left:2px;right:auto}
+/* system pieces drawn as the system draws them */
+.sheet{margin-top:auto;background:#F2F2F7;border-radius:14px 14px 0 0;padding:14px 16px 30px;display:flex;flex-direction:column;gap:12px;font:400 15px -apple-system,system-ui,sans-serif;color:#000}
+.sheet .apps{display:flex;gap:18px}.sheet .apps i{width:56px;height:56px;border-radius:14px;background:#fff;display:block}
+.push{margin:8px 10px 0;padding:12px 14px;border-radius:20px;background:rgba(245,245,247,.92);font:400 14px -apple-system,system-ui,sans-serif;color:#000;display:flex;gap:10px}.push b{font-weight:600}.push .ico{width:38px;height:38px;border-radius:9px;background:#0B0B0F;color:#fff;display:grid;place-items:center;font:800 15px Archivo,sans-serif;flex:none}
+
+/* ---- page-only: the drawing of what travels between the phones. Not app UI; the phones inside use the Ground. ---- */
+.sx{display:flex;gap:18px;padding:16px;height:100%;background:#F4F4F6;align-items:flex-start;box-sizing:border-box}
+.mp{display:flex;flex-direction:column;gap:6px;flex:none}
+.mpl{font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-size:11px}
+.mpbox{width:187px;height:405px;overflow:hidden;border-radius:26px;border:5px solid #0d0e10;background:var(--paper)}
+.mpin{width:390px;height:844px;transform:scale(.48);transform-origin:0 0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink)}
+.mpin.lk{--ink:#fff;--paper:#1c2030;background:linear-gradient(#26304d,#0f1220);color:#fff}
+.mp.dim .mpbox{opacity:.4}
+.lock{display:flex;flex-direction:column;align-items:center;padding:34px 0 40px;gap:2px}.lock b{font:300 76px/1 -apple-system,system-ui,sans-serif}.lock span{font:500 17px -apple-system,system-ui,sans-serif;opacity:.8}
+.wire{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;align-self:stretch}
+.wh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:3px solid var(--ink);padding:16px 0 6px}.wh b{font:var(--t-head)}.wh span{font:var(--t-note);color:var(--mut);text-align:right}
+.ev{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:#fff;border-left:4px solid var(--rule)}
+.ev .dir{font:800 11px/1.2 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.ev b{font:700 14.5px/1.3 Archivo,sans-serif}
+.ev code{font:500 12px/1.35 "JetBrains Mono",ui-monospace,monospace;color:var(--mut)}
+.ev.on{border-left-color:var(--acc)}.ev.on .dir{color:var(--acc)}
+.ev.wait{border-left-color:#E0C800;background:#FFFBE0}
+.ev.bad{border-left-color:var(--bad)}.ev.bad .dir{color:var(--bad)}
+.ev.off{opacity:.45}
+
+</script>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+  <div class="facts" id="facts"></div>
+  <p class="meta" id="links"></p>
+</header>
+
+<nav class="secnav" id="secnav" aria-label="Sections of this page"></nav>
+
+<section><div class="done"><small>Done when</small><b id="doneWhen"></b></div></section>
+
+<section class="answerbar" id="answerbar" hidden>
+  <span>Step through, press <b>This is off</b> on any state that is wrong, and answer the questions at the bottom.</span>
+  <button type="button" class="btn" id="copyAnswers">Copy answers</button><span class="meta" id="copyMsg" aria-live="polite"></span>
+</section>
+
+<section class="stage" id="secStage" aria-label="Every state, one by one">
+  <nav class="journey" id="journey" aria-label="States"></nav>
+  <div class="mid">
+    <select id="jump" aria-label="Go to a state"></select>
+    <div class="desk" id="desk"></div>
+    <div class="fitbar" id="fitbar" hidden><button type="button" class="btn on" id="fitBtn">Fit</button><button type="button" class="btn" id="realBtn">Real size</button></div>
+    <div class="nav"><button type="button" id="prev">‹ Back</button><output id="count"></output><button type="button" id="next">Next ›</button></div>
+  </div>
+  <div class="notes" id="notes" aria-live="polite"></div>
+</section>
+
+<section class="sec" id="secRules"><h2 id="rulesTitle">Rules every state follows</h2><ul class="rules" id="rules"></ul></section>
+
+<section class="sec" id="secAll">
+  <h2>Every state at once</h2>
+  <p class="meta">Side by side, to catch the state that does not match the rest. Press one to see it bigger, right here.</p>
+  <div class="all" id="all"></div>
+</section>
+
+<section class="sec" id="secResearch"><h2>How the good ones do it</h2>
+  <div class="scroll"><table><thead><tr><th>Product</th><th>What it gets right</th><th>What we take</th></tr></thead><tbody id="research"></tbody></table></div></section>
+
+<section class="sec" id="secFlows"><h2>The flows that must work</h2>
+  <p class="meta">The acceptance test. Walked by real input when built, and again by someone else.</p>
+  <div class="flows" id="flows"></div></section>
+
+<section class="sec" id="secWrong"><h2>When it goes wrong</h2>
+  <p class="meta">Every case ends in one plain sentence and a way forward. A failed step changes nothing.</p>
+  <div class="scroll"><table><thead><tr><th>What happens</th><th>What the person sees</th><th>What it does</th><th>State</th></tr></thead><tbody id="wrong"></tbody></table></div></section>
+
+<section class="sec" id="secContract"><h2>The contract</h2>
+  <div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Example</th><th>Notes</th></tr></thead><tbody id="contract"></tbody></table></div></section>
+
+<section class="sec" id="secBuild"><h2>What gets built</h2>
+  <p class="meta" id="buildNote"></p>
+  <div class="scroll"><table><thead><tr><th>Id</th><th>Piece</th><th>What it is</th><th>States</th><th>Tier</th></tr></thead><tbody id="build"></tbody></table></div></section>
+
+<section class="sec" id="secBuilt"><h2>Planned against built</h2>
+  <div class="scroll"><table><thead><tr><th>State</th><th>Built</th><th>Note</th></tr></thead><tbody id="built"></tbody></table></div></section>
+
+<section class="sec" id="secTerms"><h2>Words on this page</h2><p class="meta">Every technical word on this page, in plain language.</p><dl class="terms" id="terms"></dl></section>
+
+<section class="sec" id="secQs"><h2>Questions for you</h2><ol class="qs" id="questions"></ol></section>
+
+<section class="sec" id="secOpen"><h2>Still open, and not checked</h2><ul class="plain" id="notChecked"></ul></section>
+</div>
+
+<dialog class="pv" id="pv" aria-label="State preview">
+  <div class="pvh"><b id="pvTitle"></b><button type="button" class="btn" id="pvPrev" aria-label="Previous state">‹</button><output id="pvCount"></output><button type="button" class="btn" id="pvNext" aria-label="Next state">›</button><button type="button" class="btn" id="pvClose">Close</button></div>
+  <div class="pvb"><div class="pvs" id="pvScreen"></div><div class="pvn" id="pvNotes"></div></div>
+</dialog>
+
+<script>
+/* ======================= DATA: replace everything in this block ======================= */
+const PAGE={
+  eyebrow:'Tandem · Behind the screens · 3 Dec 2026 · a plan, nothing is built',
+  title:'Keeping both phones the same',
+  lede:'The part nobody sees: the small service that carries each change from one phone to the other. It has no screen, so every state shows the two phones and, between them, what travels through Tandem’s server, one line per step. Step through it and tell me the number of any state that is off.',
+  links:'<a href="../pages.html">All pages</a> · Prototype: <a href="../two-phones/index.html">two phones</a> (kept on the branch prototype/two-phones) · Decisions: <a href="../decisions.md">32 decisions</a> · The list: <a href="../list-20261202/index.html">what each phone shows</a> · Map: <a href="../map/index.html">the sync service</a>',
+  doneWhen:'Any change made on one phone shows on the other within 2 seconds when both have signal, is never lost when one has none, is never done twice, and both phones always end up with the same list and the same words for who did what.',
+  mode:'feature',
+  frame:{w:900,h:470,device:'none',label:'Two iPhones and the server between them'},
+  pairs:false, widths:null, groundCss:'',
+  today:'Today, by text message',
+  rows:{ask:'What the phone sends',see:'What each of you sees',press:'What happens behind'},
+  answers:false, realLabel:'Real content',
+  rulesTitle:'Rules the service follows'
+};
+const GROUPS=[['path','The normal path'],['same','Keeping both lists the same'],['offline','No signal'],['no','When Tandem says no'],['broken','When Tandem’s side breaks'],['people','Joining and leaving'],['kept','What Tandem keeps']];
+const STATES=[];
+const S=(id,group,title,notes,draw,before)=>STATES.push({id,group,title,...notes,draw,before});
+const SB=`<div class="sb"><span>9:41</span><span class="sbi"><i></i><i></i><i></i><b></b></span></div>`;
+const HOME=`<div class="home"></div>`;
+const topbar=(t,b)=>`<div class="top"><div class="title">${t||'Our list'}</div><div class="avs"><span class="av">${b==='sam'?'S':'A'}</span><span class="av s">${b==='sam'?'A':'S'}</span></div></div>`;
+/* Alex's phone: Alex black, Sam blue. Sam's phone: Sam black, Alex blue. w='me' or 'them' */
+const it=(n,w,note,done,cls,q,sam)=>`<div class="item${done?' done':''}${cls?' '+cls:''}"><span class="box">${done?'✓':''}</span><span class="nm"><b>${q?`<span class="qty">${q}</span> `:''}${n}</b>${note?`<small>${note}</small>`:''}</span><span class="av${w==='them'?' s':''}">${(w==='them')!==!!sam?'S':'A'}</span></div>`;
+const its=(n,w,note,done,cls,q)=>it(n,w,note,done,cls,q,true);
+const ADD=(t)=>`<div class="add"><span class="field${t?' typed':''}">${t?t+'<span class="caret"></span>':'Add an item, like “2 milk”'}</span><span class="go">↑</span></div>`;
+const BASE=()=>it('Oat milk','them','Sam added this',0,'','2')+it('Eggs','me')+it('Bread','them','Sam added this');
+const BASES=()=>its('Oat milk','me','',0,'','2')+its('Eggs','them','Alex added this')+its('Bread','me');
+const LIST=(inner,top,sam,extra)=>`${top===undefined?topbar('',sam?'sam':''):top}${extra||''}<div class="list">${inner}</div>${ADD()}`;
+/* one phone, drawn at half size; who = label, inner = the screen */
+const P=(who,inner,o={})=>`<div class="mp${o.dim?' dim':''}"><span class="mpl">${who}${o.note?` · ${o.note}`:''}</span><div class="mpbox"><div class="mpin${o.lock?' lk':''}">${o.lock?'':SB}${inner}${o.lock?'':HOME}</div></div></div>`;
+const LOCK=(push)=>`<div class="sb"><span>9:41</span><span></span></div><div class="lock"><b>9:41</b><span>Wednesday 3 December</span></div>${push||''}`;
+const PUSH=t=>`<div class="push"><span class="ico">T</span><span><b>Tandem</b><br>${t}</span></div>`;
+const IDLE=(who,note)=>P(who,LOCK(),{lock:1,dim:1,note:note||'not involved'});
+/* the server column: rows of [kind, who → who, what happened, what travels] ; kind: '' done, on, wait, bad, off */
+const W=(title,evs)=>`<div class="wire"><div class="wh"><b>Tandem’s server</b><span>${title}</span></div>${evs.map(e=>`<div class="ev ${e[0]}"><span class="dir">${e[1]}</span><b>${e[2]}</b>${e[3]?`<code>${e[3]}</code>`:''}</div>`).join('')}</div>`;
+const X=(a,w,b)=>`<div class="sx">${a}${w}${b}</div>`;
+const A='Alex’s phone',SM='Sam’s phone';
+
+/* ---------- The normal path ---------- */
+S('trip','path','One change, start to finish',{
+  ask:'add · “2 lemons” · change a7f3 · made 10:02:14',
+  plain:'Alex adds lemons. The phone sends that one change to Tandem, Tandem saves it and gives it the next number, and passes it straight to Sam’s phone, which is open. Under two seconds end to end.',
+  example:'Like a waiter taking an order to the kitchen and pinning a numbered ticket on the board: everyone reads the same board in the same order.',
+  see:['Alex: lemons at the top, straight away, before Tandem even answers.','Sam: lemons arrive at the top, blue, “Alex added this · just now”.'],
+  press:'The phone shows the change first and sends it second. Tandem gives it number 48; both phones now say “I have everything up to 48”.',
+  today:'Alex texts “we need lemons”; Sam reads it whenever they next look.', src:'example', ids:['SY-01','SY-02','SY-03'], uses:['.item.new']},
+  ()=>X(P(A,LIST(it('Lemons','me','Just now',0,'new','2')+BASE())),
+    W('the trip of one change',[['','Alex’s phone → Tandem','Here is a change: add 2 lemons','add · “2 lemons” · a7f3'],['','Tandem','Saved, as change number 48','#48 · by Alex · 10:02:14'],['on','Tandem → Sam’s phone','Sam’s phone is open: sent at once','#48 · 0.6 s after Alex pressed Enter'],['','Tandem → Alex’s phone','Done: you have up to 48','ok · #48']]),
+    P(SM,LIST(its('Lemons','them','Alex added this · just now',0,'new','2')+BASES(),undefined,true))));
+
+S('closed','path','Sam’s phone is closed: one bundled buzz',{
+  ask:'three adds in 40 seconds: lemons, coffee, rice',
+  plain:'When Sam isn’t in the app, Tandem collects what changed for up to a minute and sends one notification that names it all, instead of buzzing three times.',
+  example:'Like a flatmate who waits until you’re done writing the list before shouting “I’ve added stuff”.',
+  see:['Alex: three new items, as usual.','Sam: one notification on the lock screen, “Alex added lemons, coffee, rice”.'],
+  press:'Tandem keeps a one-minute window per person. No buzz at all when the app is open (decision 23), and none if Sam turned notifications off.',
+  today:'Three texts, three buzzes.', src:'example', ids:['SY-13']},
+  ()=>X(P(A,LIST(it('Rice','me','Just now',0,'new')+it('Coffee','me','Just now',0,'new')+it('Lemons','me','Just now',0,'new','2')+it('Oat milk','them','Sam added this',0,'','2'))),
+    W('three changes, one buzz',[['','Alex’s phone → Tandem','Add lemons · add coffee · add rice','#48 · #49 · #50'],['','Tandem','Sam’s phone is closed: hold the buzz for up to a minute','window opens at #48'],['on','Tandem → Apple, for Sam','One notification for all three','“Alex added lemons, coffee, rice”'],['off','Tandem → Sam’s phone','Nothing else until Sam opens Tandem','']]),
+    P(SM,LOCK(PUSH('Alex added lemons, coffee, rice')),{lock:1})));
+
+S('catchup','path','Opening the app later: catching up',{
+  ask:'“I have everything up to 41”',
+  plain:'When Alex opens Tandem after a few hours, the phone tells Tandem the last number it saw, and gets everything after it in one go. The list is right before Alex can read it.',
+  example:'Like coming back to a group chat and seeing only the messages since you last looked.',
+  see:['Alex: the list as it was, then Sam’s six changes slide in, highlighted.','A short line under each: “Sam added this · 3 h ago”.'],
+  press:'One request, one answer with changes 42 to 47. Nothing is sent twice and nothing is skipped, because the numbers have no gaps.',
+  today:'Scrolling back through a day of texts to rebuild the list.', src:'example', ids:['SY-04']},
+  ()=>X(P(A,LIST(it('Toilet roll','them','Sam added this · 3 h ago',0,'new')+it('Rice','them','Sam added this · 3 h ago',0,'new')+it('Coffee','them','Sam added this · 3 h ago',0,'new')+BASE())),
+    W('catching up after three hours',[['','Alex’s phone → Tandem','I have everything up to 41','since #41'],['on','Tandem → Alex’s phone','Here are 42 to 47, in order','6 changes · 1.2 KB'],['','Alex’s phone','Applies them in number order','now up to #47']]),
+    IDLE(SM,'made those changes earlier')));
+
+/* ---------- Keeping both lists the same ---------- */
+S('newest','same','Two changes to one item: the newest wins',{
+  ask:'Sam: tick Oat milk · made 10:00:02\nAlex: remove Oat milk · made 10:00:05',
+  plain:'Sam ticks the oat milk in the shop at the same moment Alex removes it at home. The one made last, by the clock, wins: Alex’s removal. Sam’s phone says so, with Put back, instead of the milk quietly vanishing.',
+  example:'Like two people writing on the same line of a fridge note: the later writing is what stays, and you can see it was changed.',
+  see:['Alex: oat milk gone.','Sam: a grey line, “Alex removed Oat milk just now”, with Put back.'],
+  press:'Tandem compares when each change was made, not when it arrived. The losing change is kept in the history, not thrown away, so Put back works.',
+  open:'Decided in Q1: the time made, corrected. The prototype found the correction breaks if the clock is changed offline: Q8.',proof:'The prototype’s “Tick against remove” and “An old tick arrives late” walkthroughs: both phones agree, 3 Dec.',
+  today:'You both buy milk, or nobody does.', src:'example', ids:['SY-06'], proto:'logic'},
+  ()=>X(P(A,LIST(it('Eggs','me')+it('Bread','them','Sam added this'))),
+    W('two changes, one item',[['','Sam’s phone → Tandem','Tick Oat milk, made 10:00:02','tick · item om1 · #51'],['','Alex’s phone → Tandem','Remove Oat milk, made 10:00:05','remove · item om1 · #52'],['on','Tandem','Same item, both within seconds: the later one wins','removed · tick kept in history'],['','Tandem → both phones','Oat milk: removed by Alex','#52 wins']]),
+    P(SM,LIST(`<div class="item" style="color:var(--faint)"><span class="nm"><b style="font-weight:500">Alex removed Oat milk just now</b></span><span class="link">Put back</span></div>`+its('Eggs','them','Alex added this')+its('Bread','me'),undefined,true))));
+
+S('boughtafter','same','Bought after it was removed',{
+  ask:'Sam: tick Oat milk · made 18:31 (offline)\nAlex: remove Oat milk · made 18:30',
+  plain:'Alex removed the oat milk at home. Sam, in a shop with no signal, still saw it, bought it and ticked it a minute later. Sam’s tick is newer, so the milk comes back under Got it on both phones, saying Sam bought it after the removal.',
+  example:'You crossed milk off the fridge note, but your flatmate had already bought it: it goes back on the note as “bought”.',
+  see:['Alex: Oat milk back, under Got it, “Sam bought this after you removed it”.','Sam: Oat milk ticked, as Sam left it.'],
+  press:'Newest wins, and a tick counts as newer than the removal it follows (decision 31). Found by the prototype’s “Bought after it was removed”.',
+  today:'You both come home with milk, or argue about the text.', src:'example', ids:['SY-06'], proof:'Prototype walkthrough “Bought after it was removed”, switch on: both phones agree, 3 Dec.'},
+  ()=>X(P(A,LIST(it('Eggs','me')+it('Bread','them','Sam added this')+`<div class="sec"><span>Got it · 1</span><u>Clear</u></div>`+it('Oat milk','them','Sam bought this after you removed it',1,'new','2'))),
+    W('a tick that comes after a removal',[['','Alex’s phone → Tandem','Remove Oat milk, made 18:30','#61'],['wait','Sam’s phone','Tick Oat milk, made 18:31, no signal','queued 1'],['','Sam’s phone → Tandem','Signal back: the tick goes across','#62'],['on','Tandem','The tick is newer: Oat milk is back, ticked','#62 wins · removal kept in history']]),
+    P(SM,LIST(its('Eggs','them','Alex added this')+its('Bread','me')+`<div class="sec"><span>Got it · 1</span><u>Clear</u></div>`+its('Oat milk','me','You ticked this',1,'','2'),undefined,true))));
+
+S('twice','same','You both add the same thing',{
+  ask:'Alex: add “Milk” · Sam: add “milk”',
+  plain:'Alex and Sam both add milk within a minute. The names match once capitals are ignored, so Tandem keeps one line and says both of you wanted it.',
+  example:'Like crossing out the second “milk” someone wrote on the fridge note.',
+  see:['Both phones: one Milk line, “You added this · Sam added it too” (or the other way round).'],
+  press:'The second add becomes “also wanted by” on the first item, not a new line (decision 21). An amount adds up only if both typed one.',
+  today:'Two cartons of milk.', src:'example', ids:['SY-07']},
+  ()=>X(P(A,LIST(it('Milk','me','You added this · Sam added it too')+BASE())),
+    W('the same item twice',[['','Alex’s phone → Tandem','Add “Milk”','#53'],['','Sam’s phone → Tandem','Add “milk”','#54'],['on','Tandem','Same name ignoring capitals: keep one line','#54 joins #53'],['','Tandem → both phones','One Milk, wanted by both','']]),
+    P(SM,LIST(its('Milk','them','Alex added this · you added it too')+BASES(),undefined,true))));
+
+S('retry','same','The same change sent twice: done once',{
+  ask:'add · “Coffee” · change c91e (sent again)',
+  plain:'Alex’s signal drops just as Tandem answers, so the phone never hears “done” and sends the coffee again. Tandem recognises the change by its tag and doesn’t add a second coffee.',
+  example:'Like posting a letter twice with the same reference number: the office files it once.',
+  see:['Alex: one Coffee. Sam: one Coffee. Nobody sees the second send.'],
+  press:'Every change carries a tag made on the phone. A tag Tandem has already saved gets the same answer again and nothing else happens.',
+  today:'—', src:'example', ids:['SY-08']},
+  ()=>X(P(A,LIST(it('Coffee','me','Just now',0,'new')+BASE())),
+    W('a resend after a lost answer',[['','Alex’s phone → Tandem','Add Coffee','c91e → saved as #55'],['bad','Tandem → Alex’s phone','“Done” never arrives: signal dropped','lost'],['','Alex’s phone → Tandem','Add Coffee, again','c91e, same tag'],['on','Tandem','Already have c91e: answer again, add nothing','ok · #55, no #56']]),
+    P(SM,LIST(its('Coffee','them','Alex added this · just now',0,'new')+BASES(),undefined,true))));
+
+/* ---------- No signal ---------- */
+S('offline','offline','No signal: changes wait on the phone',{
+  ask:'tick Eggs · tick Bread · add Cereal (queued)',
+  plain:'Sam is in a shop basement with no signal. Ticking and adding still work; the changes wait on Sam’s phone in the order they were made, and the yellow bar says so.',
+  example:'Like writing on your own copy of the list and copying it onto the fridge note when you get home.',
+  see:['Sam: the yellow bar “Not synced yet · 3 changes wait on this phone”. Ticks look normal.','Alex: nothing new yet; the list as it was.'],
+  press:'The phone keeps a queue of changes, each with its tag and the time it was made. Nothing is lost if the phone restarts.',
+  today:'You can’t read the latest text in the basement anyway.', src:'example', ids:['SY-05']},
+  ()=>X(P(A,LIST(BASE())),
+    W('waiting on Sam’s phone',[['wait','Sam’s phone','Tick Eggs · made 18:20','queued 1'],['wait','Sam’s phone','Tick Bread · made 18:21','queued 2'],['wait','Sam’s phone','Add Cereal · made 18:22','queued 3'],['off','Sam’s phone → Tandem','No signal: nothing can be sent','tries again when signal is back']]),
+    P(SM,LIST(its('Cereal','me','Just now')+its('Oat milk','me','',0,'','2')+`<div class="sec"><span>Got it · 2</span><u>Clear</u></div>`+its('Eggs','them','You ticked this',1)+its('Bread','me','You ticked this',1),undefined,true,`<div class="sync">Not synced yet · 3 changes wait on this phone</div>`))));
+
+S('back','offline','Signal back: the waiting changes go across',{
+  ask:'3 changes, in order, with the times they were made',
+  plain:'Sam walks out of the shop. The phone sends the three waiting changes in order; Tandem saves them and passes them to Alex. The yellow bar disappears.',
+  example:'Like posting three letters that were sitting in your bag: they arrive in the order you wrote them.',
+  see:['Sam: the yellow bar goes; nothing else moves.','Alex: Eggs and Bread drop to Got it, Cereal appears, “Sam · 2 min ago”.'],
+  press:'Tandem saves 56, 57, 58. Each keeps the time it was made, so a change made offline still counts as made then (Q1).',
+  today:'—', src:'example', ids:['SY-05','SY-06']},
+  ()=>X(P(A,LIST(it('Cereal','them','Sam added this · 2 min ago',0,'new')+it('Oat milk','them','Sam added this',0,'','2')+`<div class="sec"><span>Got it · 2</span><u>Clear</u></div>`+it('Eggs','me','Sam ticked this',1)+it('Bread','them','Sam ticked this',1))),
+    W('three waiting changes go across',[['','Sam’s phone → Tandem','Three changes, in the order made','queue of 3'],['','Tandem','Saved as 56, 57, 58','made 18:20 · 18:21 · 18:22'],['on','Tandem → Alex’s phone','Alex’s phone is open: sent at once','#56–#58'],['','Tandem → Sam’s phone','Done: you have up to 58','queue empty']]),
+    P(SM,LIST(its('Cereal','me','2 min ago')+its('Oat milk','me','',0,'','2')+`<div class="sec"><span>Got it · 2</span><u>Clear</u></div>`+its('Eggs','them','You ticked this',1)+its('Bread','me','You ticked this',1),undefined,true))));
+
+/* ---------- When Tandem says no ---------- */
+S('signin','no','Signed out: sign in again, nothing lost',{
+  ask:'add · “Bin bags” (with an expired pass)',
+  plain:'Sam’s sign-in has run out, which happens rarely, for example after restoring a phone from a backup. Tandem refuses the change. Sam’s phone keeps it and asks Sam to sign in again with one tap.',
+  example:'Like a door badge that stopped working: you’re still holding your shopping, you just tap your badge again.',
+  see:['Sam: “Sign in again to keep syncing” with Sign in with Apple; the yellow bar says 1 change waits.','Alex: nothing changes.'],
+  press:'Tandem answers “not signed in”. The phone first tries to renew quietly; only if that fails does it ask Sam. After signing in, the waiting change goes across.',
+  today:'—', src:'example', ids:['SY-09']},
+  ()=>X(IDLE(A),
+    W('a change with an expired sign-in',[['','Sam’s phone → Tandem','Add Bin bags','#? · pass from 2 Oct'],['bad','Tandem → Sam’s phone','Not signed in: the pass has run out','refused · nothing saved'],['','Sam’s phone','Tries to renew quietly: fails','asks Sam'],['wait','Sam’s phone','Keeps Bin bags waiting until Sam signs in','queued 1']]),
+    P(SM,`${topbar('','sam')}<div class="banner"><div><b>Sign in again to keep syncing</b><span>Your list is safe on this phone.</span></div><button class="btn ink"> Sign in with Apple</button></div><div class="sync">Not synced yet · 1 change waits on this phone</div><div class="list">${its('Bin bags','me','Just now')}${BASES()}</div>${ADD()}`)));
+
+S('notyours','no','A phone that left the list tries to change it',{
+  ask:'tick Bread (from Sam’s old phone)',
+  plain:'Sam left the list on a new phone, but Sam’s old phone was offline with a tick waiting. When the old phone comes back, Tandem refuses: Sam isn’t on this list any more.',
+  example:'Like a former flatmate’s key that no longer opens the door.',
+  see:['Sam’s old phone: “You’re no longer on Alex’s list. 1 change wasn’t sent.” with Start my own list.','Alex: nothing changes; Bread is still to buy.'],
+  press:'Tandem checks who is on the list with every change. A refused change is dropped from the old phone, and the phone says so in one line.',
+  today:'—', src:'example', ids:['SY-10']},
+  ()=>X(P(A,`<div class="top"><div class="title">Our list</div><div class="avs"><span class="av">A</span><span class="av wait">?</span></div></div><div class="list">${BASE()}</div>${ADD()}`),
+    W('a change from someone who left',[['','Sam’s new phone → Tandem','Leave this list','yesterday · #59'],['','Sam’s old phone → Tandem','Tick Bread, made 2 days ago','old queue'],['bad','Tandem → Sam’s old phone','Not allowed: you’re not on this list','refused · nothing saved'],['off','Tandem → Alex’s phone','Nothing to send','']]),
+    P('Sam’s old phone',`<div class="top"><div class="title">Tandem</div></div><div class="banner"><div><b>You’re no longer on Alex’s list</b><span>You left it on another phone. 1 change wasn’t sent.</span></div><button class="btn">Start my own list</button></div><div class="empty"></div>`)));
+
+S('toolong','no','An item that is far too long',{
+  ask:'a pasted paragraph, 300 characters',
+  plain:'Someone pastes a whole recipe into the add bar. The phone stops at 80 characters and shows the count, so nothing too long is ever sent. Tandem refuses anything longer anyway.',
+  example:'Like a sticky note: there’s only so much room on it.',
+  see:['Alex: the add bar stops taking letters; a small “80 / 80” shows above it.','Sam: nothing.'],
+  press:'Two checks: the phone stops at 80 characters, and Tandem refuses anything over 80 with “too long”, which a person only sees if an old or broken app sends it.',
+  today:'—', src:'example', ids:['SY-11']},
+  ()=>X(P(A,`${topbar()}<div class="list">${BASE()}</div><div style="margin:8px 20px 0;text-align:right;font:800 13px Archivo,sans-serif;color:var(--bad)">80 / 80</div>${ADD('Preheat the oven to 200, then mix the flour, sugar and')}`),
+    W('stopped before it leaves',[['on','Alex’s phone','Stops at 80 characters: nothing sent yet','80 / 80'],['off','Alex’s phone → Tandem','A longer item is never sent from this app','—'],['','Tandem (any longer item)','Refused: too long','refused · over 80 characters']]),
+    IDLE(SM)));
+
+S('toomany','no','Too many changes too fast',{
+  ask:'hundreds of changes a minute (a broken phone, or someone misusing Tandem)',
+  plain:'If a phone sends far more changes than a person could make, Tandem asks it to slow down. The phone waits and sends the rest a little later. A person never sees this unless it lasts over a minute.',
+  example:'Like a shop letting people in a few at a time when a crowd turns up.',
+  see:['Normally: nothing at all.','If it lasts over a minute: the yellow bar, “Not synced yet”.'],
+  press:'Tandem allows 60 changes a minute per phone, far above what a person does. Over that it answers “slow down, try again in 10 seconds”; the phone obeys.',
+  today:'—', src:'example', ids:['SY-11']},
+  ()=>X(P(A,LIST(BASE())),
+    W('a phone sending too much',[['','Alex’s phone → Tandem','Change after change: 60 in one minute','#60–#119'],['bad','Tandem → Alex’s phone','Slow down: try again in 10 seconds','refused · wait 10 s'],['wait','Alex’s phone','Waits 10 seconds, then sends the rest','queued'],['','Tandem','Saved, in order','nothing lost']]),
+    IDLE(SM)));
+
+S('oldapp','no','An old version of the app',{
+  ask:'add · “Tea” (from Tandem 1.0, when the server needs 1.2)',
+  plain:'Sam hasn’t updated Tandem in months, and Tandem has changed how it talks. Sam’s list still works on the phone, but nothing syncs until Sam updates, and the banner says exactly that.',
+  example:'Like an old phone charger that no longer fits: the phone still works, it just can’t charge.',
+  see:['Sam: “Update Tandem to keep syncing” with Update; the yellow bar counts waiting changes.','Alex: nothing changes.'],
+  press:'Every request says which app version sent it. Tandem keeps old versions working as long as it can; when it can’t, it answers “update needed” and saves nothing.',
+  today:'—', src:'example', ids:['SY-12']},
+  ()=>X(IDLE(A),
+    W('a change from an old app',[['','Sam’s phone → Tandem','Add Tea','app 1.0'],['bad','Tandem → Sam’s phone','Update needed: this version is too old','refused · needs 1.2'],['wait','Sam’s phone','Keeps Tea waiting until Sam updates','queued 1']]),
+    P(SM,`${topbar('','sam')}<div class="banner"><div><b>Update Tandem to keep syncing</b><span>Your list works on this phone. Alex won’t see your changes until you update.</span></div><button class="btn">Update</button></div><div class="sync">Not synced yet · 1 change waits on this phone</div><div class="list">${its('Tea','me','Just now')}${BASES()}</div>${ADD()}`)));
+
+/* ---------- When Tandem's side breaks ---------- */
+S('down','broken','Tandem’s server is down',{
+  ask:'add · “Butter” (no answer: server down)',
+  plain:'Tandem’s server can’t be reached at all. Each phone keeps working on its own, the red bar says the list is safe, and the phone keeps trying by itself.',
+  example:'Like the post office being closed: you keep your letters and post them tomorrow.',
+  see:['Both phones: “Couldn’t reach Tandem · your list is safe on this phone”.','Changes made now wait, as with no signal.'],
+  press:'The phone tries again after 2, 4, 8 … seconds, up to every 2 minutes. When Tandem is back, everything waiting goes across in order.',
+  today:'Texts still work when Tandem doesn’t: the fallback is the old way.', src:'example', ids:['SY-02','SY-05']},
+  ()=>X(P(A,LIST(it('Butter','me','Just now')+BASE(),undefined,false,`<div class="err">Couldn’t reach Tandem · your list is safe on this phone</div>`)),
+    W('the server can’t be reached',[['bad','Alex’s phone → Tandem','Add Butter: no answer','refused · server down'],['wait','Alex’s phone','Keeps it, tries again in 2, 4, 8 seconds…','queued 1'],['bad','Sam’s phone → Tandem','Catch up: no answer','same red bar'],['off','Tandem','Back up: everything waiting goes across','later']]),
+    P(SM,LIST(BASES(),undefined,true,`<div class="err">Couldn’t reach Tandem · your list is safe on this phone</div>`))));
+
+S('slow','broken','A slow answer',{
+  ask:'add · “Apples” (answer takes 12 seconds)',
+  plain:'Tandem is slow to answer. The item is already on Alex’s screen; after 10 seconds without an answer the phone sends it again with the same tag, so it can’t be added twice.',
+  example:'Like re-sending a text that’s stuck on “sending”, knowing it can’t arrive twice.',
+  see:['Alex: Apples shows straight away. Only if it takes over 10 seconds, a small “Sending…” under it.','Sam: Apples arrives once, a bit late.'],
+  press:'Wait 10 seconds, send again with the same tag (state 7). Tandem saves it once, whichever copy arrives first.',
+  today:'—', src:'example', ids:['SY-08']},
+  ()=>X(P(A,LIST(it('Apples','me','Sending…',0,'new')+BASE())),
+    W('no answer for 10 seconds',[['','Alex’s phone → Tandem','Add Apples','a2b4'],['wait','Alex’s phone','10 seconds, no answer','still showing “Sending…”'],['','Alex’s phone → Tandem','Add Apples, again','a2b4, same tag'],['on','Tandem','Saved once, as 120','ok · #120']]),
+    P(SM,LIST(its('Apples','them','Alex added this · just now',0,'new')+BASES(),undefined,true))));
+
+/* ---------- Joining and leaving ---------- */
+S('invite','people','The invite link',{
+  ask:'“make an invite for this list”',
+  plain:'Alex taps Invite. Tandem makes a link that works once and lasts 7 days; Alex sends it however they like. Sam taps it, signs in with one tap, and lands in the shared list.',
+  example:'Like a spare key that only opens the door once, and stops working after a week.',
+  see:['Alex: the phone’s own share sheet with the link.','Sam: after one tap, the list, with Alex already there.'],
+  press:'Tandem stores the link’s code, the list and its expiry. The first person to use it joins; the code is then spent (decision 14).',
+  today:'—', src:'example', ids:['SY-10']},
+  ()=>X(P(A,`${topbar()}<div class="list">${BASE()}</div><div class="sheet"><b>Invite your flatmate</b><span style="color:#555">tandem.app/j/7KQ2-M9</span><div class="apps"><i></i><i></i><i></i><i></i></div></div>`),
+    W('one link, one person',[['','Alex’s phone → Tandem','Make an invite for this list','list L-22'],['','Tandem','Link made: works once, ends 10 Dec','7KQ2-M9'],['','Sam’s phone → Tandem','Join with 7KQ2-M9','signed in with Apple'],['on','Tandem → Sam’s phone','Joined: here is the whole list','link spent · #1–#47']]),
+    P(SM,LIST(BASES(),undefined,true))));
+
+S('third','people','A third person taps the link',{
+  ask:'Join with 7KQ2-M9 (already used)',
+  plain:'Someone else taps the same link after Sam joined. Tandem says the list already has two people and offers them a list of their own. Nothing about Alex’s list is shown.',
+  example:'Like a two-seat table: the next person is offered their own table.',
+  see:['Jo: “This list already has two people” with Start my own list.','Alex and Sam: nothing.'],
+  press:'Tandem refuses a spent or expired code with one answer, so it never reveals whose list it was.',
+  today:'—', src:'example', ids:['SY-10']},
+  ()=>X(IDLE(A),
+    W('a spent link',[['','Jo’s phone → Tandem','Join with 7KQ2-M9','signed in with Google'],['bad','Tandem → Jo’s phone','This link can’t be used: the list is full or the link has run out','refused · nothing revealed']]),
+    P('Jo’s phone',`<div class="top"><div class="title">Tandem</div></div><div class="banner"><div><b>This list already has two people</b><span>Tandem lists are for two. Start your own and invite someone.</span></div><button class="btn">Start my own list</button></div><div class="empty"></div>`)));
+
+S('gone','people','Leaving, and deleting an account',{
+  ask:'Delete my account (Sam)',
+  plain:'Sam deletes their account. Tandem erases Sam’s name and sign-in at once. The items Sam added stay on Alex’s list, marked “added by a former flatmate”.',
+  example:'Like a flatmate moving out: their writing stays on the fridge note, but their name is wiped off the door.',
+  see:['Sam: “Your account is gone”, an empty screen.','Alex: Sam’s square turns grey; Sam’s items say “added by a former flatmate”.'],
+  press:'Tandem removes Sam from the list, erases Sam’s name, email and sign-in, and keeps only the item text and when it was added (decision 16).',
+  today:'—', src:'example', ids:['SY-14']},
+  ()=>X(P(A,`<div class="top"><div class="title">Our list</div><div class="avs"><span class="av">A</span></div></div><div class="list"><div class="item"><span class="box"></span><span class="nm"><b><span class="qty">2</span> Oat milk</b><small>Added by a former flatmate</small></span><span class="av gone">–</span></div>${it('Eggs','me')}<div class="item"><span class="box"></span><span class="nm"><b>Bread</b><small>Added by a former flatmate</small></span><span class="av gone">–</span></div></div>${ADD()}`),
+    W('an account deleted',[['','Sam’s phone → Tandem','Delete my account','confirmed once'],['on','Tandem','Erase Sam’s name, email and sign-in','gone at once'],['','Tandem','Keep Sam’s items, unsigned','“former flatmate”'],['','Tandem → Alex’s phone','Sam has left','#60']]),
+    P(SM,`<div class="top"><div class="title">Tandem</div></div><div class="empty"><b>Your account is gone</b><span>Nothing about you is left on Tandem.</span></div>`)));
+
+/* ---------- What Tandem keeps ---------- */
+S('kept','kept','Everything Tandem keeps about you',{
+  ask:'—',
+  plain:'This is the whole of what Tandem’s server stores: the list, its items, who did each change and when. No contacts, no location, no ads. Settings says it in one sentence.',
+  example:'Like the fridge note itself: what’s written, and whose handwriting.',
+  see:['Alex: Settings, “What leaves your phone · Only your items, who added them, and when”.'],
+  press:'The contract below lists every field. Removed and cleared items are kept 30 days for Put back, then erased (Q4).',
+  today:'Your texts sit on two phone companies’ servers forever.', src:'example', ids:['SY-15']},
+  ()=>X(P(A,`<div class="top"><div class="title">Settings</div></div><div class="rows"><div class="row"><span>Notifications<small>One buzz a minute at most</small></span><span class="tog"></span></div><div class="row"><span>What leaves your phone<small>Only your items, who added them, and when</small></span></div><div class="row"><span style="color:var(--acc)">Leave this list</span></div><div class="row"><span style="color:var(--bad)">Delete my account</span></div></div>`),
+    W('what is stored, all of it',[['','A person','Name, sign-in (Apple or Google), app version','no email shown to the other person'],['','A list','Two people, its invite link','L-22'],['','A change','What, which item, by whom, when made, its number','#1 … #120'],['off','Never','Contacts · location · ads · selling data','—']]),
+    IDLE(SM)));
+
+const RULES=[
+ ['The phone first','Every change shows on your own screen before Tandem answers. Tandem never makes you wait to see what you typed.'],
+ ['Nothing lost, nothing twice','Every change is kept on the phone until Tandem says “saved”, and carries a tag so a resend is saved once.'],
+ ['One order for everyone','Tandem numbers every saved change. Both phones apply them in number order, so they can’t end up different.'],
+ ['Newest wins, nothing silent','When two changes hit one item, the later one wins and the other person is told, with Put back.'],
+ ['Every “no” says what next','Each refusal reaches a person as one plain line and one button, or not at all if the phone can fix it alone.'],
+ ['Only what the list needs','Items, who, when. Nothing else leaves the phone.']];
+const RESEARCH=[
+ ['Figma (multiplayer)','The server decides the order; when two people change the same thing, the last change wins','Server numbers, newest wins per item'],
+ ['Linear (sync engine)','Changes saved on the device first, sent with ids, and clients catch up from the last number they saw','Phone first, tags, catch up from a number'],
+ ['Apple Reminders (shared lists)','Works without setup, but changes can take a while to appear on the other phone','Speed is the feature: measure the 2 seconds']];
+const FLOWS=[
+ {id:'F1',title:'One change reaches the other phone',steps:['Alex adds “2 lemons” with Sam’s app open (1).','Sam sees it within 2 seconds; time it on two real phones on normal signal.']},
+ {id:'F2',title:'Both offline, then both back',steps:['Turn off signal on both phones. Each makes three changes (8).','Turn signal back on. Both lists match within 5 seconds, and every change is there once (9).']},
+ {id:'F3',title:'Same item, two changes',steps:['Sam ticks milk while Alex removes it, seconds apart (4). Then the other way round: a tick after a removal brings it back (5).','Both phones agree; Sam sees who removed it, and Put back works.']},
+ {id:'F4',title:'Lost answer',steps:['Cut the signal just after pressing Enter (7).','Restore it. The item is on both phones exactly once (7).']},
+ {id:'F5',title:'Refusals',steps:['Expired sign-in (10), left the list (11), old app (14), server down (15): each shows its one line, and no change is lost except the one from a person who left.']},
+ {id:'F6',title:'Leaving and deleting',steps:['Sam deletes their account (19). Alex keeps every item, marked “former flatmate”. Sam’s name is gone from the server.']}];
+const WRONG=[
+ ['No signal','Not synced yet · 3 changes wait on this phone','Keeps changes in order, sends them later','offline back'],
+ ['Answer lost','Nothing','Sends again with the same tag; saved once','retry slow'],
+ ['Sign-in run out','Sign in again to keep syncing','Keeps the change, renews or asks','signin'],
+ ['Person left the list','You’re no longer on Alex’s list · 1 change wasn’t sent','Refuses; drops the old change','notyours'],
+ ['Item too long','80 / 80','Stops on the phone; server refuses too','toolong'],
+ ['Too many changes','Nothing, unless it lasts a minute','Waits 10 seconds and resends','toomany'],
+ ['Old app','Update Tandem to keep syncing','Saves nothing until updated','oldapp'],
+ ['Server down','Couldn’t reach Tandem · your list is safe on this phone','Retries 2, 4, 8 s … up to every 2 min','down'],
+ ['Spent invite link','This list already has two people','Refuses without revealing the list','third']];
+const CONTRACT=[
+ ['tag','text, made on the phone','c91e-…','Required. The same tag twice is saved once.'],
+ ['list','text','L-22','Required. Must be a list you are on.'],
+ ['kind','one of: add, tick, untick, remove, put back, clear','tick','Required.'],
+ ['item','text','om1','Required, except for add (Tandem makes it) and clear.'],
+ ['name','text, up to 80 characters','2 lemons → “lemons”','Add only. Amount read from the start.'],
+ ['amount','whole number','2','Optional.'],
+ ['made','Tandem’s time at the last contact, plus the phone’s stopwatch since','10:00:05','Required. Decides which change is newest (Q1, Q8). A changed phone clock can’t move it.'],
+ ['number','whole number, given by Tandem','#48','In every answer. Phones say “I have up to 48”.'],
+ ['by','person','Alex','From the sign-in, never from the phone’s message.']];
+const BUILD_NOTE='Pieces the build ticks. Every state maps to at least one. Tiers from MODELS.md: the order rules are the hard part.';
+const BUILD=[['Part 1 · one change, end to end'],['SY-01','The change message','Tag, kind, item, made-at','trip','mid'],['SY-02','Save and number','Server saves in order, numbers without gaps','trip down','strongest'],['SY-03','Live to an open phone','Push to every open phone after all sends are saved (prototype finding)','trip','mid'],['SY-04','Catch up from a number','“I have up to 41”','catchup','mid'],
+ ['Part 2 · the order rules'],['SY-05','Queue on the phone','Kept through restarts, sent in order','offline back down','strongest'],['SY-06','Newest wins','By time made (last contact + stopwatch); loser kept; a later tick brings an item back','newest boughtafter back','strongest'],['SY-07','Same item twice','Exact names, ignoring capitals','twice','strongest'],['SY-08','Done once','Tags; resend after 10 s','retry slow','strongest'],
+ ['Part 3 · saying no'],['SY-09','Sign-in','Quiet renewal, then ask','signin','mid'],['SY-10','Who is on the list','Every change checked; invite links','notyours invite third','mid'],['SY-11','Limits','80 characters, 60 changes a minute','toolong toomany','mid'],['SY-12','App version','Update needed','oldapp','mid'],
+ ['Part 4 · people and data'],['SY-13','Bundled notifications','One a minute, none when open','closed','mid'],['SY-14','Delete an account','Erase person, keep items unsigned','gone','mid'],['SY-15','What is stored','Exactly the contract, nothing more','kept','mid']];
+const BUILT={};
+const QUESTIONS=[
+ {id:'q1',q:'Which clock decides “newest”?',plain:'Sam ticks milk offline at 6:20 and only gets signal at 6:40. Alex removed milk at 6:30. Who wins?',example:'Two letters: do you go by the date written on them, or the day they arrived?',pick:'The time it was made on the phone, corrected to Tandem’s clock at the last sync. So Alex’s 6:30 removal wins, because that’s what both people would expect.',decided:'3 Dec: the time it was made on the phone, corrected to Tandem’s clock.'},
+ {id:'q2',q:'How long can changes wait offline?',plain:'How many changes, or how many days, can sit on a phone with no signal.',example:'How long a letter can stay in your bag before you post it.',pick:'No limit. A shopping list is tiny; a week offline is still a few kilobytes.',decided:'3 Dec: no limit.'},
+ {id:'q3',q:'80 characters per item?',plain:'The longest an item’s name can be.',example:'The size of a sticky note.',pick:'80. “2 bags of the cheap washing powder, the blue one” fits with room to spare.',decided:'3 Dec: 80 characters.'},
+ {id:'q4',q:'How long are removed and cleared items kept?',plain:'Removed items are kept so Put back works. When are they erased for good?',example:'Like the recycle bin emptying itself.',pick:'30 days, then erased from the server.',decided:'3 Dec: 30 days, then erased.'},
+ {id:'q5',q:'Build the server, or rent one?',plain:'Tandem’s server can be our own program, or a ready-made database service that already does live updates and sign-in.',example:'Building your own post office, or using the post.',pick:'Rent a ready-made one with live updates and Apple and Google sign-in built in. The order rules (Part 2) are ours either way.',decided:'3 Dec: rent a ready-made one; the order rules are ours.'},
+ {id:'q6',q:'One prototype for both pages?',plain:'Q7 on the list page said: prototype two phones first. The order rules on this page are what that prototype really tests.',example:'One rehearsal with the real stage and the real script.',pick:'Yes: one throwaway prototype, two phones in two browser windows, a fake server, and an offline switch on each. It covers list states 10, 11, 15, 16 and states 4, 6, 7, 8 here.',decided:'3 Dec: one prototype covers both pages. Run the same day: the rules hold, and it raised Q7 and Q8 below, from the prototype.'},
+ {id:'q7',q:'A tick made after a removal: does the item come back?',plain:'Alex removes the milk at home. Sam, with no signal, still sees it, buys it and ticks it, after the removal. Found by the prototype.',example:'You crossed milk off the fridge note, but your flatmate had already bought it: do you write it back as “bought”?',pick:'Yes: it comes back under Got it on both phones, with “Sam bought this after you removed it”. It’s a fact that it was bought.',decided:'3 Dec, from the prototype: yes, it comes back under Got it, “Sam bought this after you removed it”.'},
+ {id:'q8',q:'Date offline changes by a stopwatch, not the phone’s clock?',plain:'The prototype showed that if a phone’s clock is changed while it has no signal, its changes get the wrong time and the wrong change can win.',example:'Timing a race with a stopwatch rather than looking at a wall clock someone might move.',pick:'Yes: an offline change is dated by Tandem’s time at the last contact plus the phone’s own stopwatch since then, which doesn’t jump when the clock is changed.',decided:'3 Dec, from the prototype: yes, last contact plus the phone’s stopwatch.'}];
+const TERMS=[['Server','The computer on the internet that passes changes between the two phones. Here: Tandem’s server.'],['Sync','Making both phones show the same list by sending each change to the other.'],['Change','One thing someone did: add, tick, untick, remove, put back, clear.'],['Tag','A unique label the phone puts on each change, so the same change sent twice is saved once.'],['Number','The place Tandem gives each saved change: 1, 2, 3 … with no gaps. It fixes the order.'],['Catch up','A phone asking for every change after the last number it saw.'],['Queue','Changes waiting on a phone, in order, until they can be sent.'],['Offline','The phone has no internet connection right now.'],['Sign-in pass','What proves to Tandem that a phone belongs to Alex or Sam. It can run out.'],['Refused','Tandem saying no to a change and saving nothing.'],['Timeout','Giving up waiting for an answer after a set time (10 seconds here).'],['Version','Which release of the app is installed. Old ones may need updating to sync.'],['Notification','The message that pops up on the lock screen, sent through Apple or Google.']];
+const NOT_CHECKED=['<b>The 2-second target is not measured.</b> It needs two real phones on normal signal (F1).','<b>The research rows</b> are from how these products are known to work, not re-checked today.','<b>The limits</b> (80 characters, 60 changes a minute, 10-second wait, retries up to every 2 minutes) are reasonable starting numbers, not tested ones.','<b>The prototype</b> ran the rules in code with a pretend server; real network timing is not in it.','<b>Q5’s cost</b> of a rented server for two people is not checked; it is usually free at this size.'];
+/* ===================================== END OF DATA ===================================== */
+
+
+(()=>{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KEY='sbc:'+location.pathname+':answers';
+const ANS=store.get(KEY)||{off:{},q:{}};
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;
+if(document.title==='FEATURE NAME')document.title=PAGE.title;
+$('lede').textContent=PAGE.lede;$('links').innerHTML=PAGE.links||'';$('doneWhen').textContent=PAGE.doneWhen;$('rulesTitle').textContent=PAGE.rulesTitle;
+const N=STATES.length,num=i=>String(i+1),idx=id=>STATES.findIndex(s=>s.id===id);
+const fix=PAGE.mode==='fix';
+const real=STATES.filter(s=>s.src==='real').length;
+$('facts').innerHTML=`<span><b>${N}</b> states</span><span><b>${GROUPS.length}</b> groups</span><span><b>${real}</b> with real content</span><span><b>${N-real}</b> with example content</span><span>${PAGE.frame.label||''}</span>${fix?'<span>Before and After</span>':''}`;
+/* the app's styles, sealed inside each drawn screen */
+const sheet=new CSSStyleSheet();sheet.replaceSync($('appcss').textContent);
+if(PAGE.groundCss){fetch(PAGE.groundCss).then(r=>r.ok?r.text():Promise.reject()).then(t=>{sheet.replaceSync(t);paintAll()}).catch(()=>{})}
+const size=s=>s.frame||PAGE.frame;
+function screen(s,dark,which,fo){
+  const f=fo||size(s),host=document.createElement('div'),root=host.attachShadow({mode:'open'});root.adoptedStyleSheets=[sheet];
+  const fn=which==='before'&&s.before?s.before:s.draw;
+  root.innerHTML=`<div class="app${dark?' dark':''}" style="width:${f.w}px;height:${f.h}px">${fn()}</div>`;
+  if(PAGE.frame.device==='phone'){const ph=document.createElement('div');ph.className='phone';ph.innerHTML=`<div class="glass" style="width:${f.w}px;height:${f.h}px"><div class="island"></div></div>`;ph.firstChild.append(host);return ph}
+  return host;
+}
+/* which screens a state shows: Before (fix mode), then light, or light and dark */
+function shots(s){const out=[];const b=fix&&s.before;
+  if(PAGE.widths){PAGE.widths.forEach(W=>out.push([W.label||W.w+' wide',false,'after',W]));return out}
+  if(b)out.push(['Before',false,'before']);
+  if(PAGE.pairs)out.push([b?'After · light':'Light',false,'after'],[b?'After · dark':'Dark',true,'after']);
+  else out.push([b?'After':'',false,'after']);
+  return out}
+let FIT=true;
+function drawInto(el,s,tile){el.innerHTML='';for(const [label,dark,which,W] of shots(s)){const w=document.createElement('div');w.className='shot';if(label){const l=document.createElement('span');l.textContent=label;w.append(l)}
+  const scr=screen(s,dark,which,W);
+  if(W&&!tile&&FIT&&W.w>600){const k=Math.min(1,500/W.w),box=document.createElement('div');box.style.cssText=`width:${Math.round(W.w*k)}px;height:${Math.round(W.h*k)}px;overflow:hidden`;scr.style.transform=`scale(${k})`;scr.style.transformOrigin='top left';box.append(scr);w.append(box)}else w.append(scr);
+  el.append(w)}}
+/* journey + picker */
+let cur=0;const J=$('journey'),jump=$('jump');
+GROUPS.forEach(([g,name])=>{
+  const el=document.createElement('div');el.className='jg';el.innerHTML=`<h3>${name}</h3>`;
+  const og=document.createElement('optgroup');og.label=name;
+  STATES.forEach((s,i)=>{if(s.group!==g)return;
+    const b=document.createElement('button');b.type='button';b.className='jb';b.dataset.i=i;b.innerHTML=`<span>${num(i)}</span><span>${s.title}</span>`;b.onclick=()=>go(i,true);el.append(b);
+    const o=document.createElement('option');o.value=i;o.textContent=`${num(i)} · ${s.title}`;og.append(o)});
+  J.append(el);jump.append(og)});
+jump.onchange=()=>go(+jump.value,true);
+const R=PAGE.rows||{};
+function notes(s,i){const g=(GROUPS.find(x=>x[0]===s.group)||['',''])[1];
+  const off=ANS.off[s.id];
+  $('notes').innerHTML=`<div><span class="eyebrow">${num(i)} of ${N} · ${g}</span><h2>${s.title}</h2></div>
+  ${s.plain?`<div class="plainbox"><div><b>In plain words</b>${s.plain}</div>${s.example?`<div class="ex"><b>For example</b>${s.example}</div>`:''}</div>`:''}
+  ${s.ask?`<div class="nrow"><h3>${R.ask||'You ask'}</h3><div class="ask">${s.ask}</div></div>`:''}
+  <div class="nrow"><h3>${R.see||'What you see'}</h3><ul>${(s.see||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  ${s.press?`<div class="nrow"><h3>${R.press||'What you press'}</h3><p>${s.press}</p></div>`:''}
+  <div class="nrow"><h3>${PAGE.today}</h3><p class="today">${s.today||'—'}</p></div>
+  ${s.open?`<div class="open"><b>Open:</b> ${s.open}</div>`:''}
+  ${s.proof?`<div class="proof"><b>Proven by:</b> ${s.proof}</div>`:''}
+  <div class="tags">${s.src==='real'?`<span class="tag real">${PAGE.realLabel}</span>`:'<span class="tag ex">Example content</span>'}${s.proto?`<span class="tag proto">Needs a prototype: ${s.proto}</span>`:''}${(s.ids||[]).map(x=>`<span class="tag id">${x}</span>`).join('')}${(s.uses||[]).map(x=>`<span class="tag use">${x}</span>`).join('')}</div>
+  ${PAGE.answers?`<div class="offbox"><button type="button" class="btn${off!=null?' on':''}" id="offBtn">${off!=null?'Marked off · undo':'This is off'}</button><textarea id="offTxt" placeholder="What is wrong with this state?" ${off==null?'hidden':''}>${off||''}</textarea></div>`:''}`;
+  if(PAGE.answers){const b=$('offBtn'),t=$('offTxt');
+    b.onclick=()=>{if(ANS.off[s.id]==null){ANS.off[s.id]=''}else{delete ANS.off[s.id]}store.set(KEY,ANS);notes(s,i);markOff();if(ANS.off[s.id]!=null)$('offTxt').focus()};
+    t.oninput=()=>{ANS.off[s.id]=t.value;store.set(KEY,ANS)}}
+}
+function markOff(){J.querySelectorAll('.jb').forEach(b=>b.classList.toggle('off',ANS.off[STATES[+b.dataset.i].id]!=null))}
+function go(i,setHash){cur=(i+N)%N;const s=STATES[cur];drawInto($('desk'),s);notes(s,cur);jump.value=cur;$('count').textContent=`${cur+1} / ${N}`;
+  J.querySelectorAll('.jb').forEach(b=>{const on=+b.dataset.i===cur;b.setAttribute('aria-current',on);if(on&&J.scrollHeight>J.clientHeight)b.scrollIntoView({block:'nearest'})});
+  if(setHash){try{history.replaceState(null,'','#'+s.id)}catch(e){location.hash=s.id}}}
+$('prev').onclick=()=>go(cur-1,true);$('next').onclick=()=>go(cur+1,true);
+document.addEventListener('keydown',e=>{if(e.composedPath().some(n=>['TEXTAREA','SELECT','INPUT'].includes(n.tagName)))return;
+  if(e.key==='ArrowRight')go(cur+1,true);if(e.key==='ArrowLeft')go(cur-1,true)});
+const fromHash=()=>{const i=idx(location.hash.slice(1));return i<0?0:i};
+addEventListener('hashchange',()=>{const i=idx(location.hash.slice(1));if(i>=0){go(i,false);document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'})}});
+/* every state at once: each tile holds the same screens as the stage, scaled to fit */
+const F=PAGE.frame,ch=F.device==='phone'?22:0,cnt=PAGE.widths?PAGE.widths.length:(fix&&STATES.some(s=>s.before)?1:0)+(PAGE.pairs?2:1);
+const natW=PAGE.widths?PAGE.widths.reduce((a,W)=>a+W.w,0)+16*(cnt-1):(F.w+ch)*cnt+16*(cnt-1),natH=(PAGE.widths?Math.max(...PAGE.widths.map(W=>W.h)):F.h+ch)+(cnt>1?24:0);
+const scale=Math.min(1,(cnt>1?520:300)/natW),tw=Math.round(natW*scale),th=Math.round(natH*scale);
+const all=$('all');all.style.setProperty('--tile-w',`min(${tw}px,100%)`);const tiles=[];
+GROUPS.forEach(([g,name])=>{const h=document.createElement('div');h.className='gh';h.textContent=name;all.append(h);
+  STATES.forEach((s,i)=>{if(s.group!==g)return;const t=document.createElement('button');t.type='button';t.className='tile';
+    t.innerHTML=`<span><i>${num(i)}</i>${s.title}</span><div class="clip" style="width:${tw}px;height:${th}px"><div class="scaler" style="transform:scale(${scale});width:${natW}px"></div></div>`;
+    t.onclick=()=>preview(i);all.append(t);tiles.push([t.querySelector('.scaler'),s])})});
+document.querySelector('.stage').classList.toggle('wide',natW>560||!!PAGE.widths);
+function paintAll(){tiles.forEach(([h,s])=>drawInto(h,s,true));go(cur,false)}
+if(PAGE.widths){$('fitbar').hidden=false;const fb=$('fitBtn'),rb=$('realBtn');fb.onclick=()=>{FIT=true;fb.classList.add('on');rb.classList.remove('on');go(cur,false)};rb.onclick=()=>{FIT=false;rb.classList.add('on');fb.classList.remove('on');go(cur,false)}}
+/* sections drawn from data; an empty one is hidden */
+const refLink=id=>{const i=idx(id);return i<0?id:`<a href="#${id}">${num(i)}</a>`};
+const refs=v=>String(v||'').split(/[\s,]+/).filter(Boolean).map(refLink).join(' ');
+const fill=(sec,el,html)=>{$(el).innerHTML=html;$(sec).hidden=!html};
+fill('secRules','rules',RULES.map(([b,t])=>`<li><b>${b}</b><span>${t}</span></li>`).join(''));
+fill('secResearch','research',RESEARCH.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join(''));
+fill('secFlows','flows',FLOWS.map(f=>`<div class="card"><div class="h"><em>${f.id}</em><h3>${f.title}</h3></div><ol>${f.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join(''));
+fill('secWrong','wrong',WRONG.map(([a,b,c,st])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td><td>${refs(st)}</td></tr>`).join(''));
+fill('secContract','contract',CONTRACT.map(([a,b,c,d])=>`<tr><td><code>${a}</code></td><td>${b}</td><td><code>${c}</code></td><td>${d||''}</td></tr>`).join(''));
+$('buildNote').textContent=BUILD_NOTE;
+fill('secBuild','build',BUILD.map(r=>r.length===1?`<tr class="grp"><td colspan="5">${r[0]}</td></tr>`:`<tr><td class="id">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${refs(r[3])}</td><td>${r[4]||''}</td></tr>`).join(''));
+fill('secBuilt','built',Object.keys(BUILT).length?STATES.map((s,i)=>{const b=BUILT[s.id];return `<tr><td>${num(i)} · ${s.title}</td><td>${b?(b[0]==='built'?'<span class="tag real">Built</span>':'<span class="tag ex">Different</span>'):'<span class="tag">Not yet</span>'}</td><td>${b&&b[1]||''}</td></tr>`}).join(''):'');
+fill('secTerms','terms',(typeof TERMS!=='undefined'?TERMS:[]).map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join(''));
+function qs(){fill('secQs','questions',QUESTIONS.map(q=>{const a=ANS.q[q.id]||{};
+  return `<li><b>${q.q}</b>${q.plain?`<span class="plainq">${q.plain}</span>`:''}${q.example?`<span class="exq">For example: ${q.example}</span>`:''}${q.decided?`<span class="decided">Decided, ${q.decided}</span>`:`<span class="pick"><b>My pick:</b> ${q.pick}</span>`}
+  ${PAGE.answers&&!q.decided?`<div class="ans"><button type="button" class="btn${a.v==='yes'?' on':''}" data-q="${q.id}" data-v="yes">Yes, take your pick</button><button type="button" class="btn${a.v==='else'?' on':''}" data-q="${q.id}" data-v="else">Something else</button></div>${a.v==='else'?`<textarea data-qt="${q.id}" placeholder="What would you like instead?">${a.t||''}</textarea>`:''}`:''}</li>`}).join(''));
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ANS.q[b.dataset.q]={...(ANS.q[b.dataset.q]||{}),v:b.dataset.v};store.set(KEY,ANS);qs()});
+  document.querySelectorAll('[data-qt]').forEach(t=>t.oninput=()=>{ANS.q[t.dataset.qt].t=t.value;store.set(KEY,ANS)})}
+qs();
+const opens=STATES.map((s,i)=>s.open?`<li><b>${num(i)} · ${s.title}.</b> ${s.open}</li>`:'').join('');
+$('notChecked').innerHTML=opens+NOT_CHECKED.map(x=>`<li>${x}</li>`).join('');
+/* answers: kept in this browser, and copied out as plain text */
+if(PAGE.answers){$('answerbar').hidden=false;markOff();
+  const fallback=t=>{let ta=$('copyFallback');if(!ta){ta=document.createElement('textarea');ta.id='copyFallback';$('answerbar').append(ta)}ta.value=t;ta.select()};
+  $('copyAnswers').onclick=()=>{const lines=[`Answers for: ${PAGE.title}`];
+    STATES.forEach((s,i)=>{if(ANS.off[s.id]!=null)lines.push(`State ${num(i)} (${s.title}) is off: ${ANS.off[s.id]||'(no note)'}`)});
+    QUESTIONS.forEach((q,i)=>{const a=ANS.q[q.id];if(a&&a.v)lines.push(`Q${i+1} ${q.q} — ${a.v==='yes'?'Yes, take your pick':'Something else: '+(a.t||'')}`)});
+    const text=lines.join('\n'),msg=m=>{$('copyMsg').textContent=m};
+    try{navigator.clipboard.writeText(text).then(()=>msg('Copied. Paste it into a message.'),()=>{fallback(text);msg('Select the text below and copy it.')})}catch(e){fallback(text);msg('Select the text below and copy it.')}}}
+/* section tabs: built from the sections that have content; a tab jumps straight to its section */
+(()=>{const nav=$('secnav');if(!nav)return;
+  const cnt=(id,sel)=>{const el=$(id);return el?el.querySelectorAll(sel).length:0};
+  const T=[['secStage','States',N],['secRules','Rules'],['secAll','All states'],['secResearch','Research'],['secFlows','Flows',cnt('flows','.card')],['secWrong','When it goes wrong'],['secContract','Contract'],['secBuild','What gets built'],['secBuilt','Planned vs built'],['secTerms','Words',cnt('terms','dt')],['secQs','Questions',QUESTIONS.filter(q=>!q.decided).length||null],['secOpen','Still open']];
+  const live=T.filter(([id])=>{const el=$(id);return el&&!el.hidden});
+  nav.innerHTML=live.map(([id,l,n])=>`<a href="#${id}" data-sec="${id}">${l}${n?` <small>${n}</small>`:''}</a>`).join('');
+  const navH=()=>nav.getBoundingClientRect().height;
+  const light=id=>nav.querySelectorAll('a').forEach(a=>{const on=a.dataset.sec===id;a.classList.toggle('on',on);
+    if(on){const l=a.offsetLeft-nav.offsetLeft,r=l+a.offsetWidth;if(l<nav.scrollLeft||r>nav.scrollLeft+nav.clientWidth)nav.scrollLeft=Math.max(0,l-16)}});
+  let held=null,heldT=0;
+  nav.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();const id=a.dataset.sec;
+    window.scrollTo({top:$(id).getBoundingClientRect().top+window.scrollY-navH()-10,behavior:'auto'});
+    held=id;clearTimeout(heldT);heldT=setTimeout(()=>{held=null},700);light(id)});
+  let raf=0;const pick=()=>{raf=0;if(held)return light(held);const line=navH()+24;let cur=live[0][0];
+    for(const [id] of live)if($(id).getBoundingClientRect().top<=line)cur=id;
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2)cur=live[live.length-1][0];light(cur)};
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(pick)},{passive:true});pick()})();
+/* preview: pressing a tile shows that state over the page; the page stays where it is */
+let pvAt=0;const pv=$('pv');
+function preview(i){pvAt=(i+N)%N;const s=STATES[pvAt],g=(GROUPS.find(x=>x[0]===s.group)||['',''])[1];
+  $('pvTitle').textContent=`${num(pvAt)} · ${s.title}`;$('pvCount').textContent=`${pvAt+1} / ${N}`;
+  const aw=Math.min(innerWidth*.96,1180)-(innerWidth>760?318:0)-60,ah=innerHeight*.94-56-60;
+  const k=Math.min(1,aw/natW,ah/natH),box=$('pvScreen');
+  box.innerHTML=`<div style="width:${Math.round(natW*k)}px;height:${Math.round(natH*k)}px;overflow:hidden"><div class="scaler" style="transform:scale(${k});width:${natW}px"></div></div>`;
+  drawInto(box.querySelector('.scaler'),s,true);
+  $('pvNotes').innerHTML=`<span class="eyebrow">${g}${k<1?` · shown at ${Math.round(k*100)}%`:' · real size'}</span>${s.plain?`<div class="plainbox"><div><b>In plain words</b>${s.plain}</div>${s.example?`<div class="ex"><b>For example</b>${s.example}</div>`:''}</div>`:''}${(s.see||[]).length?`<div class="nrow"><h3>${R.see||'What you see'}</h3><ul>${s.see.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${s.open?`<div class="open"><b>Open:</b> ${s.open}</div>`:''}`;
+  if(!pv.open)pv.showModal()}
+$('pvPrev').onclick=()=>preview(pvAt-1);$('pvNext').onclick=()=>preview(pvAt+1);$('pvClose').onclick=()=>pv.close();
+pv.addEventListener('click',e=>{if(e.target===pv)pv.close()});
+pv.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){preview(pvAt+1);e.preventDefault()}if(e.key==='ArrowLeft'){preview(pvAt-1);e.preventDefault()}e.stopPropagation()});
+new MutationObserver(paintAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintAll);
+paintAll();go(fromHash(),false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clipwise Pricing Page</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · feature page template (also fix sheets: PAGE.mode = 'fix').
+  How to use: copy this file to the page's folder, paste the app's stylesheet into #appcss (or set
+  PAGE.groundCss to the Ground's ground.css), then replace everything in the DATA block at the bottom.
+  Every section below the stage is drawn from data; a section with no data is hidden.
+  Read references/recipe.md for what each part is for.
+-->
+<style>
+/* Layout: header and Done when; the stage (journey left, the screen at its real size in the middle, notes
+   right); then rules, every state at once, research, flows, when it goes wrong, contract, build list,
+   planned against built, questions, not checked. Page chrome only: the app's look lives in #appcss. */
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5; --desk:#e6e9ef;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea; --part:#8a5a00; --part-bg:#fbefd2; --bad:#b42330; --bad-bg:#fbe7e9;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101216; --surface:#181b21; --ink:#eceef2; --muted:#9aa3b0; --line:#2b303a; --soft:#1f232b; --desk:#0b0d10;
+  --accent:#9d95ff; --accent-soft:#25234a; --ok:#5fd39b; --ok-bg:#12301f; --part:#f0c35c; --part-bg:#3a2d0c; --bad:#f0858f; --bad-bg:#3a1a1e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101216; --surface:#181b21; --ink:#eceef2; --muted:#9aa3b0; --line:#2b303a; --soft:#1f232b; --desk:#0b0d10;
+  --accent:#9d95ff; --accent-soft:#25234a; --ok:#5fd39b; --ok-bg:#12301f; --part:#f0c35c; --part-bg:#3a2d0c; --bad:#f0858f; --bad-bg:#3a1a1e; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600;letter-spacing:-.01em} h2{font-size:21px;font-weight:600}
+p{margin:0;max-width:68ch} a{color:var(--accent)}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.meta{color:var(--muted);font-size:13.5px}
+header{display:flex;flex-direction:column;gap:10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.done{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px 20px;display:grid;gap:6px}
+.done small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.done b{font-size:18px;font-weight:600;line-height:1.35;text-wrap:balance}
+.sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* stage */
+.stage{display:grid;grid-template-columns:230px auto minmax(0,1fr);gap:22px;align-items:start}
+.stage.wide{grid-template-columns:230px minmax(0,1fr)}
+.stage.wide .notes{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px}
+.stage.wide .notes>div:first-child{grid-column:1/-1}
+.journey{display:flex;flex-direction:column;gap:14px;max-height:720px;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+.jg{display:flex;flex-direction:column;gap:1px}
+.jg h3,.nrow h3,.gh,.shot>span{font-family:var(--body);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.jg h3{margin-bottom:4px}
+.jb{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:baseline;width:100%;padding:4px 8px 4px 4px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer}
+.jb span:first-child{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.jb:hover{background:var(--soft)}
+.jb[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.jb[aria-current="true"] span:first-child{color:var(--accent)}
+.jb.off span:last-child::after{content:" •";color:var(--bad)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mid{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:0;max-width:100%}
+.desk{padding:18px;border-radius:14px;background:var(--desk);max-width:100%;overflow:auto;display:flex;gap:16px;align-items:flex-start}
+.shot{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:none}
+.nav{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.nav button,.btn{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.nav button:hover,.btn:hover{background:var(--soft)}
+.btn.on,.btn.on:hover{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.nav output{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
+.notes{display:flex;flex-direction:column;gap:16px;min-width:0}
+.notes h2{font-size:24px}
+.nrow{display:flex;flex-direction:column;gap:4px}
+.nrow ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.plainbox{padding:12px 14px;border-radius:10px;background:var(--accent-soft);display:flex;flex-direction:column;gap:6px;font-size:15px}
+.plainbox b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;display:block}
+.plainbox .ex{color:var(--muted)}
+.qs .plainq{display:block;margin-top:4px}
+.qs .exq{display:block;color:var(--muted)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 26px;margin:0}
+.terms div{padding-top:8px;border-top:1px solid var(--line)}
+.terms dt{font-weight:600}
+.terms dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+.fitbar{display:flex;gap:6px}
+.ask{padding:9px 12px;border-radius:10px;background:var(--soft);font-size:14px;white-space:pre-wrap}
+.today{padding-left:11px;border-left:2px solid var(--line);color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--soft);font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.tag.real{background:var(--ok-bg);color:var(--ok)} .tag.ex{background:var(--part-bg);color:var(--part)} .tag.id,.tag.use{font-family:var(--mono);font-size:11.5px}
+.tag.proto{background:var(--accent-soft);color:var(--accent)}
+.open{padding:9px 12px;border-radius:10px;background:var(--part-bg);color:var(--part);font-size:13.5px}
+.proof{padding:9px 12px;border-radius:10px;background:var(--ok-bg);color:var(--ok);font-size:13.5px}
+.offbox{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+textarea{width:100%;min-height:54px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;resize:vertical}
+#jump{display:none;width:100%;max-width:360px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+/* phone chrome, drawn around the app's screen when PAGE.frame.device === 'phone' (a device, so its colours are fixed) */
+.phone{border-radius:50px;padding:11px;background:#0d0e10;box-shadow:0 0 0 1px #2a2d33 inset}
+.phone .glass{border-radius:40px;overflow:hidden;position:relative}
+.phone .island{position:absolute;top:11px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#000;z-index:3;pointer-events:none}
+/* sections */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 26px;margin:0;padding:0;list-style:none}
+.rules li{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.rules b{font-family:var(--display);font-weight:600;font-size:15px}
+.rules span{color:var(--muted)}
+.all{display:grid;grid-template-columns:repeat(auto-fill,var(--tile-w,300px));gap:26px 22px;justify-content:center}
+.tile{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:10px;max-width:100%}
+.tile>span{display:flex;gap:7px;align-items:baseline;font-size:13px;font-weight:600}
+.tile>span i{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--muted);font-weight:400}
+.tile .clip{overflow:hidden;border-radius:10px;pointer-events:none;max-width:100%}
+.tile .scaler{transform-origin:top left;display:flex;gap:16px}
+.gh{grid-column:1/-1;padding-top:6px;border-top:1px solid var(--line)}
+.flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.card .h{display:flex;gap:10px;align-items:baseline}
+.card .h em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--accent)}
+.card h3{font-family:var(--body);font-size:15px;font-weight:600}
+.card ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.id,td code{font-family:var(--mono);font-size:12px}
+td.id{color:var(--muted);white-space:nowrap}
+.grp td{background:var(--soft);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:7px 14px}
+.qs{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px;max-width:82ch}
+.qs .pick{display:block;margin-top:3px;color:var(--muted)}
+.qs .pick b{color:var(--accent);font-weight:600}
+.qs .decided{display:block;margin-top:3px;color:var(--ok)}
+.qs .ans{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:82ch;color:var(--muted)}
+.plain b{color:var(--ink);font-weight:600}
+.answerbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--accent-soft)}
+[hidden]{display:none!important}
+@media (max-width:980px){.stage,.stage.wide{grid-template-columns:minmax(0,1fr)}.stage.wide .notes{grid-column:auto}.stage .journey{display:none}#jump{display:block}.flows{grid-template-columns:1fr}}
+@media (max-width:520px){h1{font-size:26px}.desk{padding:8px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- Clipwise's Ground (../ground/ground.css), pasted so the page also works opened as a file.
+     Applied only inside each drawn screen. Write each state's markup with the app's real class names.
+     `.app` is the screen root; `.app.dark` is set on the dark half of a light/dark pair.
+     The rules below are a stand-in: replace them. -->
+<script type="text/plain" id="appcss">
+/* Clipwise · Ground · 2 Dec 2026
+   From the brand: deep green #0E5A43, an off-white page, Inter. Everything else is derived from those three.
+   Tokens sit on .app. A drawn page wraps its content in .page, which is the width container:
+   the phone layout switches at 640px of the page's own width (in the build: the same 640px as a media query). */
+.app{
+  --green:#0E5A43; --green-press:#0A4533; --green-soft:#E6F0EB; --green-line:#B7D3C6;
+  --bg:#FAF8F3; --surface:#FFFFFF; --soft:#F2EFE7; --line:#E4E0D5; --field:#CBC6B8;
+  --ink:#13201A; --muted:#55625C;
+  --error:#B42318; --error-soft:#FDEDEB; --error-line:#F3C3BD; --warn-soft:#FFF5DC; --warn-line:#EDD596;
+  --r-sm:8px; --r:12px; --r-lg:20px; --r-xl:28px;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.app *{box-sizing:border-box}
+.app a{color:inherit;text-decoration:none}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.page{container-type:inline-size;height:100%;overflow:hidden;position:relative;background:var(--bg)}
+.wrapx{width:100%;max-width:1200px;margin:0 auto;padding:0 48px}
+.muted{color:var(--muted)} .small{font-size:14px;color:var(--muted)} .center{text-align:center}
+
+/* logo and top bar */
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.015em;color:var(--ink)}
+.logo svg{flex:none}
+.nav{height:72px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--bg)}
+.navin{display:flex;align-items:center;gap:40px}
+.navlinks{display:flex;gap:28px;font-size:15px;color:var(--muted);font-weight:500}
+.navlinks .on{color:var(--ink);font-weight:600}
+.navend{margin-left:auto;display:flex;align-items:center;gap:10px}
+.menu{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menu i{display:block;width:16px;height:2px;border-radius:2px;background:var(--ink)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--green-soft);color:var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.planpill{height:26px;padding:0 10px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+
+/* buttons: one filled green per screen; the rest outlined or plain */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 22px;border-radius:var(--r);border:1px solid transparent;font:inherit;font-size:16px;font-weight:600;white-space:nowrap;cursor:pointer;line-height:1}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-press)}
+.btn.secondary{background:var(--surface);color:var(--green);border-color:var(--green-line)}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.inverse{background:#fff;color:var(--green)}
+.btn.google{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.current{background:var(--soft);color:var(--muted);border-color:var(--line);cursor:default}
+.btn.sm{height:40px;padding:0 16px;font-size:15px}
+.btn.lg{height:56px;padding:0 28px;font-size:17px}
+.btn.block{width:100%}
+.link{color:var(--green);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+
+/* heading block */
+.hero{padding:56px 0 36px;text-align:center}
+.hero.compact{padding:32px 0 24px}
+.kicker{font-size:14px;font-weight:600;color:var(--green);letter-spacing:.01em}
+.display{font-size:54px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:12px auto 0;max-width:18ch;text-wrap:balance}
+.hero.compact .display{font-size:40px;max-width:none}
+.lede{font-size:19px;line-height:1.5;color:var(--muted);max-width:56ch;margin:16px auto 0;text-wrap:pretty}
+.h2{font-size:36px;line-height:1.12;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.h3{font-size:24px;line-height:1.2;letter-spacing:-.015em;font-weight:700}
+
+/* monthly / yearly switch */
+.toggle{display:inline-flex;gap:4px;padding:4px;margin-top:28px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.toggle button{height:40px;padding:0 18px;border:0;border-radius:999px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.toggle button.on{background:var(--green);color:#fff}
+.save{height:22px;padding:0 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center}
+.toggle .on .save{background:rgba(255,255,255,.2);color:#fff}
+
+/* plan cards */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.plan{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;display:flex;flex-direction:column;gap:18px}
+.plan.pick{border:2px solid var(--green);padding:27px;box-shadow:0 18px 40px -24px rgba(14,90,67,.45)}
+.badge{position:absolute;top:-13px;left:26px;height:26px;padding:0 12px;border-radius:999px;background:var(--green);color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+.plan h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.for{font-size:15px;color:var(--muted);margin-top:2px}
+.price{display:flex;align-items:baseline;gap:6px}
+.price b{font-size:48px;line-height:1;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.price span{font-size:15px;color:var(--muted)}
+.billed{font-size:14px;color:var(--muted);margin-top:8px;min-height:21px}
+.billed.alt{margin-top:2px;color:var(--green);font-weight:500}
+.feats{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:15px}
+.feats li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start}
+.feats svg{margin-top:2px}
+.more{font-size:14px;color:var(--muted)}
+.fine{font-size:14px;color:var(--muted);text-align:center;margin-top:20px}
+.plansec{padding-bottom:24px}
+
+/* comparison table */
+.section{padding:64px 0}
+.cmp{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.crow{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.crow:first-child{border-top:0}
+.crow>div{padding:12px 20px;font-size:15px;display:flex;align-items:center}
+.crow .cv{justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.crow .hl{background:var(--green-soft)}
+.chead .cv{flex-direction:column;gap:6px;padding:20px 16px}
+.chead b{font-size:17px}
+.cp{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cgroup{padding:10px 20px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft);border-top:1px solid var(--line)}
+.no{color:#A39E91}
+
+/* questions */
+.faqgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:64px;align-items:start}
+.faqgrid .muted{margin-top:14px;max-width:34ch}
+.faq{border-bottom:1px solid var(--line)}
+.faq:first-child{border-top:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-size:18px;font-weight:600;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;font-weight:400;line-height:1;color:var(--green)}
+.faq[open] summary::after{content:"\2212"}
+.faq p{padding:0 0 22px;color:var(--muted);max-width:62ch;font-size:16px}
+
+/* the last ask, and the footer */
+.band{background:var(--green);color:#fff;border-radius:var(--r-xl);padding:56px 64px;display:flex;align-items:center;justify-content:space-between;gap:40px}
+.band .h2{color:#fff;max-width:18ch}
+.band p{color:rgba(255,255,255,.82);margin-top:12px;font-size:17px}
+.bandact{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none}
+.bandlink{color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.foot{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--muted)}
+.footin{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.footin nav{display:flex;gap:24px}
+
+/* the phone-only Creator bar */
+.sticky{display:none;position:absolute;left:12px;right:12px;bottom:12px;z-index:5;align-items:center;gap:12px;padding:10px 10px 10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px -12px rgba(19,32,26,.35)}
+.sticky .t{flex:1;font-size:13.5px;color:var(--muted);line-height:1.35}
+.sticky .t b{display:block;font-size:15.5px;color:var(--ink)}
+
+/* notices */
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);background:var(--green-soft);border:1px solid var(--green-line);font-size:15px;text-align:left}
+.notice.warn{background:var(--warn-soft);border-color:var(--warn-line)}
+.notice.err{background:var(--error-soft);border-color:var(--error-line);color:#7A1A12}
+.notice b{font-weight:600}
+.noticebar{padding-top:24px}
+
+/* forms */
+.authwrap{padding:48px 16px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.auth{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:36px;display:flex;flex-direction:column;gap:18px}
+.auth.center{text-align:center;align-items:center}
+.chip-plan{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r);background:var(--green-soft);font-size:15px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:600}
+.input{height:48px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--field);border-radius:10px;background:#fff;font-size:16px;color:var(--ink)}
+.input .ph{color:#8E897E}
+.input.focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(14,90,67,.16)}
+.field.bad .input{border-color:var(--error);box-shadow:0 0 0 3px rgba(180,35,24,.1)}
+.ferr{font-size:14px;color:var(--error)}
+.okmark{width:56px;height:56px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center}
+
+/* phone: the page's own width is 640px or less */
+@container (max-width:640px){
+  .wrapx{padding:0 16px}
+  .nav{height:64px}
+  .navlinks,.hide-phone{display:none!important}
+  .menu{display:flex}
+  .hero{padding:32px 0 24px}
+  .hero.compact{padding:20px 0 16px}
+  .display{font-size:36px;max-width:none}
+  .hero.compact .display{font-size:28px}
+  .lede{font-size:17px}
+  .toggle{margin-top:22px}
+  .plans{grid-template-columns:minmax(0,1fr);gap:24px}
+  .plan{padding:22px}
+  .plan.pick{order:-1;padding:21px}
+  .price b{font-size:42px}
+  .section{padding:44px 0}
+  .h2{font-size:28px}
+  .cmp{margin-top:20px;border-radius:var(--r)}
+  .crow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .crow .lab{grid-column:1/-1;padding:12px 14px 2px;font-size:14px;color:var(--muted)}
+  .crow>div{padding:4px 8px 12px;font-size:15px}
+  .chead .lab{display:none}
+  .chead .cv{padding:14px 6px;gap:2px}
+  .chead b{font-size:15px}
+  .cp{font-size:13px}
+  .cgroup{padding:8px 14px;font-size:11.5px}
+  .faqgrid{grid-template-columns:minmax(0,1fr);gap:20px}
+  .faq summary{font-size:17px;padding:18px 0}
+  .band{flex-direction:column;align-items:stretch;padding:32px 24px;gap:24px;border-radius:var(--r-lg)}
+  .band .btn{width:100%}
+  .bandact{align-items:stretch;text-align:center}
+  .footin{flex-direction:column;align-items:flex-start}
+  .sticky{display:flex}
+  .authwrap{padding:20px 16px}
+  .auth{padding:24px 20px;border-radius:var(--r)}
+}
+</script>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+  <div class="facts" id="facts"></div>
+  <p class="meta" id="links"></p>
+</header>
+
+<section><div class="done"><small>Done when</small><b id="doneWhen"></b></div></section>
+
+<section class="answerbar" id="answerbar" hidden>
+  <span>Step through, press <b>This is off</b> on any state that is wrong, and answer the questions at the bottom.</span>
+  <button type="button" class="btn" id="copyAnswers">Copy answers</button><span class="meta" id="copyMsg" aria-live="polite"></span>
+</section>
+
+<section class="stage" aria-label="Every state, one by one">
+  <nav class="journey" id="journey" aria-label="States"></nav>
+  <div class="mid">
+    <select id="jump" aria-label="Go to a state"></select>
+    <div class="desk" id="desk"></div>
+    <div class="fitbar" id="fitbar" hidden><button type="button" class="btn on" id="fitBtn">Fit</button><button type="button" class="btn" id="realBtn">Real size</button></div>
+    <div class="nav"><button type="button" id="prev">‹ Back</button><output id="count"></output><button type="button" id="next">Next ›</button></div>
+  </div>
+  <div class="notes" id="notes" aria-live="polite"></div>
+</section>
+
+<section class="sec" id="secRules"><h2 id="rulesTitle">Rules every state follows</h2><ul class="rules" id="rules"></ul></section>
+
+<section class="sec">
+  <h2>Every state at once</h2>
+  <p class="meta">Side by side, to catch the state that does not match the rest. Press one to open it above.</p>
+  <div class="all" id="all"></div>
+</section>
+
+<section class="sec" id="secResearch"><h2>How the good ones do it</h2>
+  <div class="scroll"><table><thead><tr><th>Product</th><th>What it gets right</th><th>What we take</th></tr></thead><tbody id="research"></tbody></table></div></section>
+
+<section class="sec" id="secFlows"><h2>The flows that must work</h2>
+  <p class="meta">The acceptance test. Walked by real input when built, and again by someone else.</p>
+  <div class="flows" id="flows"></div></section>
+
+<section class="sec" id="secWrong"><h2>When it goes wrong</h2>
+  <p class="meta">Every case ends in one plain sentence and a way forward. A failed step changes nothing.</p>
+  <div class="scroll"><table><thead><tr><th>What happens</th><th>What the person sees</th><th>What it does</th><th>State</th></tr></thead><tbody id="wrong"></tbody></table></div></section>
+
+<section class="sec" id="secContract"><h2>The contract</h2>
+  <div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Example</th><th>Notes</th></tr></thead><tbody id="contract"></tbody></table></div></section>
+
+<section class="sec" id="secBuild"><h2>What gets built</h2>
+  <p class="meta" id="buildNote"></p>
+  <div class="scroll"><table><thead><tr><th>Id</th><th>Piece</th><th>What it is</th><th>States</th><th>Tier</th></tr></thead><tbody id="build"></tbody></table></div></section>
+
+<section class="sec" id="secBuilt"><h2>Planned against built</h2>
+  <div class="scroll"><table><thead><tr><th>State</th><th>Built</th><th>Note</th></tr></thead><tbody id="built"></tbody></table></div></section>
+
+<section class="sec" id="secTerms"><h2>Words on this page</h2><p class="meta">Every technical word on this page, in plain language.</p><dl class="terms" id="terms"></dl></section>
+
+<section class="sec" id="secQs"><h2>Questions for you</h2><ol class="qs" id="questions"></ol></section>
+
+<section class="sec"><h2>Still open, and not checked</h2><ul class="plain" id="notChecked"></ul></section>
+</div>
+
+<script>
+/* ======================= DATA: replace everything in this block =======================
+   The example is a three-state shared list on a phone, so the page renders as soon as it is copied. */
+const PAGE={
+  eyebrow:'CLIPWISE · Pricing page · 2 Dec 2026 · a plan, nothing is built',
+  title:'A podcaster sees three plans, gets them in a minute, and starts Creator',
+  lede:'Every section of the pricing page, and the sign-up it leads to, drawn at desktop and phone width in Clipwise’s own look. Step through it, press “This is off” on any state that is wrong, and answer the questions at the bottom.',
+  links:'<a href="../ground/index.html">The Ground (Clipwise’s look)</a> · <a href="../map/index.html">App map</a> · <a href="decisions.md">Decisions so far</a>',
+  doneWhen:'A podcaster lands on the pricing page on a phone or a laptop, sees what each plan gives, picks Creator monthly or yearly, makes an account, pays on Stripe’s page, and arrives in Clipwise on Creator, ready to upload an episode.',
+  mode:'feature',
+  frame:{w:1440,h:900,device:'none',label:'Desktop 1440 × 900 and phone 390 × 844, side by side'},
+  pairs:false,
+  widths:[{w:1440,h:900,label:'Desktop · 1440 × 900'},{w:390,h:844,label:'Phone · 390 × 844'}],
+  groundCss:'../ground/ground.css',
+  today:'Today',
+  rows:{ask:'You ask',see:'What you see',press:'What it should make you do'},
+  answers:true,
+  realLabel:'Real content (from your brief)',
+  rulesTitle:'Rules every state follows'
+};
+const GROUPS=[
+  ['first','First screen, before scrolling'],
+  ['argument','The argument, section by section'],
+  ['ask','The ask'],
+  ['form','Sign-up and its errors'],
+  ['after','After the ask'],
+  ['connects','Visitors who already have an account'],
+  ['nothing','Answers that change nothing'],
+  ['stops','No script']
+];
+const STATES=[];
+const S=(id,group,title,notes,draw,before)=>STATES.push({id,group,title,...notes,draw,before});
+
+/* ---------- the page's pieces, in the Ground's class names ---------- */
+const CHECK='<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#E6F0EB"/><path d="M6 10.2l2.6 2.6L14 7.6" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DASH='<span class="no" aria-label="Not included">—</span>';
+const MARK='<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0E5A43"/><rect x="7.5" y="7" width="5" height="14" rx="2" fill="#fff"/><rect x="15.5" y="10" width="5" height="11" rx="2" fill="#fff" opacity=".6"/></svg>';
+const LOGO=`<span class="logo">${MARK}Clipwise</span>`;
+const GLOGO='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const BIGCHECK='<svg width="28" height="28" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.4l3.2 3.2L15 6.8" fill="none" stroke="#0E5A43" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const P=inner=>`<div class="page">${inner}</div>`;
+
+/* prices: from the brief. Yearly = 20% off, shown per month with the yearly total beside it */
+const PR={
+  free:{m:'$0',y:'$0',bm:'Free for good. No card needed.',by:'Free for good. No card needed.'},
+  creator:{m:'$19',y:'$15.20',bm:'Billed monthly. Cancel any time.',by:'$182.40 billed yearly. You save $45.60.'},
+  studio:{m:'$49',y:'$39.20',bm:'Billed monthly. 3 seats included.',by:'$470.40 billed yearly. You save $117.60.'}
+};
+const PLANS=[
+  {k:'free',name:'Free',for:'Try it on one episode.',btn:'Start free',
+   feats:['3 clips a month','Episodes up to 60 minutes','720p, with a small Clipwise mark','2 caption styles']},
+  {k:'creator',name:'Creator',for:'One show, posting every week.',btn:'Start Creator',
+   feats:['60 clips a month','Episodes up to 3 hours','1080p, no Clipwise mark','All 20 caption styles, with your logo and colours','Post straight to TikTok, Reels and Shorts']},
+  {k:'studio',name:'Studio',for:'A team, or several shows.',btn:'Start Studio',
+   feats:['Unlimited clips','3 seats','Everything in Creator','4K export','A brand kit for each show','Your clips go first when it’s busy']}
+];
+
+function nav(o={}){
+  const end=o.signed
+    ?`<a class="btn ghost sm hide-phone">Open Clipwise</a><span class="avatar">${o.signed}</span>`
+    :`<a class="btn ghost sm">Log in</a><a class="btn secondary sm hide-phone">Start free</a><span class="menu" aria-label="Menu"><i></i><i></i></span>`;
+  return `<header class="nav"><div class="wrapx navin">${LOGO}<nav class="navlinks"><a>How it works</a><a>Examples</a><a class="on">Pricing</a></nav><div class="navend">${end}</div></div></header>`}
+function navMin(right=''){return `<header class="nav"><div class="wrapx navin">${LOGO}<div class="navend">${right}</div></div></header>`}
+function toggle(b){return `<div class="toggle" role="group" aria-label="How you pay"><button class="${b==='m'?'on':''}">Monthly</button><button class="${b==='y'?'on':''}">Yearly <span class="save">Save 20%</span></button></div>`}
+function hero(b,o={}){
+  if(o.compact)return `<section class="hero compact"><div class="wrapx"><h1 class="display">${o.title||'Pick your plan'}</h1>${b==='n'?'':toggle(b)}</div></section>`;
+  return `<section class="hero"><div class="wrapx"><p class="kicker">Pricing</p><h1 class="display">Simple pricing for podcast clips</h1><p class="lede">Upload a full episode. Clipwise finds the moments worth sharing and cuts them into captioned, vertical clips. Start free; most weekly shows fit Creator.</p>${b==='n'?'<p class="small" style="margin-top:22px">Pay yearly and save 20% on Creator and Studio.</p>':toggle(b)}</div></section>`}
+function card(p,b,o){
+  const k=p.k,pick=k==='creator',cur=o.current===k,lab=(o.btn&&o.btn[k])||p.btn,pb=b==='n'?'m':b;
+  const btn=cur?'<span class="btn block current">Your plan</span>':`<a class="btn block ${pick&&!o.current?'primary':pick&&o.current==='free'?'primary':'secondary'}">${lab}</a>`;
+  return `<article class="plan${pick?' pick':''}">${pick?'<span class="badge">Best for weekly shows</span>':''}
+    <div><h3>${p.name}</h3><p class="for">${p.for}</p></div>
+    <div><div class="price"><b>${PR[k][pb]}</b><span>/ month</span></div><p class="billed">${pb==='y'?PR[k].by:PR[k].bm}</p>${b==='n'&&k!=='free'?`<p class="billed alt">Or ${PR[k].y} a month, billed yearly</p>`:''}</div>
+    ${btn}
+    <ul class="feats">${p.feats.map(f=>`<li>${CHECK}<span>${f}</span></li>`).join('')}</ul>
+    ${k==='studio'?'<p class="more">More than 3 people? <a class="link">Email us</a></p>':''}</article>`}
+function cards(b,o={}){return `<section class="plansec"><div class="wrapx"><div class="plans">${PLANS.map(p=>card(p,b,o)).join('')}</div><p class="fine">Prices in US dollars. Tax is added at checkout where it applies.</p></div></section>`}
+
+const CMP=[
+  ['Clips',[['Clips each month','3','60','Unlimited'],['Longest episode','60 min','3 hours','3 hours'],['When it’s busy','Normal queue','Normal queue','Goes first']]],
+  ['Look and export',[['Export quality','720p','1080p','4K'],['Clipwise mark on clips','On','Off','Off'],['Caption styles','2','All 20','All 20'],['Your logo and colours','-','y','One kit per show']]],
+  ['Posting and team',[['Post to TikTok, Reels and Shorts','-','y','y'],['Schedule posts','-','y','y'],['Seats','1','1','3'],['Help by email','y','y','Answered first']]]
+];
+const cell=x=>x==='y'?CHECK:x==='-'?DASH:x;
+function compare(b){
+  const head=`<div class="crow chead"><div class="lab"></div>${PLANS.map(p=>`<div class="cv${p.k==='creator'?' hl':''}"><b>${p.name}</b><span class="cp">${PR[p.k][b]} / mo</span><a class="btn sm ${p.k==='creator'?'primary':'secondary'} hide-phone">${p.btn}</a></div>`).join('')}</div>`;
+  const body=CMP.map(([g,rows])=>`<div class="cgroup">${g}</div>`+rows.map(r=>`<div class="crow"><div class="lab">${r[0]}</div>${[1,2,3].map(i=>`<div class="cv${i===2?' hl':''}">${cell(r[i])}</div>`).join('')}</div>`).join('')).join('');
+  return `<section class="section"><div class="wrapx"><h2 class="h2">Compare every plan</h2><div class="cmp">${head}${body}</div></div></section>`}
+
+const FAQ=[
+  ['What counts as a clip?','One finished clip that you export or post. Previews, and clips you throw away, don’t count.'],
+  ['What happens when I run out of clips?','Clipwise tells you when you have 10 left, and again when you’re out. Upgrade on the spot, or wait for next month. We never charge you extra without asking.'],
+  ['Can I cancel any time?','Yes, in Settings, in two clicks. You keep your plan until the end of the month or year you paid for.'],
+  ['Is Studio really unlimited?','Yes, for normal use by your 3 seats. If an account ever cuts far more than any show could post, we’ll email you before anything changes.'],
+  ['Who owns my episodes and clips?','You do. Clipwise only uses your episodes to make your clips.']
+];
+function faq(open){return `<section class="section"><div class="wrapx faqgrid"><div><h2 class="h2">Questions, answered</h2><p class="muted">Something else? Email <a class="link">help@clipwise.com</a> and a person replies within one working day.</p></div><div>${FAQ.map(([q,a],i)=>`<details class="faq"${i===open?' open':''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>`}
+function foot(){return `<footer class="foot"><div class="wrapx footin"><span>© 2026 Clipwise</span><nav><a>Terms</a><a>Privacy</a><a>help@clipwise.com</a></nav></div></footer>`}
+function band(){return `<section class="section"><div class="wrapx"><div class="band"><div><h2 class="h2">Your next episode is already full of clips.</h2><p>Creator cuts up to 60 a month for $19. Cancel any time.</p></div><div class="bandact"><a class="btn inverse lg">Start Creator</a><a class="bandlink">or start free with 3 clips</a></div></div></div></section>${foot()}`}
+function sticky(){return `<div class="sticky"><div class="t"><b>Creator · $19 a month</b>60 clips a month. Cancel any time.</div><a class="btn primary sm">Start Creator</a></div>`}
+
+function auth(o){
+  const f=(label,val,ph,err,focus)=>`<div class="field${err?' bad':''}"><label>${label}</label><div class="input${focus?' focus':''}">${val||`<span class="ph">${ph}</span>`}</div>${err?`<p class="ferr">${err}</p>`:''}</div>`;
+  return navMin('<span class="small hide-phone">Already have an account?</span><a class="btn ghost sm">Log in</a>')+`<main class="authwrap"><div class="auth">
+    <h1 class="h3">${o.free?'Create your free account':'Create your Clipwise account'}</h1>
+    <div class="chip-plan"><span><b>${o.plan}</b> · ${o.price}</span><a class="link">Change</a></div>
+    ${o.server?`<div class="notice err">${o.server}</div>`:''}
+    <a class="btn google block">${GLOGO} Continue with Google</a>
+    <div class="or">or with email</div>
+    ${f('Email',o.email,'you@yourshow.com',o.emailErr,o.focus==='email')}
+    ${f('Password',o.pw,'At least 8 characters',o.pwErr,o.focus==='pw')}
+    <a class="btn primary block">${o.free?'Create free account':'Continue to payment'}</a>
+    <p class="small">${o.free?'No card needed. Upgrade any time from Settings.':'Next, you add a card on Stripe’s secure page. Nothing is charged until you confirm there.'}</p>
+    <p class="small">By continuing you agree to the <a class="link">Terms</a> and <a class="link">Privacy policy</a>.</p>
+  </div></main>`}
+function welcome(){return navMin('<span class="planpill">Creator</span><span class="avatar">SM</span>')+`<main class="authwrap"><div class="auth center">
+  <div class="okmark">${BIGCHECK}</div>
+  <h1 class="h3">You’re on Creator</h1>
+  <p class="muted">60 clips a month, starting today, 2 December. Your receipt is on its way to sam@lateshow.fm.</p>
+  <a class="btn primary block">Upload your first episode</a>
+  <p class="small">Any episode up to 3 hours. Your first clips are usually ready in about 10 minutes.</p>
+</div></main>`}
+const signedNotice=(cls,html)=>`<div class="wrapx noticebar"><div class="notice${cls?' '+cls:''}">${html}</div></div>`;
+
+/* ---------------------------------- the states ---------------------------------- */
+S('first-monthly','first','First screen, monthly prices',{
+  plain:'What a visitor sees before scrolling: what Clipwise does in one line, the switch for monthly or yearly, and the three plans with Creator marked.',
+  example:'Like a café menu board: three sizes, the middle one circled, prices you can read from the door.',
+  see:['Heading “Simple pricing for podcast clips” and one line on what Clipwise does.','The switch, on Monthly.','Three cards: Free $0, Creator $19, Studio $49. Creator has a green border and the label “Best for weekly shows”.','Each card’s button sits right under the price, so every button is on screen without scrolling at 1440 × 900.','Phone: one column, Creator first, its button on the first screen.'],
+  press:'Press Start Creator. Everything else on the page is quieter than that one green button.',
+  today:'New. Nothing exists yet; visitors compare against other clip tools’ pricing pages.',
+  open:'The plan details under each price (episode length, export quality, caption styles, posting) are mine. Question 7.',
+  src:'example',ids:['PR-02','PR-03','PR-04'],uses:['Top bar','Switch','Plan card','Button']},
+  ()=>P(nav()+hero('m')+cards('m')));
+
+S('first-yearly','first','First screen, yearly prices',{
+  plain:'The visitor flips the switch to Yearly. Prices drop by 20% in place, and each paid card says what the year costs and what you save.',
+  example:'Like a gym that shows “£25 a month, or £240 for the year, 2 months free” on the same sign.',
+  see:['The switch on Yearly, with “Save 20%” beside it.','Creator $15.20 / month, “$182.40 billed yearly. You save $45.60.”','Studio $39.20 / month, “$470.40 billed yearly. You save $117.60.”','Free stays $0.','Nothing else on the page moves.'],
+  press:'Press Start Creator; the yearly choice goes with you to sign-up (state 9).',
+  today:'New.',
+  src:'example',ids:['PR-03','PR-04'],uses:['Switch','Plan card']},
+  ()=>P(nav()+hero('y')+cards('y')));
+
+S('compare','argument','The comparison table',{
+  plain:'Under the cards, one table lists every difference between the plans, in three short groups, with Creator’s column tinted green.',
+  example:'Like the spec table under three phones in a shop window: same rows, three columns, read across.',
+  see:['“Compare every plan”, then three groups: Clips · Look and export · Posting and team.','11 rows. A tick or a dash where something is in or out; a number or a word where it differs.','Desktop: plan names, prices and buttons along the top of the table.','Phone: each row’s name sits on its own line above three values, so nothing is squeezed; the plan names stay pinned at the top while you scroll the table.'],
+  press:'Read across, then press Start Creator in the table’s top row (desktop) or the Creator bar (phone, state 7).',
+  today:'New.',
+  open:'Every row except clips, price and seats is example content. Question 7.',
+  src:'example',ids:['PR-05'],uses:['Comparison row','Button']},
+  ()=>P(compare('m')));
+
+S('faq-closed','argument','Questions, all closed',{
+  plain:'Five short questions people ask before paying, each one closed so the list reads in seconds. An email address sits beside them instead of a chat window.',
+  example:'Like the “Before you ask” sign on a market stall: five answers, then the stallholder’s number.',
+  see:['“Questions, answered” and “Something else? Email help@clipwise.com and a person replies within one working day.”','Five questions with a + to open each.','Phone: the heading on top, the questions under it.'],
+  press:'Open the question that worries you.',
+  today:'New.',
+  open:'Is “a person replies within one working day” true for you? If not, it becomes “we reply by email”.',
+  src:'example',ids:['PR-06'],uses:['Question']},
+  ()=>P(faq(-1)));
+
+S('faq-open','argument','Questions, one open',{
+  plain:'Pressing a question opens its answer under it; the + becomes a −. More than one can be open at once.',
+  example:'Like lifting the flap on an advent calendar: the answer was right behind it.',
+  see:['“What counts as a clip?” open: “One finished clip that you export or post. Previews, and clips you throw away, don’t count.”','The other four stay closed.'],
+  press:'Read, then carry on down to the last ask (state 6).',
+  today:'New.',
+  open:'The answers are written from my picks. Check “what counts as a clip” and the “10 left” warning match how Clipwise counts.',
+  src:'example',ids:['PR-06'],uses:['Question']},
+  ()=>P(faq(0)));
+
+S('final-ask','ask','The last ask, at the bottom',{
+  plain:'The page ends on one green band that asks for Creator again, with a quiet way to start free, then a short footer.',
+  example:'Like the waiter coming back once, at the end: “the usual?”, with the menu still open if you want something else.',
+  see:['Green band: “Your next episode is already full of clips.” “Creator cuts up to 60 a month for $19. Cancel any time.”','A white button, Start Creator, and under it “or start free with 3 clips”.','Footer: © 2026 Clipwise · Terms · Privacy · help@clipwise.com. No chat widget.','Desktop shows the end of the questions above the band; phone is scrolled to the band.'],
+  press:'Press Start Creator.',
+  today:'New.',
+  src:'example',ids:['PR-07'],uses:['Band','Button']},
+  ()=>P('<div class="hide-phone">'+faq(-1)+'</div>'+band()));
+
+S('sticky-bar','ask','Phone only: the Creator bar',{
+  plain:'On a phone, once the plan cards have scrolled away, a small bar stays at the bottom with Creator’s price and its button. It hides again when the last ask (state 6) comes into view.',
+  example:'Like the “Add to basket” bar that stays at the bottom of a shop page on your phone.',
+  see:['Phone: “Creator · $19 a month”, “60 clips a month. Cancel any time.” and Start Creator, floating over the table.','On Yearly, the bar says “Creator · $15.20 a month, billed yearly”.','Desktop: no bar; the table’s own buttons do this job.'],
+  press:'Press Start Creator without scrolling back up.',
+  today:'New.',
+  open:'Question 4: keep this bar?',
+  src:'example',ids:['PR-08'],uses:['Creator bar']},
+  ()=>P(compare('m')+sticky()));
+
+S('signup-creator','form','Sign up, with Creator carried',{
+  plain:'After Start Creator, the visitor makes an account. The plan they picked is shown at the top so they know it was kept, and payment comes next on Stripe’s page.',
+  example:'Like a waiter writing your order at the top of the bill before you sit down.',
+  see:['“Create your Clipwise account”.','A green strip: “Creator · $19 a month” and Change.','Continue with Google, or email and password.','One green button: Continue to payment.','“Next, you add a card on Stripe’s secure page. Nothing is charged until you confirm there.”','A slim top bar: logo and Log in only, no menu to wander off to.'],
+  press:'Continue to payment.',
+  today:'New.',
+  src:'example',ids:['PR-10'],uses:['Field','Button','Plan strip']},
+  ()=>P(auth({plan:'Creator',price:'$19 a month',email:'sam@lateshow.fm',pw:'••••••••••',focus:'pw'})));
+
+S('signup-yearly','form','Sign up, Creator yearly',{
+  plain:'The same form when the visitor chose Yearly; the strip shows the yearly total, so the bill on Stripe’s page is no surprise.',
+  example:'Like a train ticket that says “annual pass, £182” before you tap your card, not after.',
+  see:['Strip: “Creator, yearly · $182.40 a year ($15.20 a month)”.','Everything else as state 8.'],
+  press:'Continue to payment.',
+  today:'New.',
+  src:'real',ids:['PR-10'],uses:['Plan strip']},
+  ()=>P(auth({plan:'Creator, yearly',price:'$182.40 a year ($15.20 a month)'})));
+
+S('signup-free','form','Sign up for Free',{
+  plain:'From Start free, the same form, with no payment step and no card.',
+  example:'Like a free tasting: you give your name, nobody asks for your wallet.',
+  see:['“Create your free account”.','Strip: “Free · 3 clips a month, no card”.','Button: Create free account. “No card needed. Upgrade any time from Settings.”'],
+  press:'Create free account, then straight into Clipwise.',
+  today:'New.',
+  src:'real',ids:['PR-10'],uses:['Plan strip','Field']},
+  ()=>P(auth({free:true,plan:'Free',price:'3 clips a month, no card'})));
+
+S('signup-errors','form','Sign up, a field is wrong',{
+  plain:'The email is missing its ending and the password is too short. Each field says what is wrong right under it, and nothing else is cleared.',
+  example:'Like a post-office clerk pointing at the one box you missed on the form, not handing you a blank one.',
+  see:['Email “sam@lateshow” in a red box: “Enter a full email, like sam@lateshow.fm.”','Password in a red box: “Use at least 8 characters.”','The plan strip and everything typed stay as they were.'],
+  press:'Fix the two fields and press Continue to payment again.',
+  today:'New.',
+  src:'example',ids:['PR-11'],uses:['Field (error)']},
+  ()=>P(auth({plan:'Creator',price:'$19 a month',email:'sam@lateshow',emailErr:'Enter a full email, like sam@lateshow.fm.',pw:'••••',pwErr:'Use at least 8 characters.'})));
+
+S('signup-exists','form','Sign up, the email already has an account',{
+  plain:'Someone who already has a Clipwise account tries to make a new one. The form sends them to log in, and Creator stays picked.',
+  example:'Like a hotel desk saying “you’re already booked with us, here’s your key” instead of “no”.',
+  see:['Under the email: “There’s already an account with this email. Log in and Creator stays picked.” with Log in as a link.'],
+  press:'Log in, then go on to Stripe’s page with Creator still chosen (flow F7).',
+  today:'New.',
+  src:'example',ids:['PR-11'],uses:['Field (error)']},
+  ()=>P(auth({plan:'Creator',price:'$19 a month',email:'sam@lateshow.fm',emailErr:'There’s already an account with this email. <a class="link">Log in</a> and Creator stays picked.',pw:'••••••••••'})));
+
+S('signup-down','form','Sign up, our side is down',{
+  plain:'Clipwise’s server could not make the account. The page says so in one sentence, keeps what was typed, and nothing is saved or charged.',
+  example:'Like a lift with a sign “out of order for a minute, nothing lost”, rather than a door that just won’t open.',
+  see:['Red note at the top of the form: “We couldn’t create your account just now. Nothing was saved. Try again in a minute.”','The fields still filled in.'],
+  press:'Press Continue to payment again.',
+  today:'New.',
+  src:'example',ids:['PR-11'],uses:['Notice (error)']},
+  ()=>P(auth({plan:'Creator',price:'$19 a month',email:'sam@lateshow.fm',pw:'••••••••••',server:'<span><b>We couldn’t create your account just now.</b> Nothing was saved. Try again in a minute.</span>'})));
+
+S('welcome-creator','after','Paid: welcome to Creator',{
+  plain:'After paying on Stripe’s page, the new customer lands in Clipwise, told plainly they are on Creator, with one button to upload their first episode.',
+  example:'Like a new gym card handed over with “your first class is through that door”.',
+  see:['A green tick, “You’re on Creator”.','“60 clips a month, starting today, 2 December. Your receipt is on its way to sam@lateshow.fm.”','One button: Upload your first episode.','The top bar already says Creator.'],
+  press:'Upload your first episode.',
+  today:'New.',
+  open:'“Usually ready in about 10 minutes” is my guess; give me the real time or I take it out.',
+  src:'example',ids:['PR-13'],uses:['Card','Button']},
+  ()=>P(welcome()));
+
+S('signed-free-limit','connects','Signed in on Free, out of clips',{
+  plain:'A Free user who has used all 3 clips this month comes to the pricing page from the app. It knows them: Free is marked as their plan, and the buttons say Upgrade.',
+  example:'Like a coffee card with all its stamps used: the barista says “want the monthly pass?”, not “welcome, new customer”.',
+  see:['Yellow note: “You’ve used all 3 free clips for December. Creator gives you 60 a month, starting the moment you upgrade.”','Free card: grey “Your plan”.','Creator: green Upgrade to Creator. Studio: Upgrade to Studio.','Top bar: Open Clipwise and their initials, no Log in.'],
+  press:'Upgrade to Creator; payment on Stripe’s page, then state 14.',
+  today:'New.',
+  src:'example',ids:['PR-09'],uses:['Notice','Plan card']},
+  ()=>P(nav({signed:'SM'})+signedNotice('warn','<span><b>You’ve used all 3 free clips for December.</b> Creator gives you 60 a month, starting the moment you upgrade.</span>')+hero('m',{compact:true})+cards('m',{current:'free',btn:{creator:'Upgrade to Creator',studio:'Upgrade to Studio'}})));
+
+S('signed-creator','connects','Signed in on Creator',{
+  plain:'A Creator customer looks at the pricing page. Creator is marked as theirs; Studio offers a switch; Free sends them to Settings to move down.',
+  example:'Like your phone contract page showing “your plan” on one tariff and “switch” on the others.',
+  see:['Creator card: grey “Your plan”, still with its green border.','Studio: Switch to Studio. Free: Move to Free (opens Settings).','No green filled button on this screen: nothing to push.'],
+  press:'Nothing, or Switch to Studio.',
+  today:'New.',
+  src:'example',ids:['PR-09'],uses:['Plan card']},
+  ()=>P(nav({signed:'SM'})+hero('m',{compact:true,title:'Your plan, and the others'})+cards('m',{current:'creator',btn:{free:'Move to Free',studio:'Switch to Studio'}})));
+
+S('checkout-cancelled','nothing','Backed out of payment',{
+  plain:'The visitor made an account but left Stripe’s page without paying. They come back to pricing, told nothing was charged, with their new account on Free.',
+  example:'Like walking away from the till before paying: the shop just puts the basket back, no bill.',
+  see:['Green note: “Checkout was cancelled, so you haven’t been charged. Your account is ready on Free; pick a plan whenever you like.”','Free marked “Your plan”; Creator: Upgrade to Creator.'],
+  press:'Upgrade to Creator again, or carry on with Free.',
+  today:'New.',
+  src:'example',ids:['PR-12','PR-09'],uses:['Notice','Plan card']},
+  ()=>P(nav({signed:'SM'})+signedNotice('','<span><b>Checkout was cancelled, so you haven’t been charged.</b> Your account is ready on Free; pick a plan whenever you like.</span>')+hero('m',{compact:true})+cards('m',{current:'free',btn:{creator:'Upgrade to Creator',studio:'Upgrade to Studio'}})));
+
+S('no-script','stops','The page with no script',{
+  plain:'If the browser blocks the page’s script, the switch cannot work, so it is hidden. Monthly prices show, with the yearly price written under each, and the questions still open and close.',
+  example:'Like a printed menu when the screen menu is broken: same prices, just not interactive.',
+  see:['No switch. “Pay yearly and save 20% on Creator and Studio.” under the heading.','Under Creator’s price: “Or $15.20 a month, billed yearly”. Same for Studio.','Every button still a plain link to sign-up.'],
+  press:'Start Creator, as normal.',
+  today:'New.',
+  src:'example',ids:['PR-14'],uses:['Plan card']},
+  ()=>P(nav()+hero('n')+cards('n')));
+
+const RULES=[
+  ['One filled green button per screen','It is Creator’s, wherever Creator can be chosen. Every other button is outlined or plain text.'],
+  ['Buttons say what happens next','“Start Creator”, “Continue to payment”, “Upgrade to Creator”. Never “Get started” or “Submit”.'],
+  ['Creator looks the same everywhere','Green border on its card, a green tint on its table column, the same label: “Best for weekly shows”.'],
+  ['Prices read from a step back','Big number, small “/ month”. A yearly price always shows the year’s total and the saving beside it.'],
+  ['The phone is designed, not squeezed','One column, Creator first, table rows stacked with plan names pinned on top, a Creator bar at the bottom.'],
+  ['Buttons above the fold','At 1440 × 900 and 390 × 844, the plan buttons sit under the prices, on the first screen.'],
+  ['Errors sit under their field','In red, saying what to do, and nothing typed is cleared.'],
+  ['No chat widget','Help is the questions and one email address, in the questions and the footer.'],
+  ['Works without script','Prices fall back to monthly with the yearly price in words; questions still open and close.'],
+  ['One state, one scroll position','Each state is the screen scrolled to that section. The top bar is not pinned on desktop.']
+];
+const RESEARCH=[
+  ['Opus Clip (clip tool, same buyers)','Leads every plan with how much clipping you get each month, with a monthly or yearly switch above the plans.','Clips a month is the first line of every card and the first row of the table.'],
+  ['Descript','A long comparison table under the plan cards, split into themed groups.','Three groups only (Clips · Look and export · Posting and team), 11 rows, so it reads in a minute.'],
+  ['Stripe Checkout (used by most small SaaS)','The card form, its errors, tax and receipts are handled on a page people already trust.','Clipwise makes the account; Stripe’s own page takes the card. We draw only what happens before and after it.']
+];
+const FLOWS=[
+  {id:'F1',title:'Creator, monthly, on a phone',steps:['Open the pricing page: Creator card first, its button on screen (1).','Press Start Creator: sign-up with “Creator · $19 a month” (8).','Continue to payment: Stripe’s page.','Pay: “You’re on Creator” (14).','Speed: the first screen is readable in under 1.5 s on a mid-range phone over 4G (Lighthouse mobile, largest content shown).']},
+  {id:'F2',title:'Creator, yearly, on a laptop',steps:['Open the page (1). Press Yearly: prices change in place, no reload (2).','Start Creator: the strip says “Creator, yearly · $182.40 a year” (9).','Pay on Stripe’s page for $182.40: “You’re on Creator” (14).']},
+  {id:'F3',title:'Reads everything first',steps:['Scroll to the table (3); on a phone the Creator bar appears (7).','Open a question (4, 5).','Reach the last ask (6) and press Start Creator: sign-up (8).']},
+  {id:'F4',title:'Starts free',steps:['Press Start free on the Free card or under the last ask.','Sign-up for Free, no card (10).','Create free account: straight into Clipwise on Free.']},
+  {id:'F5',title:'Free user out of clips upgrades',steps:['In Clipwise, the limit message links to pricing.','Pricing knows them: Free is “Your plan” (16).','Upgrade to Creator: Stripe’s page, then “You’re on Creator” (14).']},
+  {id:'F6',title:'Backs out at payment',steps:['Sign-up (8), then Stripe’s page.','Press Back on Stripe’s page: pricing with “Checkout was cancelled, so you haven’t been charged” (15).','Nothing charged; the account is on Free.']},
+  {id:'F7',title:'Already has an account',steps:['Sign-up (8) with an email that has an account: “There’s already an account…” (12).','Log in: straight to Stripe’s page with Creator still picked.','Pay: (14).']}
+];
+const WRONG=[
+  ['Email typed wrong','Enter a full email, like sam@lateshow.fm.','Keeps everything else typed; nothing is sent','signup-errors'],
+  ['Password too short','Use at least 8 characters.','Same; the plan strip stays','signup-errors'],
+  ['Email already has an account','There’s already an account with this email. Log in and Creator stays picked.','Offers Log in, remembers Creator and Monthly or Yearly','signup-exists'],
+  ['Clipwise can’t create the account','We couldn’t create your account just now. Nothing was saved. Try again in a minute.','Keeps the form filled; no account, no charge','signup-down'],
+  ['Leaves Stripe’s page without paying','Checkout was cancelled, so you haven’t been charged. Your account is ready on Free; pick a plan whenever you like.','Account stays on Free; the plan buttons still work','checkout-cancelled'],
+  ['Card declined','Stripe’s own words, on Stripe’s page','Stays on Stripe’s page; nothing charged; not drawn here','—'],
+  ['Script blocked or broken','No switch; “Or $15.20 a month, billed yearly” under the price','The page still sells; questions still open','no-script'],
+  ['Already on the plan they press','The button reads “Your plan” and does nothing','Never sends a customer to pay twice','signed-creator']
+];
+const CONTRACT=[];
+const BUILD_NOTE='Sketched at draw time; it becomes build.md at hand-off, once the questions are answered. Every state maps to at least one piece.';
+const BUILD=[
+  ['Part 1 · the look'],
+  ['PR-01','Clipwise tokens','The Ground’s colours, type and sizes as the site’s tokens file, so page and site cannot drift','first-monthly','mid'],
+  ['Part 2 · the pricing page'],
+  ['PR-02','Top bar and heading','Logo, links, Log in, Start free; heading and one line','first-monthly','mid'],
+  ['PR-03','Monthly / yearly switch','Swaps prices in place, keeps the choice for sign-up','first-monthly first-yearly','mid'],
+  ['PR-04','Plan cards','Three cards, Creator marked, buttons under the price, Creator first on phones','first-monthly first-yearly','mid'],
+  ['PR-05','Comparison table','Grouped rows; stacked rows with pinned plan names on phones','compare','mid'],
+  ['PR-06','Questions','Five questions, native open and close (works with no script)','faq-closed faq-open','mid'],
+  ['PR-07','Last ask and footer','Green band, Start Creator, start free link, footer with email','final-ask','mid'],
+  ['PR-08','Phone Creator bar','Shows after the cards leave the screen, hides at the last ask','sticky-bar','mid'],
+  ['PR-09','Signed-in plan buttons','Your plan, Upgrade, Switch, Move to Free; usage and cancelled notes','signed-free-limit signed-creator checkout-cancelled','mid'],
+  ['Part 3 · sign-up and payment'],
+  ['PR-10','Sign-up with the plan carried','Plan and Monthly or Yearly ride along from the button; Google or email','signup-creator signup-yearly signup-free','mid'],
+  ['PR-11','Sign-up errors','Field errors, email already used, server down; nothing typed is lost','signup-errors signup-exists signup-down','mid'],
+  ['PR-12','Stripe checkout and the way back','Open Stripe’s page for the right plan and billing; handle paid and cancelled','checkout-cancelled welcome-creator','strongest'],
+  ['PR-13','Welcome on Creator','The first screen after paying','welcome-creator','mid'],
+  ['Part 4 · proof'],
+  ['PR-14','Works without script','Hidden switch, yearly price in words','no-script','mid'],
+  ['PR-15','Walk the flows','F1 to F7 by real input at 1440 and 390; the 1.5 s first-screen check','first-monthly sticky-bar welcome-creator','small']
+];
+const BUILT={};
+const QUESTIONS=[
+  {id:'q1',q:'Open the page on Monthly prices?',plain:'When someone arrives, which prices they see first: per month, or the cheaper yearly price.',example:'A shop showing “£19” on the tag, with “£15 if you take a year” underneath, rather than the other way round.',pick:'Yes, Monthly first. $19 matches what people hear about you, and the goal is Creator sign-ups, not yearly ones; Yearly is one press away.'},
+  {id:'q2',q:'Label Creator “Best for weekly shows”, not “Most popular”?',plain:'The small green tag on the recommended plan.',example:'A bakery sign “best for sandwiches” is always true; “bestseller” has to be.',pick:'Yes. It is true from day one and tells a podcaster who it is for. Switch to “Most popular” once the numbers say so.'},
+  {id:'q3',q:'On phones, show Creator first, above Free?',plain:'On a narrow screen the cards stack; this picks which one is on top.',example:'The waiter tells you the special before reading the whole menu.',pick:'Yes. On a phone only the top card is seen without scrolling, and that should be the plan you want people to pick.'},
+  {id:'q4',q:'Keep the Creator bar at the bottom on phones?',plain:'A small bar with Creator’s price and button that follows you down the page on a phone (state 7).',example:'The “Add to basket” bar on a phone shop page.',pick:'Yes, phone only, hidden at the last ask so there are never two green buttons on screen.'},
+  {id:'q5',q:'No free trial on Creator; the Free plan is the trial?',plain:'Whether Creator starts with some free days, or people try Clipwise on Free first.',example:'A free tasting at the counter instead of a free first week of the subscription.',pick:'Yes. Three free clips already let people try it, and one fewer rule makes the page simpler.'},
+  {id:'q6',q:'Make the account first, then take the card on Stripe’s page?',plain:'The order of sign-up and payment, and who handles the card.',example:'Like booking a table first, then paying the deposit on the bank’s own page.',pick:'Yes. Stripe handles cards, tax and receipts, and a visitor who backs out still has an account on Free (state 15).'},
+  {id:'q7',q:'Keep the plan rows as drawn, and send me your real limits?',plain:'Only price, clips and seats came from you. Episode length, export quality, caption styles, posting and the 4K line are my placeholders.',example:'A menu with the dishes right but the portion sizes guessed.',pick:'Yes, keep the rows; I swap in your real numbers before the build. Any row Clipwise can’t back up gets removed, not softened.'},
+  {id:'q8',q:'Call Studio “unlimited”, with a fair-use answer in the questions and no number?',plain:'Whether “unlimited” has a written limit.',example:'An all-you-can-eat buffet that won’t let you fill a suitcase, without printing a plate count.',pick:'Yes. A number on the page invites people to aim for it; the answer promises an email before anything changes.'},
+  {id:'q9',q:'More than 3 seats: an email link under Studio, no fourth plan?',plain:'What a team of five should do.',example:'“Party of 10? Call us” on a restaurant’s booking page.',pick:'Yes. A fourth plan would pull eyes from Creator; an email link is enough until teams ask often.'},
+  {id:'q10',q:'No customer quotes or logos until you have real ones?',plain:'Whether the page shows praise from users.',example:'A shop window with no reviews is fine; one with made-up reviews is not.',pick:'Yes. No empty space is held for them; when you have three real quotes, they go between the table and the questions.'},
+  {id:'q11',q:'US dollars only, tax added at checkout?',plain:'Which money the prices are in, and where tax appears.',example:'A US website that shows $19 and adds tax at the till, like most do.',pick:'Yes. Stripe adds tax by country at checkout, so the page stays one set of prices.'},
+  {id:'q12',q:'Use this Ground: off-white #FAF8F3, one green, a soft green tint for Creator?',plain:'Your brand gave the green, “off-white” and Inter. I chose the exact off-white and a pale tint of your green for highlights.',example:'Painting with the colour you chose, plus a lighter mix of the same tin for the trim.',pick:'Yes. Both come from your own colours, nothing new is added.'},
+  {id:'q13',q:'Skip a prototype and go straight to build after you answer?',plain:'Whether to try a throwaway working version first.',example:'For a pricing page, the drawing already answers what a test version would.',pick:'Yes, skip it. Nothing here is about feel or tricky logic; the switch and the bar are simple.'}
+];
+const TERMS=[
+  ['First screen (above the fold)','What shows before you scroll at all.'],
+  ['Switch (toggle)','The two-part button that flips prices between Monthly and Yearly.'],
+  ['Checkout','The step where you type your card and pay.'],
+  ['Stripe','A payment company. Its page takes the card, adds tax and sends the receipt, so Clipwise never handles card numbers.'],
+  ['Seat','One person who can log in to the account. Studio has 3.'],
+  ['Clipwise mark (watermark)','A small Clipwise logo in the corner of Free clips.'],
+  ['720p, 1080p, 4K','How sharp the exported video is, from good to very sharp.'],
+  ['Brand kit','Your logo, colours and caption style saved once, used on every clip.'],
+  ['Script','The code that makes the switch work. Some browsers or blockers turn it off.'],
+  ['Fair use','“Unlimited” for normal use; very unusual use gets an email first.'],
+  ['Lighthouse','A free speed test built into Chrome; it times how fast a page shows.']
+];
+const NOT_CHECKED=[
+  '<b>Not opened in a browser yet.</b> Only the page’s script was syntax-checked. Before you rely on it: step through all 18 states at both widths, look at “every state at once”, and load the page itself at phone width.',
+  '<b>Plan details are mine.</b> Only names, prices, clips, seats and the 20% are from your brief (states tagged Real content). Everything else is Example content: question 7.',
+  '<b>“How the good ones do it” is from memory,</b> not checked against those companies’ live pages today.',
+  '<b>Stripe’s own page is not drawn.</b> Card declined and tax are shown there in Stripe’s words.',
+  '<b>Phone layout drawn with the page’s own width.</b> The build uses a normal 640px screen-width rule; same breakpoint, same result.',
+  '<b>Fonts load from Google Fonts.</b> Offline, the drawing falls back to the system font.'
+];
+/* ===================================== END OF DATA ===================================== */
+
+(()=>{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KEY='sbc:'+location.pathname+':answers';
+const ANS=store.get(KEY)||{off:{},q:{}};
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;
+if(document.title==='FEATURE NAME')document.title=PAGE.title;
+$('lede').textContent=PAGE.lede;$('links').innerHTML=PAGE.links||'';$('doneWhen').textContent=PAGE.doneWhen;$('rulesTitle').textContent=PAGE.rulesTitle;
+const N=STATES.length,num=i=>String(i+1),idx=id=>STATES.findIndex(s=>s.id===id);
+const fix=PAGE.mode==='fix';
+const real=STATES.filter(s=>s.src==='real').length;
+$('facts').innerHTML=`<span><b>${N}</b> states</span><span><b>${GROUPS.length}</b> groups</span><span><b>${real}</b> with real content</span><span><b>${N-real}</b> with example content</span><span>${PAGE.frame.label||''}</span>${fix?'<span>Before and After</span>':''}`;
+/* the app's styles, sealed inside each drawn screen */
+const sheet=new CSSStyleSheet();sheet.replaceSync($('appcss').textContent);
+if(PAGE.groundCss){fetch(PAGE.groundCss).then(r=>r.ok?r.text():Promise.reject()).then(t=>{sheet.replaceSync(t);paintAll()}).catch(()=>{})}
+const size=s=>s.frame||PAGE.frame;
+function screen(s,dark,which,fo){
+  const f=fo||size(s),host=document.createElement('div'),root=host.attachShadow({mode:'open'});root.adoptedStyleSheets=[sheet];
+  const fn=which==='before'&&s.before?s.before:s.draw;
+  root.innerHTML=`<div class="app${dark?' dark':''}" style="width:${f.w}px;height:${f.h}px">${fn()}</div>`;
+  if(PAGE.frame.device==='phone'){const ph=document.createElement('div');ph.className='phone';ph.innerHTML=`<div class="glass" style="width:${f.w}px;height:${f.h}px"><div class="island"></div></div>`;ph.firstChild.append(host);return ph}
+  return host;
+}
+/* which screens a state shows: Before (fix mode), then light, or light and dark */
+function shots(s){const out=[];const b=fix&&s.before;
+  if(PAGE.widths){PAGE.widths.forEach(W=>out.push([W.label||W.w+' wide',false,'after',W]));return out}
+  if(b)out.push(['Before',false,'before']);
+  if(PAGE.pairs)out.push([b?'After · light':'Light',false,'after'],[b?'After · dark':'Dark',true,'after']);
+  else out.push([b?'After':'',false,'after']);
+  return out}
+let FIT=true;
+function drawInto(el,s,tile){el.innerHTML='';for(const [label,dark,which,W] of shots(s)){const w=document.createElement('div');w.className='shot';if(label){const l=document.createElement('span');l.textContent=label;w.append(l)}
+  const scr=screen(s,dark,which,W);
+  if(W&&!tile&&FIT&&W.w>600){const k=Math.min(1,500/W.w),box=document.createElement('div');box.style.cssText=`width:${Math.round(W.w*k)}px;height:${Math.round(W.h*k)}px;overflow:hidden`;scr.style.transform=`scale(${k})`;scr.style.transformOrigin='top left';box.append(scr);w.append(box)}else w.append(scr);
+  el.append(w)}}
+/* journey + picker */
+let cur=0;const J=$('journey'),jump=$('jump');
+GROUPS.forEach(([g,name])=>{
+  const el=document.createElement('div');el.className='jg';el.innerHTML=`<h3>${name}</h3>`;
+  const og=document.createElement('optgroup');og.label=name;
+  STATES.forEach((s,i)=>{if(s.group!==g)return;
+    const b=document.createElement('button');b.type='button';b.className='jb';b.dataset.i=i;b.innerHTML=`<span>${num(i)}</span><span>${s.title}</span>`;b.onclick=()=>go(i,true);el.append(b);
+    const o=document.createElement('option');o.value=i;o.textContent=`${num(i)} · ${s.title}`;og.append(o)});
+  J.append(el);jump.append(og)});
+jump.onchange=()=>go(+jump.value,true);
+const R=PAGE.rows||{};
+function notes(s,i){const g=(GROUPS.find(x=>x[0]===s.group)||['',''])[1];
+  const off=ANS.off[s.id];
+  $('notes').innerHTML=`<div><span class="eyebrow">${num(i)} of ${N} · ${g}</span><h2>${s.title}</h2></div>
+  ${s.plain?`<div class="plainbox"><div><b>In plain words</b>${s.plain}</div>${s.example?`<div class="ex"><b>For example</b>${s.example}</div>`:''}</div>`:''}
+  ${s.ask?`<div class="nrow"><h3>${R.ask||'You ask'}</h3><div class="ask">${s.ask}</div></div>`:''}
+  <div class="nrow"><h3>${R.see||'What you see'}</h3><ul>${(s.see||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  ${s.press?`<div class="nrow"><h3>${R.press||'What you press'}</h3><p>${s.press}</p></div>`:''}
+  <div class="nrow"><h3>${PAGE.today}</h3><p class="today">${s.today||'—'}</p></div>
+  ${s.open?`<div class="open"><b>Open:</b> ${s.open}</div>`:''}
+  ${s.proof?`<div class="proof"><b>Proven by:</b> ${s.proof}</div>`:''}
+  <div class="tags">${s.src==='real'?`<span class="tag real">${PAGE.realLabel}</span>`:'<span class="tag ex">Example content</span>'}${s.proto?`<span class="tag proto">Needs a prototype: ${s.proto}</span>`:''}${(s.ids||[]).map(x=>`<span class="tag id">${x}</span>`).join('')}${(s.uses||[]).map(x=>`<span class="tag use">${x}</span>`).join('')}</div>
+  ${PAGE.answers?`<div class="offbox"><button type="button" class="btn${off!=null?' on':''}" id="offBtn">${off!=null?'Marked off · undo':'This is off'}</button><textarea id="offTxt" placeholder="What is wrong with this state?" ${off==null?'hidden':''}>${off||''}</textarea></div>`:''}`;
+  if(PAGE.answers){const b=$('offBtn'),t=$('offTxt');
+    b.onclick=()=>{if(ANS.off[s.id]==null){ANS.off[s.id]=''}else{delete ANS.off[s.id]}store.set(KEY,ANS);notes(s,i);markOff();if(ANS.off[s.id]!=null)$('offTxt').focus()};
+    t.oninput=()=>{ANS.off[s.id]=t.value;store.set(KEY,ANS)}}
+}
+function markOff(){J.querySelectorAll('.jb').forEach(b=>b.classList.toggle('off',ANS.off[STATES[+b.dataset.i].id]!=null))}
+function go(i,setHash){cur=(i+N)%N;const s=STATES[cur];drawInto($('desk'),s);notes(s,cur);jump.value=cur;$('count').textContent=`${cur+1} / ${N}`;
+  J.querySelectorAll('.jb').forEach(b=>{const on=+b.dataset.i===cur;b.setAttribute('aria-current',on);if(on&&J.scrollHeight>J.clientHeight)b.scrollIntoView({block:'nearest'})});
+  if(setHash){try{history.replaceState(null,'','#'+s.id)}catch(e){location.hash=s.id}}}
+$('prev').onclick=()=>go(cur-1,true);$('next').onclick=()=>go(cur+1,true);
+document.addEventListener('keydown',e=>{if(e.composedPath().some(n=>['TEXTAREA','SELECT','INPUT'].includes(n.tagName)))return;
+  if(e.key==='ArrowRight')go(cur+1,true);if(e.key==='ArrowLeft')go(cur-1,true)});
+const fromHash=()=>{const i=idx(location.hash.slice(1));return i<0?0:i};
+addEventListener('hashchange',()=>{const i=idx(location.hash.slice(1));if(i>=0){go(i,false);document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'})}});
+/* every state at once: each tile holds the same screens as the stage, scaled to fit */
+const F=PAGE.frame,ch=F.device==='phone'?22:0,cnt=PAGE.widths?PAGE.widths.length:(fix&&STATES.some(s=>s.before)?1:0)+(PAGE.pairs?2:1);
+const natW=PAGE.widths?PAGE.widths.reduce((a,W)=>a+W.w,0)+16*(cnt-1):(F.w+ch)*cnt+16*(cnt-1),natH=(PAGE.widths?Math.max(...PAGE.widths.map(W=>W.h)):F.h+ch)+(cnt>1?24:0);
+const scale=Math.min(1,(cnt>1?520:300)/natW),tw=Math.round(natW*scale),th=Math.round(natH*scale);
+const all=$('all');all.style.setProperty('--tile-w',`min(${tw}px,100%)`);const tiles=[];
+GROUPS.forEach(([g,name])=>{const h=document.createElement('div');h.className='gh';h.textContent=name;all.append(h);
+  STATES.forEach((s,i)=>{if(s.group!==g)return;const t=document.createElement('button');t.type='button';t.className='tile';
+    t.innerHTML=`<span><i>${num(i)}</i>${s.title}</span><div class="clip" style="width:${tw}px;height:${th}px"><div class="scaler" style="transform:scale(${scale});width:${natW}px"></div></div>`;
+    t.onclick=()=>{go(i,true);document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'})};all.append(t);tiles.push([t.querySelector('.scaler'),s])})});
+document.querySelector('.stage').classList.toggle('wide',natW>560||!!PAGE.widths);
+function paintAll(){tiles.forEach(([h,s])=>drawInto(h,s,true));go(cur,false)}
+if(PAGE.widths){$('fitbar').hidden=false;const fb=$('fitBtn'),rb=$('realBtn');fb.onclick=()=>{FIT=true;fb.classList.add('on');rb.classList.remove('on');go(cur,false)};rb.onclick=()=>{FIT=false;rb.classList.add('on');fb.classList.remove('on');go(cur,false)}}
+/* sections drawn from data; an empty one is hidden */
+const refLink=id=>{const i=idx(id);return i<0?id:`<a href="#${id}">${num(i)}</a>`};
+const refs=v=>String(v||'').split(/[\s,]+/).filter(Boolean).map(refLink).join(' ');
+const fill=(sec,el,html)=>{$(el).innerHTML=html;$(sec).hidden=!html};
+fill('secRules','rules',RULES.map(([b,t])=>`<li><b>${b}</b><span>${t}</span></li>`).join(''));
+fill('secResearch','research',RESEARCH.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join(''));
+fill('secFlows','flows',FLOWS.map(f=>`<div class="card"><div class="h"><em>${f.id}</em><h3>${f.title}</h3></div><ol>${f.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join(''));
+fill('secWrong','wrong',WRONG.map(([a,b,c,st])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td><td>${refs(st)}</td></tr>`).join(''));
+fill('secContract','contract',CONTRACT.map(([a,b,c,d])=>`<tr><td><code>${a}</code></td><td>${b}</td><td><code>${c}</code></td><td>${d||''}</td></tr>`).join(''));
+$('buildNote').textContent=BUILD_NOTE;
+fill('secBuild','build',BUILD.map(r=>r.length===1?`<tr class="grp"><td colspan="5">${r[0]}</td></tr>`:`<tr><td class="id">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${refs(r[3])}</td><td>${r[4]||''}</td></tr>`).join(''));
+fill('secBuilt','built',Object.keys(BUILT).length?STATES.map((s,i)=>{const b=BUILT[s.id];return `<tr><td>${num(i)} · ${s.title}</td><td>${b?(b[0]==='built'?'<span class="tag real">Built</span>':'<span class="tag ex">Different</span>'):'<span class="tag">Not yet</span>'}</td><td>${b&&b[1]||''}</td></tr>`}).join(''):'');
+fill('secTerms','terms',(typeof TERMS!=='undefined'?TERMS:[]).map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join(''));
+function qs(){fill('secQs','questions',QUESTIONS.map(q=>{const a=ANS.q[q.id]||{};
+  return `<li><b>${q.q}</b>${q.plain?`<span class="plainq">${q.plain}</span>`:''}${q.example?`<span class="exq">For example: ${q.example}</span>`:''}${q.decided?`<span class="decided">Decided, ${q.decided}</span>`:`<span class="pick"><b>My pick:</b> ${q.pick}</span>`}
+  ${PAGE.answers&&!q.decided?`<div class="ans"><button type="button" class="btn${a.v==='yes'?' on':''}" data-q="${q.id}" data-v="yes">Yes, take your pick</button><button type="button" class="btn${a.v==='else'?' on':''}" data-q="${q.id}" data-v="else">Something else</button></div>${a.v==='else'?`<textarea data-qt="${q.id}" placeholder="What would you like instead?">${a.t||''}</textarea>`:''}`:''}</li>`}).join(''));
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ANS.q[b.dataset.q]={...(ANS.q[b.dataset.q]||{}),v:b.dataset.v};store.set(KEY,ANS);qs()});
+  document.querySelectorAll('[data-qt]').forEach(t=>t.oninput=()=>{ANS.q[t.dataset.qt].t=t.value;store.set(KEY,ANS)})}
+qs();
+const opens=STATES.map((s,i)=>s.open?`<li><b>${num(i)} · ${s.title}.</b> ${s.open}</li>`:'').join('');
+$('notChecked').innerHTML=opens+NOT_CHECKED.map(x=>`<li>${x}</li>`).join('');
+/* answers: kept in this browser, and copied out as plain text */
+if(PAGE.answers){$('answerbar').hidden=false;markOff();
+  const fallback=t=>{let ta=$('copyFallback');if(!ta){ta=document.createElement('textarea');ta.id='copyFallback';$('answerbar').append(ta)}ta.value=t;ta.select()};
+  $('copyAnswers').onclick=()=>{const lines=[`Answers for: ${PAGE.title}`];
+    STATES.forEach((s,i)=>{if(ANS.off[s.id]!=null)lines.push(`State ${num(i)} (${s.title}) is off: ${ANS.off[s.id]||'(no note)'}`)});
+    QUESTIONS.forEach((q,i)=>{const a=ANS.q[q.id];if(a&&a.v)lines.push(`Q${i+1} ${q.q} — ${a.v==='yes'?'Yes, take your pick':'Something else: '+(a.t||'')}`)});
+    const text=lines.join('\n'),msg=m=>{$('copyMsg').textContent=m};
+    try{navigator.clipboard.writeText(text).then(()=>msg('Copied. Paste it into a message.'),()=>{fallback(text);msg('Select the text below and copy it.')})}catch(e){fallback(text);msg('Select the text below and copy it.')}}}
+new MutationObserver(paintAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintAll);
+paintAll();go(fromHash(),false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GROUND</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · Ground template. Two modes:
+  - 'directions': a new app with no look. Three directions, each drawing the SAME two real screens.
+  - 'ground': the chosen look: colours, type, spacing and every component, drawn live from ground.css.
+  The look itself lives in each direction's css (directions mode) or in #groundcss / ground.css (ground mode).
+  Save the final look as ground.css beside this page: every feature page loads it.
+-->
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5; --desk:#e6e9ef;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--desk:#0b0d10;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--desk:#0b0d10;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600} h2{font-size:21px;font-weight:600} h3{font-size:16px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.meta{color:var(--muted);font-size:13.5px}
+header,.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dirs{display:grid;grid-template-columns:1fr;gap:22px}
+.dir{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;min-width:0}
+.dir .txt{display:flex;flex-direction:column;gap:10px}
+.dir .sw2{display:flex;flex-wrap:wrap;gap:6px}
+.dir .sw2 i{width:28px;height:28px;border-radius:8px;box-shadow:0 0 0 1px var(--line) inset}
+.phone{border-radius:44px;padding:9px;background:#0d0e10;flex:none}
+.phone .glass{border-radius:36px;overflow:hidden}
+.shotcap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
+@media (max-width:860px){.dir{grid-template-columns:1fr}}
+.dir .k{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dir .k span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.desk{background:var(--desk);border-radius:12px;padding:16px;display:flex;gap:18px;justify-content:center;overflow-x:auto}
+.clip{overflow:hidden;border-radius:12px;flex:none}
+.scaler{transform-origin:top left}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:56px}
+.sw div{padding:8px 10px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.sw div b{display:block;color:var(--ink);font-family:var(--body);font-size:13px;font-weight:600}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.comp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.comp .live{border-radius:10px;overflow:hidden;min-height:90px;display:flex;box-shadow:0 0 0 1px var(--line) inset}
+.comp .live>div{flex:1;display:flex}
+.pair{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.pair figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.pair figcaption{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pair img{border-radius:12px;border:1px solid var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<script type="text/plain" id="groundcss">
+/* ground mode: the chosen look. Tokens first (custom properties on .app), then components. */
+.app{--bg:#ffffff;--ink:#15181d;--muted:#5b6370;--accent:#4a3fd6;--soft:#f2f3f6;--radius:12px;--space:16px;
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;color:var(--ink);background:var(--bg)}
+.btn{height:44px;padding:0 18px;border:0;border-radius:var(--radius);background:var(--accent);color:#fff;font:inherit;font-weight:600}
+.btn.quiet{background:none;color:var(--muted);border:1px solid #dfe3e9}
+.row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:var(--radius);background:var(--soft);min-width:220px}
+</script>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+</header>
+
+<section class="sec" id="secDirs">
+  <h2>Three directions, the same two screens</h2>
+  <p class="meta">Pick one, or mix parts (“A’s colours, B’s buttons”). The pick becomes the Ground every page draws from.</p>
+  <div class="dirs" id="dirs"></div>
+</section>
+
+<section class="sec" id="secColour"><h2>Colour</h2><div class="swatches" id="swatches"></div></section>
+<section class="sec" id="secType"><h2>Type</h2><div id="type" class="comps"></div></section>
+<section class="sec" id="secComps"><h2>Every component</h2><div class="comps" id="comps"></div></section>
+<section class="sec" id="secCompare"><h2>Does it match the real app?</h2>
+  <p class="meta">A screenshot of the real app beside the same screen drawn from this Ground. They should be hard to tell apart.</p>
+  <div class="pair" id="compare"></div></section>
+<section class="sec" id="secSource"><h2>Where each value came from</h2><ul class="meta" id="source"></ul></section>
+</div>
+
+<script>
+/* ================================ DATA ================================ */
+const PAGE={eyebrow:'APP · Ground · 2 Dec 2026',title:'The look every screen of the app is drawn in',
+  lede:'Every colour, size and component, drawn live.',mode:'ground',   // 'directions' or 'ground'
+  frame:{w:390,h:844}};
+/* directions mode: three looks, each a full stylesheet for the same markup */
+const DIRECTIONS=[
+  // {id:'A',name:'Calm',why:'Soft greys, one quiet accent, generous space',plain:'What it feels like, in plain words',swatches:['#fff','#2f7d5b'],type:'Inter, regular and semibold',css:`.app{...} .btn{...}`}
+];
+const SCREENS=[ // the same two real screens, drawn in every direction (markup uses the same class names)
+  // {title:'First screen',draw:()=>`<div class="bar">…</div>`}
+];
+/* ground mode */
+const TYPE=[['Title','font-size:28px;font-weight:700','Your shared list'],['Body','font-size:15px','Oat milk, eggs, and bread'],['Caption','font-size:12px;color:var(--muted)','Synced 2 min ago']];
+const COMPONENTS=[{name:'Button',note:'Main action: filled. Second: outlined.',draw:()=>`<div style="display:flex;gap:8px"><button class="btn">Add</button><button class="btn quiet">Cancel</button></div>`},
+  {name:'Row',note:'One item in a list.',draw:()=>`<div class="row">Oat milk</div>`}];
+const COMPARE=null;   // {img:'shots/real-home.png', draw:()=>`…the same screen…`}
+const SOURCE=[];      // ['--accent: lib/theme.dart line 12', …] when pulled from code
+/* ============================== END DATA ============================== */
+(()=>{const $=id=>document.getElementById(id);
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;$('lede').textContent=PAGE.lede;
+if(document.title==='GROUND')document.title=PAGE.title;
+const dirMode=PAGE.mode==='directions',F=PAGE.frame;
+const sheetOf=css=>{const s=new CSSStyleSheet();s.replaceSync(css);return s};
+const draw=(sheet,html,w,h)=>{const host=document.createElement('div'),r=host.attachShadow({mode:'open'});r.adoptedStyleSheets=[sheet];
+  r.innerHTML=`<div class="app" style="${w?`width:${w}px;height:${h}px;`:'flex:1;min-height:90px;padding:18px;align-items:center;justify-content:center;'}display:flex;flex-direction:column">${html}</div>`;return host};
+const scaled=(sheet,html,cap)=>{const sc=PAGE.dirScale||0.72,c=document.createElement('div');c.className='clip';c.style.cssText=`width:${Math.round(F.w*sc)}px;height:${Math.round(F.h*sc)}px`;
+  const s=document.createElement('div');s.className='scaler';s.style.transform=`scale(${sc})`;s.append(draw(sheet,html,F.w,F.h));c.append(s);
+  const ph=document.createElement('div');ph.className='phone';const g=document.createElement('div');g.className='glass';g.append(c);ph.append(g);
+  const w=document.createElement('div');if(cap){const k=document.createElement('div');k.className='shotcap';k.textContent=cap;w.append(k)}w.append(ph);return w};
+$('secDirs').hidden=!dirMode;['secColour','secType','secComps','secCompare','secSource'].forEach(id=>$(id).hidden=dirMode);
+if(dirMode){DIRECTIONS.forEach(d=>{const el=document.createElement('div');el.className='dir';const sh=sheetOf(d.css);
+  el.innerHTML=`<div class="txt"><h3>${d.id} · ${d.name}</h3><p class="meta">${d.why}</p>${d.plain?`<p>${d.plain}</p>`:''}${d.swatches?`<div class="sw2">${d.swatches.map(c=>`<i style="background:${c}" title="${c}"></i>`).join('')}</div>`:''}${d.type?`<p class="meta">${d.type}</p>`:''}</div>`;
+  const desk=document.createElement('div');desk.className='desk';SCREENS.forEach(s=>desk.append(scaled(sh,s.draw(),s.title)));el.append(desk);$('dirs').append(el)});return}
+const gcss=$('groundcss').textContent,sheet=sheetOf(gcss);
+/* swatches: every colour token declared on .app */
+const toks=[...new Map([...gcss.matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\))/g)].reverse().map(m=>[m[1],m])).values()].reverse(); /* first value of each token: the light theme */
+$('swatches').innerHTML=toks.map(([,n,v])=>`<div class="sw"><i style="background:${v}"></i><div><b>--${n}</b>${v}</div></div>`).join('');$('secColour').hidden=!toks.length;
+TYPE.forEach(([n,style,sample])=>{const c=document.createElement('div');c.className='comp';c.innerHTML=`<h3>${n}</h3><span class="meta">${style}</span>`;const l=document.createElement('div');l.className='live';l.append(draw(sheet,`<div style="${style}">${sample}</div>`));c.append(l);$('type').append(c)});
+COMPONENTS.forEach(k=>{const c=document.createElement('div');c.className='comp';c.innerHTML=`<h3>${k.name}</h3><span class="meta">${k.note||''}</span>`;const l=document.createElement('div');l.className='live';l.append(draw(sheet,k.draw()));c.append(l);$('comps').append(c)});
+if(COMPARE){$('compare').innerHTML=`<figure><figcaption>The real app</figcaption><img src="${COMPARE.img}" width="${F.w}" alt="Screenshot of the real app"></figure>`;const fig=document.createElement('figure');fig.innerHTML='<figcaption>Drawn from this Ground</figcaption>';fig.append(draw(sheet,COMPARE.draw(),F.w,F.h));$('compare').append(fig)}else $('secCompare').hidden=true;
+$('source').innerHTML=SOURCE.map(x=>`<li>${x}</li>`).join('');$('secSource').hidden=!SOURCE.length;
+})();
+</script>
+</body>
+</html>

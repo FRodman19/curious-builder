@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clipwise Ground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · Ground template. Two modes:
+  - 'directions': a new app with no look. Three directions, each drawing the SAME two real screens.
+  - 'ground': the chosen look: colours, type, spacing and every component, drawn live from ground.css.
+  The look itself lives in each direction's css (directions mode) or in #groundcss / ground.css (ground mode).
+  Save the final look as ground.css beside this page: every feature page loads it.
+-->
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5; --desk:#e6e9ef;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--desk:#0b0d10;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--surface:#181b21;--ink:#eceef2;--muted:#9aa3b0;--line:#2b303a;--soft:#1f232b;--desk:#0b0d10;--accent:#9d95ff;--accent-soft:#25234a;--ok:#5fd39b;--ok-bg:#12301f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600} h2{font-size:21px;font-weight:600} h3{font-size:16px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.meta{color:var(--muted);font-size:13.5px}
+header,.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.dir{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.dir .k{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dir .k span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.desk{background:var(--desk);border-radius:12px;padding:14px;display:flex;gap:12px;justify-content:center;overflow:hidden}
+.clip{overflow:hidden;border-radius:12px;flex:none}
+.scaler{transform-origin:top left}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:56px}
+.sw div{padding:8px 10px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.sw div b{display:block;color:var(--ink);font-family:var(--body);font-size:13px;font-weight:600}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.comp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.comp .live{background:var(--desk);border-radius:10px;padding:16px;min-height:90px;display:flex;align-items:center;justify-content:center}
+.pair{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.pair figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.pair figcaption{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pair img{border-radius:12px;border:1px solid var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<script type="text/plain" id="groundcss">
+/* Clipwise · Ground · 2 Dec 2026
+   From the brand: deep green #0E5A43, an off-white page, Inter. Everything else is derived from those three.
+   Tokens sit on .app. A drawn page wraps its content in .page, which is the width container:
+   the phone layout switches at 640px of the page's own width (in the build: the same 640px as a media query). */
+.app{
+  --green:#0E5A43; --green-press:#0A4533; --green-soft:#E6F0EB; --green-line:#B7D3C6;
+  --bg:#FAF8F3; --surface:#FFFFFF; --soft:#F2EFE7; --line:#E4E0D5; --field:#CBC6B8;
+  --ink:#13201A; --muted:#55625C;
+  --error:#B42318; --error-soft:#FDEDEB; --error-line:#F3C3BD; --warn-soft:#FFF5DC; --warn-line:#EDD596;
+  --r-sm:8px; --r:12px; --r-lg:20px; --r-xl:28px;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.app *{box-sizing:border-box}
+.app a{color:inherit;text-decoration:none}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.page{container-type:inline-size;height:100%;overflow:hidden;position:relative;background:var(--bg)}
+.wrapx{width:100%;max-width:1200px;margin:0 auto;padding:0 48px}
+.muted{color:var(--muted)} .small{font-size:14px;color:var(--muted)} .center{text-align:center}
+
+/* logo and top bar */
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.015em;color:var(--ink)}
+.logo svg{flex:none}
+.nav{height:72px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--bg)}
+.navin{display:flex;align-items:center;gap:40px}
+.navlinks{display:flex;gap:28px;font-size:15px;color:var(--muted);font-weight:500}
+.navlinks .on{color:var(--ink);font-weight:600}
+.navend{margin-left:auto;display:flex;align-items:center;gap:10px}
+.menu{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menu i{display:block;width:16px;height:2px;border-radius:2px;background:var(--ink)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--green-soft);color:var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.planpill{height:26px;padding:0 10px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+
+/* buttons: one filled green per screen; the rest outlined or plain */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 22px;border-radius:var(--r);border:1px solid transparent;font:inherit;font-size:16px;font-weight:600;white-space:nowrap;cursor:pointer;line-height:1}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-press)}
+.btn.secondary{background:var(--surface);color:var(--green);border-color:var(--green-line)}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.inverse{background:#fff;color:var(--green)}
+.btn.google{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.current{background:var(--soft);color:var(--muted);border-color:var(--line);cursor:default}
+.btn.sm{height:40px;padding:0 16px;font-size:15px}
+.btn.lg{height:56px;padding:0 28px;font-size:17px}
+.btn.block{width:100%}
+.link{color:var(--green);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+
+/* heading block */
+.hero{padding:56px 0 36px;text-align:center}
+.hero.compact{padding:32px 0 24px}
+.kicker{font-size:14px;font-weight:600;color:var(--green);letter-spacing:.01em}
+.display{font-size:54px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:12px auto 0;max-width:18ch;text-wrap:balance}
+.hero.compact .display{font-size:40px;max-width:none}
+.lede{font-size:19px;line-height:1.5;color:var(--muted);max-width:56ch;margin:16px auto 0;text-wrap:pretty}
+.h2{font-size:36px;line-height:1.12;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.h3{font-size:24px;line-height:1.2;letter-spacing:-.015em;font-weight:700}
+
+/* monthly / yearly switch */
+.toggle{display:inline-flex;gap:4px;padding:4px;margin-top:28px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.toggle button{height:40px;padding:0 18px;border:0;border-radius:999px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.toggle button.on{background:var(--green);color:#fff}
+.save{height:22px;padding:0 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center}
+.toggle .on .save{background:rgba(255,255,255,.2);color:#fff}
+
+/* plan cards */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.plan{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;display:flex;flex-direction:column;gap:18px}
+.plan.pick{border:2px solid var(--green);padding:27px;box-shadow:0 18px 40px -24px rgba(14,90,67,.45)}
+.badge{position:absolute;top:-13px;left:26px;height:26px;padding:0 12px;border-radius:999px;background:var(--green);color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+.plan h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.for{font-size:15px;color:var(--muted);margin-top:2px}
+.price{display:flex;align-items:baseline;gap:6px}
+.price b{font-size:48px;line-height:1;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.price span{font-size:15px;color:var(--muted)}
+.billed{font-size:14px;color:var(--muted);margin-top:8px;min-height:21px}
+.billed.alt{margin-top:2px;color:var(--green);font-weight:500}
+.feats{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:15px}
+.feats li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start}
+.feats svg{margin-top:2px}
+.more{font-size:14px;color:var(--muted)}
+.fine{font-size:14px;color:var(--muted);text-align:center;margin-top:20px}
+.plansec{padding-bottom:24px}
+
+/* comparison table */
+.section{padding:64px 0}
+.cmp{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.crow{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.crow:first-child{border-top:0}
+.crow>div{padding:12px 20px;font-size:15px;display:flex;align-items:center}
+.crow .cv{justify-content:center;text-align:center;font-variant-numeric:tabular-nums}
+.crow .hl{background:var(--green-soft)}
+.chead .cv{flex-direction:column;gap:6px;padding:20px 16px}
+.chead b{font-size:17px}
+.cp{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cgroup{padding:10px 20px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft);border-top:1px solid var(--line)}
+.no{color:#A39E91}
+
+/* questions */
+.faqgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:64px;align-items:start}
+.faqgrid .muted{margin-top:14px;max-width:34ch}
+.faq{border-bottom:1px solid var(--line)}
+.faq:first-child{border-top:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-size:18px;font-weight:600;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;font-weight:400;line-height:1;color:var(--green)}
+.faq[open] summary::after{content:"\2212"}
+.faq p{padding:0 0 22px;color:var(--muted);max-width:62ch;font-size:16px}
+
+/* the last ask, and the footer */
+.band{background:var(--green);color:#fff;border-radius:var(--r-xl);padding:56px 64px;display:flex;align-items:center;justify-content:space-between;gap:40px}
+.band .h2{color:#fff;max-width:18ch}
+.band p{color:rgba(255,255,255,.82);margin-top:12px;font-size:17px}
+.bandact{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none}
+.bandlink{color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.foot{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--muted)}
+.footin{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.footin nav{display:flex;gap:24px}
+
+/* the phone-only Creator bar */
+.sticky{display:none;position:absolute;left:12px;right:12px;bottom:12px;z-index:5;align-items:center;gap:12px;padding:10px 10px 10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px -12px rgba(19,32,26,.35)}
+.sticky .t{flex:1;font-size:13.5px;color:var(--muted);line-height:1.35}
+.sticky .t b{display:block;font-size:15.5px;color:var(--ink)}
+
+/* notices */
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);background:var(--green-soft);border:1px solid var(--green-line);font-size:15px;text-align:left}
+.notice.warn{background:var(--warn-soft);border-color:var(--warn-line)}
+.notice.err{background:var(--error-soft);border-color:var(--error-line);color:#7A1A12}
+.notice b{font-weight:600}
+.noticebar{padding-top:24px}
+
+/* forms */
+.authwrap{padding:48px 16px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.auth{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:36px;display:flex;flex-direction:column;gap:18px}
+.auth.center{text-align:center;align-items:center}
+.chip-plan{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r);background:var(--green-soft);font-size:15px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:600}
+.input{height:48px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--field);border-radius:10px;background:#fff;font-size:16px;color:var(--ink)}
+.input .ph{color:#8E897E}
+.input.focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(14,90,67,.16)}
+.field.bad .input{border-color:var(--error);box-shadow:0 0 0 3px rgba(180,35,24,.1)}
+.ferr{font-size:14px;color:var(--error)}
+.okmark{width:56px;height:56px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center}
+
+/* phone: the page's own width is 640px or less */
+@container (max-width:640px){
+  .wrapx{padding:0 16px}
+  .nav{height:64px}
+  .navlinks,.hide-phone{display:none!important}
+  .menu{display:flex}
+  .hero{padding:32px 0 24px}
+  .hero.compact{padding:20px 0 16px}
+  .display{font-size:36px;max-width:none}
+  .hero.compact .display{font-size:28px}
+  .lede{font-size:17px}
+  .toggle{margin-top:22px}
+  .plans{grid-template-columns:minmax(0,1fr);gap:24px}
+  .plan{padding:22px}
+  .plan.pick{order:-1;padding:21px}
+  .price b{font-size:42px}
+  .section{padding:44px 0}
+  .h2{font-size:28px}
+  .cmp{margin-top:20px;border-radius:var(--r)}
+  .crow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .crow .lab{grid-column:1/-1;padding:12px 14px 2px;font-size:14px;color:var(--muted)}
+  .crow>div{padding:4px 8px 12px;font-size:15px}
+  .chead .lab{display:none}
+  .chead .cv{padding:14px 6px;gap:2px}
+  .chead b{font-size:15px}
+  .cp{font-size:13px}
+  .cgroup{padding:8px 14px;font-size:11.5px}
+  .faqgrid{grid-template-columns:minmax(0,1fr);gap:20px}
+  .faq summary{font-size:17px;padding:18px 0}
+  .band{flex-direction:column;align-items:stretch;padding:32px 24px;gap:24px;border-radius:var(--r-lg)}
+  .band .btn{width:100%}
+  .bandact{align-items:stretch;text-align:center}
+  .footin{flex-direction:column;align-items:flex-start}
+  .sticky{display:flex}
+  .authwrap{padding:20px 16px}
+  .auth{padding:24px 20px;border-radius:var(--r)}
+}
+</script>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+</header>
+
+<section class="sec" id="secDirs">
+  <h2>Three directions, the same two screens</h2>
+  <p class="meta">Pick one, or mix parts (“A’s colours, B’s buttons”). The pick becomes the Ground every page draws from.</p>
+  <div class="dirs" id="dirs"></div>
+</section>
+
+<section class="sec" id="secColour"><h2>Colour</h2><div class="swatches" id="swatches"></div></section>
+<section class="sec" id="secType"><h2>Type</h2><div id="type" class="comps"></div></section>
+<section class="sec" id="secComps"><h2>Every component</h2><div class="comps" id="comps"></div></section>
+<section class="sec" id="secCompare"><h2>Does it match the real app?</h2>
+  <p class="meta">A screenshot of the real app beside the same screen drawn from this Ground. They should be hard to tell apart.</p>
+  <div class="pair" id="compare"></div></section>
+<section class="sec" id="secSource"><h2>Where each value came from</h2><ul class="meta" id="source"></ul></section>
+</div>
+
+<script>
+/* ================================ DATA ================================ */
+const PAGE={eyebrow:'CLIPWISE · Ground · 2 Dec 2026',title:'The look every Clipwise page is drawn in',
+  lede:'Built straight from your brand: deep green #0E5A43, an off-white page and Inter. Two values are my picks, marked below: the exact off-white, and a pale tint of your green for the recommended plan. Every Clipwise page loads its styles from this one file, ground.css.',mode:'ground',
+  frame:{w:390,h:844}};
+const DIRECTIONS=[];
+const SCREENS=[];
+const CK='<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#E6F0EB"/><path d="M6 10.2l2.6 2.6L14 7.6" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const MK='<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0E5A43"/><rect x="7.5" y="7" width="5" height="14" rx="2" fill="#fff"/><rect x="15.5" y="10" width="5" height="11" rx="2" fill="#fff" opacity=".6"/></svg>';
+const TYPE=[
+  ['Display · 54 / 700 (phone 36)','font-size:54px;line-height:1.06;letter-spacing:-.03em;font-weight:700','Simple pricing'],
+  ['Section · 36 / 700 (phone 28)','font-size:36px;line-height:1.12;letter-spacing:-.02em;font-weight:700','Compare every plan'],
+  ['Price · 48 / 700, even-width numbers','font-size:48px;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums','$15.20'],
+  ['Lead · 19 / 400, muted','font-size:19px;color:var(--muted)','Start free; most weekly shows fit Creator.'],
+  ['Body · 16 / 400','font-size:16px','One finished clip that you export or post.'],
+  ['Small · 14 / 400, muted','font-size:14px;color:var(--muted)','Prices in US dollars.']
+];
+const COMPONENTS=[
+  {name:'Logo',note:'A green tile with two clips cut from one bar, then the name in Inter Bold. A placeholder until you have a real mark.',draw:()=>`<span class="logo">${MK}Clipwise</span>`},
+  {name:'Buttons',note:'One filled green per screen. Outlined for the other plans; plain for Log in.',draw:()=>`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn primary">Start Creator</a><a class="btn secondary">Start free</a><a class="btn ghost">Log in</a></div>`},
+  {name:'Button on green, and Your plan',note:'White on the green band; grey and inert for the plan you already have.',draw:()=>`<div style="display:flex;gap:10px;align-items:center;background:#0E5A43;padding:14px;border-radius:14px"><a class="btn inverse">Start Creator</a><span class="btn current">Your plan</span></div>`},
+  {name:'Monthly / yearly switch',note:'The chosen half is filled green; the saving rides on Yearly.',draw:()=>`<div class="toggle" style="margin:0"><button>Monthly</button><button class="on">Yearly <span class="save">Save 20%</span></button></div>`},
+  {name:'Plan card, recommended',note:'2px green border, a tag, the button right under the price.',draw:()=>`<div style="width:340px;padding-top:14px"><article class="plan pick"><span class="badge">Best for weekly shows</span><div><h3>Creator</h3><p class="for">One show, posting every week.</p></div><div><div class="price"><b>$19</b><span>/ month</span></div><p class="billed">Billed monthly. Cancel any time.</p></div><a class="btn block primary">Start Creator</a><ul class="feats"><li>${CK}<span>60 clips a month</span></li><li>${CK}<span>1080p, no Clipwise mark</span></li></ul></article></div>`},
+  {name:'Plan card, plain',note:'1px warm line, outlined button.',draw:()=>`<div style="width:340px"><article class="plan"><div><h3>Free</h3><p class="for">Try it on one episode.</p></div><div><div class="price"><b>$0</b><span>/ month</span></div><p class="billed">Free for good. No card needed.</p></div><a class="btn block secondary">Start free</a></article></div>`},
+  {name:'Comparison rows',note:'A grey group line, then rows; the Creator column is tinted.',draw:()=>`<div style="width:520px" class="cmp"><div class="cgroup" style="border-top:0">Clips</div><div class="crow"><div class="lab">Clips each month</div><div class="cv">3</div><div class="cv hl">60</div><div class="cv">Unlimited</div></div><div class="crow"><div class="lab">Schedule posts</div><div class="cv"><span class="no">—</span></div><div class="cv hl">${CK}</div><div class="cv">${CK}</div></div></div>`},
+  {name:'Question',note:'Native open and close; + turns to −.',draw:()=>`<div style="width:460px"><details class="faq" open><summary>What counts as a clip?</summary><p>One finished clip that you export or post.</p></details><details class="faq"><summary>Can I cancel any time?</summary><p>Yes.</p></details></div>`},
+  {name:'Notices',note:'Green for good news, yellow for a limit, red for a failure. One sentence, then what to do.',draw:()=>`<div style="display:flex;flex-direction:column;gap:8px;width:440px"><div class="notice"><span><b>Checkout was cancelled,</b> so you haven’t been charged.</span></div><div class="notice warn"><span><b>You’ve used all 3 free clips</b> for December.</span></div><div class="notice err"><span><b>We couldn’t create your account just now.</b> Nothing was saved.</span></div></div>`},
+  {name:'Field, normal and wrong',note:'Green ring while typing; red ring and a red line under it when wrong.',draw:()=>`<div style="display:flex;flex-direction:column;gap:14px;width:360px"><div class="field"><label>Email</label><div class="input focus">sam@lateshow.fm</div></div><div class="field bad"><label>Password</label><div class="input">••••</div><p class="ferr">Use at least 8 characters.</p></div></div>`},
+  {name:'Phone Creator bar',note:'Floats at the bottom on phones only.',draw:()=>`<div style="position:relative;width:366px;height:72px"><div class="sticky" style="display:flex;left:0;right:0;bottom:0"><div class="t"><b>Creator · $19 a month</b>60 clips a month.</div><a class="btn primary sm">Start Creator</a></div></div>`}
+];
+const COMPARE=null;
+const SOURCE=[
+  '--green #0E5A43 and Inter: your brief.',
+  '--bg #FAF8F3: my pick for “off-white”, a warm white that sits well with the green (question 12 on the pricing page).',
+  '--green-soft #E6F0EB and --green-line #B7D3C6: pale mixes of your green with white, for the Creator tint and outlines (my pick).',
+  '--green-press #0A4533: your green, darker, for a pressed button.',
+  'Ink, muted text, lines and the error red: chosen to read clearly on the off-white (body text well above the 4.5 : 1 contrast minimum).',
+  'Phone layout switches at 640px wide.'
+];
+/* ============================== END DATA ============================== */
+(()=>{const $=id=>document.getElementById(id);
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;$('lede').textContent=PAGE.lede;
+if(document.title==='GROUND')document.title=PAGE.title;
+const dirMode=PAGE.mode==='directions',F=PAGE.frame;
+const sheetOf=css=>{const s=new CSSStyleSheet();s.replaceSync(css);return s};
+const draw=(sheet,html,w,h)=>{const host=document.createElement('div'),r=host.attachShadow({mode:'open'});r.adoptedStyleSheets=[sheet];
+  r.innerHTML=`<div class="app" style="${w?`width:${w}px;height:${h}px;`:''}display:flex;flex-direction:column">${html}</div>`;return host};
+const scaled=(sheet,html)=>{const sc=Math.min(1,150/F.w),c=document.createElement('div');c.className='clip';c.style.cssText=`width:${Math.round(F.w*sc)}px;height:${Math.round(F.h*sc)}px`;
+  const s=document.createElement('div');s.className='scaler';s.style.transform=`scale(${sc})`;s.append(draw(sheet,html,F.w,F.h));c.append(s);return c};
+$('secDirs').hidden=!dirMode;['secColour','secType','secComps','secCompare','secSource'].forEach(id=>$(id).hidden=dirMode);
+if(dirMode){DIRECTIONS.forEach(d=>{const el=document.createElement('div');el.className='dir';const sh=sheetOf(d.css);
+  el.innerHTML=`<div class="k"><h3>${d.id} · ${d.name}</h3><span>${d.id}</span></div><p class="meta">${d.why}</p>`;
+  const desk=document.createElement('div');desk.className='desk';SCREENS.forEach(s=>desk.append(scaled(sh,s.draw())));el.append(desk);$('dirs').append(el)});return}
+const gcss=$('groundcss').textContent,sheet=sheetOf(gcss);
+/* swatches: every colour token declared on .app */
+const toks=[...gcss.matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\))/g)];
+$('swatches').innerHTML=toks.map(([,n,v])=>`<div class="sw"><i style="background:${v}"></i><div><b>--${n}</b>${v}</div></div>`).join('');$('secColour').hidden=!toks.length;
+TYPE.forEach(([n,style,sample])=>{const c=document.createElement('div');c.className='comp';c.innerHTML=`<h3>${n}</h3><span class="meta">${style}</span>`;const l=document.createElement('div');l.className='live';l.append(draw(sheet,`<div style="${style}">${sample}</div>`));c.append(l);$('type').append(c)});
+COMPONENTS.forEach(k=>{const c=document.createElement('div');c.className='comp';c.innerHTML=`<h3>${k.name}</h3><span class="meta">${k.note||''}</span>`;const l=document.createElement('div');l.className='live';l.append(draw(sheet,k.draw()));c.append(l);$('comps').append(c)});
+if(COMPARE){$('compare').innerHTML=`<figure><figcaption>The real app</figcaption><img src="${COMPARE.img}" width="${F.w}" alt="Screenshot of the real app"></figure>`;const fig=document.createElement('figure');fig.innerHTML='<figcaption>Drawn from this Ground</figcaption>';fig.append(draw(sheet,COMPARE.draw(),F.w,F.h));$('compare').append(fig)}else $('secCompare').hidden=true;
+$('source').innerHTML=SOURCE.map(x=>`<li>${x}</li>`).join('');$('secSource').hidden=!SOURCE.length;
+})();
+</script>
+</body>
+</html>

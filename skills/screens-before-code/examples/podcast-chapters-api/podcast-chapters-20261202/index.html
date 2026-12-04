@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Podcast Chapters API</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!--
+  Screens Before Code · feature page template (also fix sheets: PAGE.mode = 'fix').
+  How to use: copy this file to the page's folder, paste the app's stylesheet into #appcss (or set
+  PAGE.groundCss to the Ground's ground.css), then replace everything in the DATA block at the bottom.
+  Every section below the stage is drawn from data; a section with no data is hidden.
+  Read references/recipe.md for what each part is for.
+-->
+<style>
+/* Layout: header and Done when; the stage (journey left, the screen at its real size in the middle, notes
+   right); then rules, every state at once, research, flows, when it goes wrong, contract, build list,
+   planned against built, questions, not checked. Page chrome only: the app's look lives in #appcss. */
+:root{
+  --bg:#f6f7f9; --surface:#fff; --ink:#15181d; --muted:#5b6370; --line:#dfe3e9; --soft:#eef1f5; --desk:#e6e9ef;
+  --accent:#4a3fd6; --accent-soft:#eceaff; --ok:#0f7a4d; --ok-bg:#e2f4ea; --part:#8a5a00; --part-bg:#fbefd2; --bad:#b42330; --bad-bg:#fbe7e9;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101216; --surface:#181b21; --ink:#eceef2; --muted:#9aa3b0; --line:#2b303a; --soft:#1f232b; --desk:#0b0d10;
+  --accent:#9d95ff; --accent-soft:#25234a; --ok:#5fd39b; --ok-bg:#12301f; --part:#f0c35c; --part-bg:#3a2d0c; --bad:#f0858f; --bad-bg:#3a1a1e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101216; --surface:#181b21; --ink:#eceef2; --muted:#9aa3b0; --line:#2b303a; --soft:#1f232b; --desk:#0b0d10;
+  --accent:#9d95ff; --accent-soft:#25234a; --ok:#5fd39b; --ok-bg:#12301f; --part:#f0c35c; --part-bg:#3a2d0c; --bad:#f0858f; --bad-bg:#3a1a1e; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:32px;font-weight:600;letter-spacing:-.01em} h2{font-size:21px;font-weight:600}
+p{margin:0;max-width:68ch} a{color:var(--accent)}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.meta{color:var(--muted);font-size:13.5px}
+header{display:flex;flex-direction:column;gap:10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.done{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px 20px;display:grid;gap:6px}
+.done small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.done b{font-size:18px;font-weight:600;line-height:1.35;text-wrap:balance}
+.sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* stage */
+.stage{display:grid;grid-template-columns:230px auto minmax(0,1fr);gap:22px;align-items:start}
+.stage.wide{grid-template-columns:230px minmax(0,1fr)}
+.stage.wide .notes{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px}
+.stage.wide .notes>div:first-child{grid-column:1/-1}
+.journey{display:flex;flex-direction:column;gap:14px;max-height:720px;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+.jg{display:flex;flex-direction:column;gap:1px}
+.jg h3,.nrow h3,.gh,.shot>span{font-family:var(--body);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.jg h3{margin-bottom:4px}
+.jb{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:baseline;width:100%;padding:4px 8px 4px 4px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer}
+.jb span:first-child{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.jb:hover{background:var(--soft)}
+.jb[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.jb[aria-current="true"] span:first-child{color:var(--accent)}
+.jb.off span:last-child::after{content:" •";color:var(--bad)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mid{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:0;max-width:100%}
+.desk{padding:18px;border-radius:14px;background:var(--desk);max-width:100%;overflow:auto;display:flex;gap:16px;align-items:flex-start}
+.shot{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:none}
+.nav{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.nav button,.btn{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.nav button:hover,.btn:hover{background:var(--soft)}
+.btn.on,.btn.on:hover{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.nav output{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
+.notes{display:flex;flex-direction:column;gap:16px;min-width:0}
+.notes h2{font-size:24px}
+.nrow{display:flex;flex-direction:column;gap:4px}
+.nrow ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.plainbox{padding:12px 14px;border-radius:10px;background:var(--accent-soft);display:flex;flex-direction:column;gap:6px;font-size:15px}
+.plainbox b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;display:block}
+.plainbox .ex{color:var(--muted)}
+.qs .plainq{display:block;margin-top:4px}
+.qs .exq{display:block;color:var(--muted)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 26px;margin:0}
+.terms div{padding-top:8px;border-top:1px solid var(--line)}
+.terms dt{font-weight:600}
+.terms dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+.fitbar{display:flex;gap:6px}
+.ask{padding:9px 12px;border-radius:10px;background:var(--soft);font-size:14px;white-space:pre-wrap}
+.today{padding-left:11px;border-left:2px solid var(--line);color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--soft);font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.tag.real{background:var(--ok-bg);color:var(--ok)} .tag.ex{background:var(--part-bg);color:var(--part)} .tag.id,.tag.use{font-family:var(--mono);font-size:11.5px}
+.tag.proto{background:var(--accent-soft);color:var(--accent)}
+.open{padding:9px 12px;border-radius:10px;background:var(--part-bg);color:var(--part);font-size:13.5px}
+.proof{padding:9px 12px;border-radius:10px;background:var(--ok-bg);color:var(--ok);font-size:13.5px}
+.offbox{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+textarea{width:100%;min-height:54px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;resize:vertical}
+#jump{display:none;width:100%;max-width:360px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+/* phone chrome, drawn around the app's screen when PAGE.frame.device === 'phone' (a device, so its colours are fixed) */
+.phone{border-radius:50px;padding:11px;background:#0d0e10;box-shadow:0 0 0 1px #2a2d33 inset}
+.phone .glass{border-radius:40px;overflow:hidden;position:relative}
+.phone .island{position:absolute;top:11px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#000;z-index:3;pointer-events:none}
+/* sections */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 26px;margin:0;padding:0;list-style:none}
+.rules li{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.rules b{font-family:var(--display);font-weight:600;font-size:15px}
+.rules span{color:var(--muted)}
+.all{display:grid;grid-template-columns:repeat(auto-fill,var(--tile-w,300px));gap:26px 22px;justify-content:center}
+.tile{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:10px;max-width:100%}
+.tile>span{display:flex;gap:7px;align-items:baseline;font-size:13px;font-weight:600}
+.tile>span i{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--muted);font-weight:400}
+.tile .clip{overflow:hidden;border-radius:10px;pointer-events:none;max-width:100%}
+.tile .scaler{transform-origin:top left;display:flex;gap:16px}
+.gh{grid-column:1/-1;padding-top:6px;border-top:1px solid var(--line)}
+.flows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.card .h{display:flex;gap:10px;align-items:baseline}
+.card .h em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--accent)}
+.card h3{font-family:var(--body);font-size:15px;font-weight:600}
+.card ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.id,td code{font-family:var(--mono);font-size:12px}
+td.id{color:var(--muted);white-space:nowrap}
+.grp td{background:var(--soft);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:7px 14px}
+.qs{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px;max-width:82ch}
+.qs .pick{display:block;margin-top:3px;color:var(--muted)}
+.qs .pick b{color:var(--accent);font-weight:600}
+.qs .decided{display:block;margin-top:3px;color:var(--ok)}
+.qs .ans{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:82ch;color:var(--muted)}
+.plain b{color:var(--ink);font-weight:600}
+.answerbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--accent-soft)}
+[hidden]{display:none!important}
+@media (max-width:980px){.stage,.stage.wide{grid-template-columns:minmax(0,1fr)}.stage.wide .notes{grid-column:auto}.stage .journey{display:none}#jump{display:block}.flows{grid-template-columns:1fr}}
+@media (max-width:520px){h1{font-size:26px}.desk{padding:8px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- The app's own stylesheet, pasted unchanged (or set PAGE.groundCss to the Ground's ground.css).
+     Applied only inside each drawn screen. Write each state's markup with the app's real class names.
+     `.app` is the screen root; `.app.dark` is set on the dark half of a light/dark pair.
+     The rules below are a stand-in: replace them. -->
+<script type="text/plain" id="appcss">
+/* Left column: the console (what your server sends and gets back). Right column: the web app, in a STAND-IN look
+   until the real stylesheet arrives (Q1). Swap everything under "web app" for the app's own CSS. */
+.app{font:14px/1.45 Inter,-apple-system,system-ui,sans-serif;color:#1b1e24;background:#eef0f3;display:grid;grid-template-columns:420px 480px;overflow:hidden}
+.col{display:flex;flex-direction:column;min-width:0;height:100%;overflow:hidden}
+.lab{flex:none;padding:8px 14px;font:600 10.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.con{background:#14171c;color:#d8dde6;font:11.5px/1.45 "JetBrains Mono",ui-monospace,Menlo,monospace}
+.con .lab{color:#8a94a6;background:#0f1115;border-bottom:1px solid #262b33}
+.blk{padding:9px 14px;border-bottom:1px solid #262b33;display:flex;flex-direction:column;gap:5px;min-height:0;flex:none}
+.blk.grow{flex:1;overflow:hidden;border-bottom:0}
+.who{font:600 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#8a94a6}
+.line{white-space:pre-wrap;word-break:break-all}
+.m{color:#b3abff;font-weight:600} .p{color:#f2f4f8}
+.h{color:#8a94a6}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit}
+.k{color:#8fc1ff} .s{color:#a6e3a1} .n{color:#f0c35c}
+.st{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-weight:600;font-size:11.5px;width:max-content}
+.st.ok{background:#12301f;color:#5fd39b} .st.wait{background:#1c2a3a;color:#8fb8e6} .st.bad{background:#3a1a1e;color:#f0858f} .st.warn{background:#3a2d0c;color:#f0c35c}
+.quiet{color:#8a94a6;font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.5}
+/* web app (stand-in look) */
+.web{background:#f7f7f8}
+.web .lab{color:#6b7280;background:#eceef1;border-bottom:1px solid #dde0e5}
+.wbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid #e4e6ea;font-weight:600}
+.logo{width:22px;height:22px;border-radius:6px;background:#2f3a4f}
+.crumb{color:#6b7280;font-weight:400;font-size:13px}
+.pg{padding:14px 16px;display:flex;flex-direction:column;gap:11px;flex:1;min-height:0;overflow:hidden}
+h4{margin:0;font-size:17px;font-weight:650;line-height:1.25}
+.card{background:#fff;border:1px solid #e4e6ea;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.file{display:flex;align-items:center;gap:10px}
+.fi{width:34px;height:34px;border-radius:8px;background:#eef0f4;display:grid;place-items:center;font-size:10.5px;color:#4b5563;font-weight:600;flex:none}
+.sub{color:#6b7280;font-size:12.5px}
+.drop{border:1.5px dashed #c9cdd4;border-radius:10px;padding:26px 16px;text-align:center;color:#4b5563}
+.tick{display:flex;gap:9px;align-items:flex-start}
+.box{width:16px;height:16px;border-radius:4px;background:#2f3a4f;flex:none;margin-top:2px;position:relative}
+.box::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.box.offb{background:#fff;border:1.5px solid #b6bbc4} .box.offb::after{display:none}
+.dim{color:#9ca3af}
+.btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.b{height:34px;padding:0 14px;border-radius:8px;border:1px solid transparent;background:#2f3a4f;color:#fff;font:inherit;font-weight:600;font-size:13.5px}
+.b.q{background:#fff;color:#1b1e24;border-color:#d4d7dd}
+.b.t{background:none;color:#4b5563;border:0;padding:0 6px}
+.msg{padding:9px 12px;border-radius:8px;font-size:13.5px;background:#eef0f4;color:#374151}
+.msg.ok{background:#e3f3ea;color:#0f6b43} .msg.bad{background:#fbe9ea;color:#a3202c} .msg.warn{background:#fbf0d6;color:#7a5200} .msg.info{background:#e7eef8;color:#244f80}
+.bar2{height:6px;border-radius:3px;background:#e4e6ea;overflow:hidden} .bar2 i{display:block;height:100%;background:#2f3a4f;border-radius:3px}
+.wave{position:relative;flex:none;height:52px;display:flex;align-items:center;gap:1px;padding:0 2px;background:#fff;border:1px solid #e4e6ea;border-radius:8px;overflow:hidden}
+.wave span{flex:1;background:#b7bcc6;border-radius:1px}
+.mk{position:absolute;top:0;bottom:0;width:2px;background:#d9480f}
+.mk::before{content:attr(data-n);position:absolute;top:2px;left:4px;font:700 10px/1 Inter,system-ui,sans-serif;color:#d9480f}
+.chs{display:flex;flex-direction:column}
+.ch{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:5px 2px;border-bottom:1px solid #eef0f3;font-size:13.5px;align-items:baseline}
+.ch:last-child{border-bottom:0}
+.t{font-variant-numeric:tabular-nums;color:#d9480f;font-weight:600;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.ch.edit .ti{box-shadow:0 0 0 2px #2f3a4f;border-radius:4px;padding:0 4px;background:#fff}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hd b{font-size:14px}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef0f4;color:#4b5563;white-space:nowrap}
+.pill.bad{background:#fbe9ea;color:#a3202c} .pill.test{background:#fbf0d6;color:#7a5200}
+.dlg{border:1px solid #d4d7dd;border-radius:10px;background:#fff;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:8px}
+</script>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p id="lede"></p>
+  <div class="facts" id="facts"></div>
+  <p class="meta" id="links"></p>
+</header>
+
+<section><div class="done"><small>Done when</small><b id="doneWhen"></b></div></section>
+
+<section class="answerbar" id="answerbar" hidden>
+  <span>Step through, press <b>This is off</b> on any state that is wrong, and answer the questions at the bottom.</span>
+  <button type="button" class="btn" id="copyAnswers">Copy answers</button><span class="meta" id="copyMsg" aria-live="polite"></span>
+</section>
+
+<section class="stage" aria-label="Every state, one by one">
+  <nav class="journey" id="journey" aria-label="States"></nav>
+  <div class="mid">
+    <select id="jump" aria-label="Go to a state"></select>
+    <div class="desk" id="desk"></div>
+    <div class="fitbar" id="fitbar" hidden><button type="button" class="btn on" id="fitBtn">Fit</button><button type="button" class="btn" id="realBtn">Real size</button></div>
+    <div class="nav"><button type="button" id="prev">‹ Back</button><output id="count"></output><button type="button" id="next">Next ›</button></div>
+  </div>
+  <div class="notes" id="notes" aria-live="polite"></div>
+</section>
+
+<section class="sec" id="secRules"><h2 id="rulesTitle">Rules every state follows</h2><ul class="rules" id="rules"></ul></section>
+
+<section class="sec">
+  <h2>Every state at once</h2>
+  <p class="meta">Side by side, to catch the state that does not match the rest. Press one to open it above.</p>
+  <div class="all" id="all"></div>
+</section>
+
+<section class="sec" id="secResearch"><h2>How the good ones do it</h2>
+  <div class="scroll"><table><thead><tr><th>Product</th><th>What it gets right</th><th>What we take</th></tr></thead><tbody id="research"></tbody></table></div></section>
+
+<section class="sec" id="secFlows"><h2>The flows that must work</h2>
+  <p class="meta">The acceptance test. Walked by real input when built, and again by someone else.</p>
+  <div class="flows" id="flows"></div></section>
+
+<section class="sec" id="secWrong"><h2>When it goes wrong</h2>
+  <p class="meta">Every case ends in one plain sentence and a way forward. A failed step changes nothing.</p>
+  <div class="scroll"><table><thead><tr><th>What happens</th><th>What the person sees</th><th>What it does</th><th>State</th></tr></thead><tbody id="wrong"></tbody></table></div></section>
+
+<section class="sec" id="secContract"><h2>The contract</h2>
+  <div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Example</th><th>Notes</th></tr></thead><tbody id="contract"></tbody></table></div></section>
+
+<section class="sec" id="secBuild"><h2>What gets built</h2>
+  <p class="meta" id="buildNote"></p>
+  <div class="scroll"><table><thead><tr><th>Id</th><th>Piece</th><th>What it is</th><th>States</th><th>Tier</th></tr></thead><tbody id="build"></tbody></table></div></section>
+
+<section class="sec" id="secBuilt"><h2>Planned against built</h2>
+  <div class="scroll"><table><thead><tr><th>State</th><th>Built</th><th>Note</th></tr></thead><tbody id="built"></tbody></table></div></section>
+
+<section class="sec" id="secTerms"><h2>Words on this page</h2><p class="meta">Every technical word on this page, in plain language.</p><dl class="terms" id="terms"></dl></section>
+
+<section class="sec" id="secQs"><h2>Questions for you</h2><ol class="qs" id="questions"></ol></section>
+
+<section class="sec"><h2>Still open, and not checked</h2><ul class="plain" id="notChecked"></ul></section>
+</div>
+
+<script>
+/* ======================= DATA: replace everything in this block =======================
+   Podcast chapters API. Each state draws two columns: the console (what your server sends to the
+   Chapters API and what comes back) and, beside it, the web app screen where a person feels the result. */
+const PAGE={
+  eyebrow:'Podcast web app · Chapters API · 2 Dec 2026 · a plan, nothing is built',
+  title:'Upload an episode, and its chapters appear in the editor by themselves',
+  lede:'Every answer the chapters service can give, drawn twice: on the left, what your web app’s server sends and gets back; on the right, what the podcaster sees on the upload page or in the episode editor. Step through it and tell me the number of any state that is off.',
+  links:'<a href="../map/index.html">App map</a> · <a href="decisions.md">Decisions so far</a> · Ground: none yet. The right-hand column is a stand-in look until I have your app’s styles (Q1).',
+  doneWhen:'A podcaster uploads a one-hour English episode, opens the episode editor, and within 2 minutes sees titled chapters with start times they can edit, without pressing anything else.',
+  mode:'feature',
+  frame:{w:900,h:600,device:'none',label:'Console 420 + app panel 480 × 600 (the panel as on a 1440 × 900 window)'},
+  pairs:false,
+  widths:null,
+  groundCss:'',
+  today:'Today',
+  rows:{ask:'You send',see:'You get back',press:'What happens behind'},
+  answers:false,
+  realLabel:'Real content',
+  rulesTitle:'Rules every state follows'
+};
+const GROUPS=[
+  ['rest','The upload page, at rest'],
+  ['main','Chapters, start to finish'],
+  ['variants','Other ways it runs'],
+  ['connects','Where it meets the editor'],
+  ['nochange','Asks that change nothing'],
+  ['stops','When it stops'],
+  ['empty','Nothing set up yet']
+];
+const STATES=[];
+const S=(id,group,title,notes,draw,before)=>STATES.push({id,group,title,...notes,draw,before});
+
+/* ---------- drawing helpers ---------- */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function j(v,ind=''){
+  if(Array.isArray(v)){if(!v.length)return '[]';const n=ind+'  ';
+    const flat=v.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length<=2);
+    return '[\n'+v.map(x=>n+(flat?JSON.stringify(x).replace(/":/g,'": ').replace(/,"/g,', "'):j(x,n))).join(',\n')+'\n'+ind+']'}
+  if(v&&typeof v==='object'){const n=ind+'  ';return '{\n'+Object.keys(v).map(k=>n+JSON.stringify(k)+': '+j(v[k],n)).join(',\n')+'\n'+ind+'}'}
+  return JSON.stringify(v)}
+const hl=v=>esc(typeof v==='string'?v:j(v)).replace(/("(?:[^"\\\n]|\\.)*")(\s*:)?|(-?\b\d+(?:\.\d+)?\b)|\b(true|false|null)\b/g,
+  (m,s,c,n,b)=>s?(c?`<span class="k">${s}</span>${c}`:`<span class="s">${s}</span>`):`<span class="n">${n||b}</span>`);
+function ex(o){return `<div class="blk"><span class="who">${o.who||'Your server sends'}</span>${o.req?`<div class="line"><span class="m">${o.req[0]}</span> <span class="p">${esc(o.req[1])}</span></div>`:''}${(o.h||[]).map(x=>`<div class="line h">${esc(x)}</div>`).join('')}${o.body!==undefined?`<pre>${hl(o.body)}</pre>`:''}</div>`+
+  (o.st?`<div class="blk${o.last?' grow':''}"><span class="who">${o.who2||'The API answers'}</span><span class="st ${o.st[1]}">${esc(o.st[0])}</span>${(o.rh||[]).map(x=>`<div class="line h">${esc(x)}</div>`).join('')}${o.res!==undefined?`<pre>${hl(o.res)}</pre>`:''}</div>`:'')}
+const con=(...xs)=>`<div class="col con"><div class="lab">Behind · your server ⇄ the Chapters API</div>${xs.map((x,i)=>typeof x==='string'?`<div class="blk grow"><span class="quiet">${x}</span></div>`:ex({...x,last:i===xs.length-1})).join('')}</div>`;
+const fmt=ms=>{const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`};
+const web=(crumb,inner)=>`<div class="col web"><div class="lab">Beside · your web app (stand-in look, Q1)</div><div class="wbar"><span class="logo"></span>Your podcast app<span class="crumb">/ ${crumb}</span></div><div class="pg">${inner}</div></div>`;
+const EP={name:'ep112-final.mp3',len:'1:04:12',size:'88 MB',ms:3852000};
+const fileRow=(f=EP)=>`<div class="file"><span class="fi">${f.kind||'MP3'}</span><div style="flex:1;min-width:0"><div>${f.name}</div><div class="sub">${f.len} · ${f.size}</div></div><span class="pill">Uploaded</span></div>`;
+const upload=o=>web('Episodes / New episode',`<h4>New episode</h4><div class="card">${o.file===null?`<div class="drop">Drop your recording here, or <u>choose a file</u><div class="sub">MP3, M4A, WAV or FLAC</div></div>`:fileRow(o.file)}<div class="tick"><span class="box${o.tick===false?' offb':''}"></span><div class="${o.tick===false?'dim':''}">Find chapters automatically<div class="sub">English episodes up to 4 hours. Ready in about 2 minutes per hour of audio.</div></div></div></div>${o.msg||''}<div class="btns">${o.btns||'<button class="b">Save episode</button><button class="b t">Cancel</button>'}</div>`);
+let seed=7;const BARS=Array.from({length:110},()=>{seed=(seed*9301+49297)%233280;return 18+Math.round(seed/233280*72)});
+const wave=(marks=[],len=EP.ms)=>`<div class="wave">${BARS.map(h=>`<span style="height:${h}%"></span>`).join('')}${marks.map((m,i)=>`<i class="mk" data-n="${i+1}" style="left:${(m/len*100).toFixed(2)}%"></i>`).join('')}</div>`;
+const CH=[[0,'Welcome and what’s new'],[275000,'Why we waited two years to hire'],[782000,'Writing the job post'],[1488000,'The trial edit that decided it'],[2290000,'Paying per episode or per hour'],[3087000,'What changed in the first month'],[3580000,'Listener questions']];
+const MARKS=CH.map(c=>c[0]);
+const chList=(list=CH,edit=-1)=>`<div class="chs">${list.map(([s,t],i)=>`<div class="ch${i===edit?' edit':''}"><span class="t">${fmt(s)}</span><span class="ti">${t}</span></div>`).join('')}</div>`;
+const editor=o=>web(`Episodes / ${o.ep||'Ep. 112'}`,`<div class="hd"><h4>${o.title||'Ep. 112 · Hiring your first editor'}</h4><span class="sub">${o.len||EP.len}</span></div>${wave(o.marks||[],o.ms||EP.ms)}${o.top||''}<div class="card"><div class="hd"><b>Chapters</b>${o.pill?`<span class="pill${o.pillk?' '+o.pillk:''}">${o.pill}</span>`:''}</div>${o.body}</div>`);
+const progress=(p,left,note='You can keep working. The chapters appear here when they’re ready.')=>`<div class="sub">Finding chapters · ${left}</div><div class="bar2"><i style="width:${p}%"></i></div><div class="sub">${note}</div>`;
+const fail=(t,btns='<button class="b">Try again</button><button class="b q">Add a chapter by hand</button>')=>`<div class="msg bad">${t}</div><div class="btns">${btns}</div>`;
+const savedMsg=t=>`<div class="msg info">${t}</div>`;
+const openBtn='<button class="b">Open the editor</button>';
+/* request pieces */
+const JOB='chj_7Kq2mX9';
+const KEY='Authorization: Bearer sk_live_••••3f9a';
+const IDEM='Idempotency-Key: ep_112-audio-1';
+const HOOK='https://yourapp.example/hooks/chapters';
+const CREATE={audio_url:'https://files.yourapp.example/ep_112/a1.mp3?sig=…',episode_id:'ep_112',duration_seconds:3852,language:'en',webhook_url:HOOK};
+const QUEUED={id:JOB,status:'queued',episode_id:'ep_112',estimated_ready_at:'2026-12-02T14:05:20Z',url:'/v1/chapter-jobs/'+JOB};
+const chJSON=(list=CH)=>list.map(([s,t])=>({start_ms:s,title:t}));
+const DONE={id:JOB,status:'succeeded',episode_id:'ep_112',duration_ms:3852000,chapters:chJSON()};
+const err=(code,message,what,extra={})=>({error:{code,message,what_to_do:what,...extra}});
+const failedJob=(code,message,what,extra={})=>({id:JOB,status:'failed',episode_id:'ep_112',error:{code,message,what_to_do:what,...extra}});
+const GET={who:'Your server asks',req:['GET','/v1/chapter-jobs/'+JOB],h:[KEY]};
+const NEW='New. Chapters are not made automatically today.';
+
+/* ---------- 1 · at rest ---------- */
+S('upload-start','rest','Upload page, before a file',{
+  plain:'The podcaster is about to add a new episode. Nothing has gone to the chapters service yet.',
+  example:'Like handing a tape to a studio: until you hand it over, nobody is working on it.',
+  ask:'Nothing yet.',
+  see:['In the app: the upload box, and a tick box “Find chapters automatically”, ticked (Q5).','The tick box states the limits before anything happens: English, up to 4 hours, about 2 minutes per hour.'],
+  press:'The file uploads to your own storage first. The chapters service is only asked after Save, by your server, never by the browser (Q3).',
+  today:NEW, src:'example', ids:['CH-10']},
+  ()=>con('Nothing sent yet. Your secret key never reaches the browser: the request goes from your server, after the podcaster presses Save.')+upload({file:null}));
+
+/* ---------- 2 · start to finish ---------- */
+S('job-created','main','Saved, chapters requested',{
+  plain:'The episode is saved and your server asks the chapters service to start. It answers at once: “got it, working on it”.',
+  example:'Like dropping a film at a photo lab and getting a ticket with a pickup time.',
+  ask:'POST /v1/chapter-jobs with a link to the audio, the episode id, its length, and where to send the result.',
+  see:['Reply: 202 Accepted, a job id, status “queued”, and when it should be ready.','In the app: “Episode saved. Finding chapters, about 2 minutes.” and a button to open the editor.'],
+  press:'The job joins the line. Nothing is listened to yet; the reply comes back in under a second.',
+  today:NEW, src:'example', ids:['CH-01','CH-10']},
+  ()=>con({req:['POST','/v1/chapter-jobs'],h:[KEY,IDEM],body:CREATE,st:['202 Accepted','wait'],res:QUEUED})+upload({file:EP,msg:savedMsg('Episode saved. Finding chapters, about 2 minutes. You can open the editor now.'),btns:openBtn}));
+
+S('processing','main','Working on it',{
+  plain:'The podcaster opened the editor while the service is still listening. The editor shows how far along it is.',
+  example:'Like a delivery app showing the courier is three stops away.',
+  ask:'GET /v1/chapter-jobs/chj_7Kq2mX9, every 10 seconds, only while the editor is open.',
+  see:['Reply: 200, status “processing”, the step it is on, and 62% done.','In the app: “Finding chapters · about 1 minute left” and a bar. The rest of the editor works as normal.'],
+  press:'Fetch the audio → check it is English → write out what is said → find where the topic changes → write a short title for each part.',
+  today:NEW, src:'example', ids:['CH-02','CH-03','CH-12']},
+  ()=>con({...GET,st:['200 OK','wait'],rh:['Retry-After: 10'],res:{id:JOB,status:'processing',step:'finding_chapters',progress:0.62,late:false,estimated_ready_at:'2026-12-02T14:05:20Z'}})+editor({pill:'Working',body:progress(62,'about 1 minute left')}));
+
+S('webhook-done','main','Ready: the service tells your server',{
+  plain:'The chapters are ready. The service sends them straight to an address on your server, and your server says “got it”.',
+  example:'Like the photo lab ringing you when the prints are ready, instead of you calling every hour.',
+  ask:'Nothing: this time the service sends to you.',
+  see:['Message: chapter_job.succeeded to your webhook address, with the chapters inside (Q4), signed so you know it is genuine.','Your server checks the signature, saves the chapters on the episode, and answers 200 within 10 seconds.','In the app: the progress line turns into the chapter list (next state).'],
+  press:'Ready 1 min 48 s after the 202, for 1 h 04 min of audio. The target is under 2 minutes per hour (Q11).',
+  today:NEW, src:'example', ids:['CH-04','CH-11']},
+  ()=>con({who:'The Chapters API sends to your server',req:['POST',HOOK],h:['Chapters-Signature: t=1764684320,v1=5f2c…','Chapters-Event-Id: evt_93Lm'],body:{type:'chapter_job.succeeded',event_id:'evt_93Lm',job:DONE},who2:'Your server answers',st:['200 OK','ok']})+editor({pill:'Just now',marks:MARKS,body:chList()}));
+
+S('editor-chapters','main','Chapters in the editor, one renamed',{
+  plain:'The chapters are now part of the episode. The podcaster renames one; that change is theirs, and the service is not asked again.',
+  example:'Like a sat-nav’s suggested route: once you take a different turn, it is your trip.',
+  ask:'Nothing. Editing chapters never calls the chapters service.',
+  see:['In the app: 7 chapters, each a start time and a title, with numbered marks on the waveform.','Clicking a time moves the player there; clicking a title edits it in place.'],
+  press:'Your app saves the new title on the episode. The job’s own result is not changed and is deleted after 30 days (Q10).',
+  today:NEW, src:'example', ids:['CH-12']},
+  ()=>con('Nothing sent. From here the chapters belong to the episode in your app. Renaming, moving or deleting one is your app’s own save.')+editor({marks:MARKS,pill:'7 chapters',body:chList(CH.map((c,i)=>i===3?[c[0],'The trial edit that won it']:c),3)}));
+
+/* ---------- 3 · variants ---------- */
+S('poll-waiting','variants','Asking instead of being told',{
+  plain:'Your app gave no address to be told at, so your server asks “ready yet?” every 10 seconds.',
+  example:'Like checking the oven every few minutes instead of setting a timer.',
+  ask:'POST /v1/chapter-jobs without webhook_url, then GET the job every 10 seconds.',
+  see:['Reply: 200, status “processing”, with Retry-After: 10 saying when to ask next.','In the app: the same progress line as state 3. The podcaster cannot tell the difference.'],
+  press:'Each ask is answered from a saved status in a few milliseconds; asking never slows the job down.',
+  today:NEW, src:'example', ids:['CH-02','CH-12']},
+  ()=>con({req:['POST','/v1/chapter-jobs'],h:[KEY,IDEM],body:{audio_url:CREATE.audio_url,episode_id:'ep_112',duration_seconds:3852,language:'en'},st:['202 Accepted','wait'],res:{id:JOB,status:'queued'}},{who:'Then every 10 s, your server asks',req:['GET','/v1/chapter-jobs/'+JOB],st:['200 OK','wait'],rh:['Retry-After: 10'],res:{id:JOB,status:'processing',step:'transcribing',progress:0.31}})+editor({pill:'Working',body:progress(31,'about 1 min 20 s left')}));
+
+S('poll-done','variants','Asking, and it is ready',{
+  plain:'The next time your server asks, the answer is “done”, with the chapters.',
+  example:'Like opening the oven and the bread is ready.',
+  ask:'GET /v1/chapter-jobs/chj_7Kq2mX9',
+  see:['Reply: 200, status “succeeded”, the chapters. The same shape as the job inside the webhook message.','In the app: the chapter list and waveform marks, same as state 5.'],
+  press:'Your server stops asking as soon as the status is succeeded, failed or canceled.',
+  today:NEW, src:'example', ids:['CH-02','CH-12']},
+  ()=>con({...GET,st:['200 OK','ok'],res:DONE})+editor({pill:'Just now',marks:MARKS,body:chList()}));
+
+S('four-hours','variants','A 4-hour episode',{
+  plain:'A long episode, right at the 4-hour limit. It is accepted, and the wait is longer: about 8 minutes.',
+  example:'Like a longer film taking longer to develop: the lab gives you a later pickup time.',
+  ask:'POST /v1/chapter-jobs with duration_seconds: 14400.',
+  see:['Reply: 202, estimated_ready_at 8 minutes later.','In the app: “Finding chapters, about 8 minutes. You can close this page.”'],
+  press:'Target: 4 hours of audio ready in under 8 minutes. More chapters, not longer ones: about one every 8–15 minutes, so roughly 16–30 here.',
+  open:'How many chapters for a long episode? My pick: one roughly every 8–15 minutes, never under 2 minutes long (Q9).',
+  today:NEW, src:'example', ids:['CH-01','CH-03','CH-10']},
+  ()=>con({req:['POST','/v1/chapter-jobs'],h:[KEY,'Idempotency-Key: ep_113-audio-1'],body:{audio_url:'https://files.yourapp.example/ep_113/a1.wav?sig=…',episode_id:'ep_113',duration_seconds:14400,language:'en',webhook_url:HOOK},st:['202 Accepted','wait'],res:{id:'chj_3Rt8nB2',status:'queued',episode_id:'ep_113',estimated_ready_at:'2026-12-02T14:11:05Z'}})+upload({file:{name:'ep113-live-marathon.wav',kind:'WAV',len:'4:00:00',size:'2.8 GB'},msg:savedMsg('Episode saved. Finding chapters, about 8 minutes. You can close this page; they’ll be waiting in the editor.'),btns:openBtn}));
+
+S('short-episode','variants','A short episode: one chapter',{
+  plain:'A 4-minute trailer gets one chapter, starting at 0:00, with a title.',
+  example:'Like a one-page leaflet: it has a title, not a table of contents.',
+  ask:'POST, then the webhook or a GET, as usual.',
+  see:['Reply: status succeeded with one chapter at start_ms 0.','In the app: one chapter, “Trailer: season 3 starts in January”.'],
+  press:'Under 10 minutes of audio always gives exactly one chapter.',
+  open:'One chapter, or none, for short episodes? My pick: one, so the editor never looks empty or broken (Q9).',
+  today:NEW, src:'example', ids:['CH-03','CH-12']},
+  ()=>con({who:'Your server asks',req:['GET','/v1/chapter-jobs/chj_2Bv8kL4'],h:[KEY],st:['200 OK','ok'],res:{id:'chj_2Bv8kL4',status:'succeeded',episode_id:'ep_114',duration_ms:241000,chapters:[{start_ms:0,title:'Trailer: season 3 starts in January'}]}})+editor({ep:'Ep. 114',title:'Ep. 114 · Season 3 trailer',len:'0:04:01',ms:241000,marks:[0],pill:'1 chapter',body:chList([[0,'Trailer: season 3 starts in January']])}));
+
+/* ---------- 4 · where it meets the editor ---------- */
+S('left-the-page','connects','Closed the tab, came back tomorrow',{
+  plain:'The podcaster saved the episode and closed the tab. The work went on without them; next day the chapters are simply there.',
+  example:'Like a dishwasher: you can leave the kitchen and it still finishes.',
+  ask:'Nothing new. The job never depended on the page being open.',
+  see:['Yesterday: the webhook arrived and your server saved the chapters (state 4).','In the app today: the chapter list, with a quiet note “Added automatically yesterday, 14:05”.'],
+  press:'If the webhook was missed as well, the editor asks the job once when opened and saves what it gets (state 30).',
+  today:NEW, src:'example', ids:['CH-11','CH-12']},
+  ()=>con('Nothing sent now. Yesterday at 14:05 the Chapters API sent chapter_job.succeeded to your server, which saved the chapters on the episode. Opening the editor reads them from your own database.')+editor({pill:'Added yesterday, 14:05',marks:MARKS,body:chList()}));
+
+S('replace-audio','connects','The audio is replaced mid-job',{
+  plain:'The podcaster swaps in a corrected recording while chapters for the old one are still being found. The old job is stopped and a new one starts.',
+  example:'Like changing a takeaway order: cancel the first, place the second, so you don’t get both.',
+  ask:'DELETE the old job, then POST a new one with a new Idempotency-Key (ep_112-audio-2).',
+  see:['Reply to DELETE: 200, status “canceled”. No message will come for it.','Reply to POST: 202, a new job.','In the app: “New audio. Finding chapters again, about 2 minutes.”'],
+  press:'If the old job had already finished, DELETE answers 409 already_finished. Your server saves a result only if its job id is the episode’s current job.',
+  open:'An old result already on its way when the audio changes must be ignored. Prove that ordering with a quick prototype, or with tests in the build? My pick: tests (Q13).',
+  proto:'logic',
+  today:NEW, src:'example', ids:['CH-06','CH-11','CH-13']},
+  ()=>con({req:['DELETE','/v1/chapter-jobs/'+JOB],h:[KEY],st:['200 OK','ok'],res:{id:JOB,status:'canceled'}},{req:['POST','/v1/chapter-jobs'],h:['Idempotency-Key: ep_112-audio-2'],body:{audio_url:'https://files.yourapp.example/ep_112/a2.mp3?sig=…',episode_id:'ep_112',duration_seconds:3861},st:['202 Accepted','wait'],res:{id:'chj_9Wd4pR1',status:'queued'}})+editor({pill:'New audio',body:savedMsg('New audio. Finding chapters again, about 2 minutes.')+progress(4,'about 2 minutes left')}));
+
+S('already-edited','connects','New chapters, but the person edited theirs',{
+  plain:'New chapters arrive for an episode whose chapters the podcaster had already changed. The app asks before replacing anything.',
+  example:'Like a shared document asking “keep your version or theirs?” instead of silently overwriting.',
+  ask:'Nothing: the webhook arrives as in state 4, for the new job.',
+  see:['In the app: “New chapters are ready for the new audio. Use them? Your 3 changes will be replaced.”','Two buttons: Use new chapters, Keep mine.'],
+  press:'Keep mine changes nothing. Use new chapters replaces the list, and Undo puts it back. Chapters nobody touched are replaced without asking.',
+  open:'Ask, or keep the person’s chapters and drop the new ones quietly? My pick: ask (Q7).',
+  today:NEW, src:'example', ids:['CH-13']},
+  ()=>con({who:'The Chapters API sends to your server',req:['POST',HOOK],h:['Chapters-Signature: t=1764684971,v1=a81e…','Chapters-Event-Id: evt_44Qa'],body:{type:'chapter_job.succeeded',event_id:'evt_44Qa',job:{id:'chj_9Wd4pR1',status:'succeeded',episode_id:'ep_112',duration_ms:3861000,chapters:'… 7 chapters …'}},who2:'Your server answers',st:['200 OK','ok']},'Your server sees the episode’s chapters were edited by a person, so it keeps the new ones aside and the editor asks.')+editor({marks:MARKS,top:`<div class="dlg"><b>New chapters are ready for the new audio</b><div class="sub">Use them? Your 3 changes to the chapters will be replaced. You can undo this.</div><div class="btns"><button class="b">Use new chapters</button><button class="b q">Keep mine</button></div></div>`,pill:'Edited by you',body:chList(CH.slice(0,4).map((c,i)=>i===3?[c[0],'The trial edit that won it']:c))}));
+
+/* ---------- 5 · asks that change nothing ---------- */
+S('double-click','nochange','The same request sent twice',{
+  plain:'Your server sent the same request twice, after a double click or a slow network. The service starts one job and answers the second ask with the first job.',
+  example:'Pressing the lift button five times still calls one lift.',
+  ask:'The same POST again, with the same Idempotency-Key: ep_112-audio-1.',
+  see:['Reply: 200 (not 202), the same job id, and Idempotent-Replayed: true.','In the app: nothing changes; still one progress line, one job.'],
+  press:'Keys are remembered for 24 hours. The same key with a different body is refused: 422 idempotency_key_reused.',
+  today:NEW, src:'example', ids:['CH-05']},
+  ()=>con({req:['POST','/v1/chapter-jobs'],h:[KEY,IDEM],body:'{ …exactly the same body as state 2… }',st:['200 OK','ok'],rh:['Idempotent-Replayed: true'],res:{id:JOB,status:'processing',episode_id:'ep_112',estimated_ready_at:'2026-12-02T14:05:20Z'}})+upload({file:EP,msg:savedMsg('Episode saved. Finding chapters, about 2 minutes. You can open the editor now.'),btns:openBtn}));
+
+S('webhook-twice','nochange','The “ready” message arrives twice',{
+  plain:'The service sent the same “ready” message twice, because your server’s first “got it” was lost on the way. Your server sees it already has it and does nothing.',
+  example:'Like getting the same text message twice: you read it once.',
+  ask:'Nothing.',
+  see:['Message: the same event id evt_93Lm as in state 4.','Your server answers 200 and saves nothing new.','In the app: no change, no second list.'],
+  press:'Your server keeps the event ids it has handled for 7 days, longer than the service ever retries (3 days).',
+  today:NEW, src:'example', ids:['CH-04','CH-11']},
+  ()=>con({who:'The Chapters API sends again',req:['POST',HOOK],h:['Chapters-Event-Id: evt_93Lm   ← seen before'],body:'{ …the same message as state 4… }',who2:'Your server answers',st:['200 OK','ok']},'Your server: “evt_93Lm already handled.” Nothing saved, nothing shown.')+editor({pill:'7 chapters',marks:MARKS,body:chList()}));
+
+S('cancel','nochange','Chapters turned off before they are ready',{
+  plain:'The podcaster turns automatic chapters off while they are still being found. The job stops and nothing is added.',
+  example:'Like cancelling a cab before it arrives: no ride.',
+  ask:'DELETE /v1/chapter-jobs/chj_7Kq2mX9',
+  see:['Reply: 200, status “canceled”.','In the app: “Chapters are off for this episode.” and a Find chapters button.'],
+  press:'The service stops within a few seconds and deletes the audio it fetched. No message is sent for a canceled job.',
+  today:NEW, src:'example', ids:['CH-06','CH-13','CH-14']},
+  ()=>con({req:['DELETE','/v1/chapter-jobs/'+JOB],h:[KEY],st:['200 OK','ok'],res:{id:JOB,status:'canceled',episode_id:'ep_112'}})+editor({pill:'Off',body:'<div class="sub">Chapters are off for this episode.</div><div class="btns"><button class="b">Find chapters</button><button class="b q">Add one by hand</button></div>'}));
+
+S('expired','nochange','Asking about a job from last month',{
+  plain:'Your server asks for a job from more than 30 days ago. The service has deleted it. The episode still has its chapters, because your app saved them.',
+  example:'Like a parcel locker that empties after a month: whatever you collected is still at home.',
+  ask:'GET /v1/chapter-jobs/chj_7Kq2mX9, 31 days later.',
+  see:['Reply: 410 Gone, code job_expired.','In the app: no change.'],
+  press:'The audio is deleted when a job ends; the written-out words and chapters after 30 days (Q10).',
+  today:NEW, src:'example', ids:['CH-02','CH-06']},
+  ()=>con({...GET,st:['410 Gone','warn'],res:err('job_expired','This job finished more than 30 days ago and its results were deleted.','Use the chapters you saved, or start a new job for this episode.')})+editor({pill:'7 chapters',marks:MARKS,body:chList()}));
+
+/* ---------- 6 · when it stops ---------- */
+S('bad-request','stops','No audio link, or a broken one',{
+  plain:'Your server forgot the audio link, or sent something that isn’t a web address. Nothing is started.',
+  example:'Like posting a parcel with no address on it: the post office hands it straight back.',
+  ask:'POST /v1/chapter-jobs with audio_url missing.',
+  see:['Reply: 400, code invalid_request, naming the field.','In the app: the episode is saved anyway. “Episode saved, but chapters couldn’t start. Try again, or add them by hand in the editor.”'],
+  press:'Checked before anything is queued. Nothing is stored.',
+  today:NEW, src:'example', ids:['CH-01','CH-10']},
+  ()=>con({req:['POST','/v1/chapter-jobs'],h:[KEY,IDEM],body:{episode_id:'ep_112',duration_seconds:3852},st:['400 Bad Request','bad'],res:err('invalid_request','audio_url is missing.','Send an https link the service can download, such as a signed link to the file.',{field:'audio_url'})})+upload({file:EP,msg:'<div class="msg bad">Episode saved, but chapters couldn’t start. Try again, or add them by hand in the editor.</div>',btns:'<button class="b">Try again</button><button class="b q">Open the editor</button>'}));
+
+S('no-key','stops','No key, or a wrong one',{
+  plain:'The request came without the secret key, or with a wrong or switched-off one. The service refuses before doing anything.',
+  example:'Like a hotel key card that has been reset: the door stays shut.',
+  ask:'POST /v1/chapter-jobs with no Authorization line.',
+  see:['Reply: 401, code invalid_api_key.','In the app: the same words as state 17. Your team should get an alert, since every upload fails until the key is fixed.'],
+  press:'Nothing is queued or stored.',
+  today:NEW, src:'example', ids:['CH-01','CH-10']},
+  ()=>con({req:['POST','/v1/chapter-jobs'],h:[IDEM],body:'{ …a normal body… }',st:['401 Unauthorized','bad'],res:err('invalid_api_key','No API key was sent, or it is wrong or switched off.','Send “Authorization: Bearer <your key>”. Keys are in Settings → API keys.')})+upload({file:EP,msg:'<div class="msg bad">Episode saved, but chapters couldn’t start. Try again, or add them by hand in the editor.</div>',btns:'<button class="b">Try again</button><button class="b q">Open the editor</button>'}));
+
+S('not-found','stops','A job that does not exist',{
+  plain:'Your server asks about a job that does not exist, or that belongs to another account. The answer is the same in both cases, so nobody can tell which.',
+  example:'Like handing in a cloakroom ticket from another club: “we don’t have that”.',
+  ask:'GET /v1/chapter-jobs/chj_0000000',
+  see:['Reply: 404, code job_not_found.','In the app: the editor stops asking and shows “We couldn’t find the chapters job for this episode.” with Find chapters.'],
+  press:'Nothing changes.',
+  today:NEW, src:'example', ids:['CH-02','CH-12']},
+  ()=>con({who:'Your server asks',req:['GET','/v1/chapter-jobs/chj_0000000'],h:[KEY],st:['404 Not Found','bad'],res:err('job_not_found','There is no job chj_0000000 on this account.','Check the job id you saved for this episode, or start a new job.')})+editor({pill:'Didn’t work',pillk:'bad',body:fail('We couldn’t find the chapters job for this episode.','<button class="b">Find chapters</button><button class="b q">Add a chapter by hand</button>')}));
+
+S('too-long','stops','Longer than 4 hours',{
+  plain:'The episode is longer than 4 hours. The upload page says so before Save; if a request gets through anyway, the service refuses at once, before downloading anything.',
+  example:'Like a ride with a height limit: checked at the gate, not halfway round.',
+  ask:'POST /v1/chapter-jobs with duration_seconds: 15120 (4 h 12 min).',
+  see:['Reply: 422, code audio_too_long.','In the app, on the upload page: the tick box greys out with “This episode is 4 h 12 min. Automatic chapters work for episodes up to 4 hours.” The episode still saves.'],
+  press:'The length is checked again after download, in case duration_seconds was wrong or missing; then the job fails with the same code.',
+  today:NEW, src:'example', ids:['CH-01','CH-10']},
+  ()=>con({req:['POST','/v1/chapter-jobs'],h:[KEY,'Idempotency-Key: ep_115-audio-1'],body:{audio_url:'https://files.yourapp.example/ep_115/a1.mp3?sig=…',episode_id:'ep_115',duration_seconds:15120},st:['422 Unprocessable','bad'],res:err('audio_too_long','This audio is 4 h 12 min. The limit is 4 hours.','Trim or split the episode to 4 hours or less.',{field:'duration_seconds'})})+upload({file:{name:'ep115-full-day.mp3',len:'4:12:00',size:'346 MB'},tick:false,msg:'<div class="msg warn">This episode is 4 h 12 min. Automatic chapters work for episodes up to 4 hours. You can still save it and add chapters by hand.</div>'}));
+
+S('too-big','stops','File larger than 3 GB',{
+  plain:'The file is bigger than 3 GB. The service finds out while downloading it, stops, and says why.',
+  example:'Like a courier refusing a parcel over the weight limit at pickup.',
+  ask:'Nothing new: the job was accepted, then failed while fetching.',
+  see:['Message: chapter_job.failed, code file_too_large.','In the app: “This file is too large for automatic chapters (over 3 GB). Upload a compressed copy, such as an MP3, to try again.”'],
+  press:'The download stops at 3 GB; nothing is kept (Q8).',
+  today:NEW, src:'example', ids:['CH-03','CH-12']},
+  ()=>con({who:'The Chapters API sends to your server',req:['POST',HOOK],h:['Chapters-Event-Id: evt_51Hc'],body:{type:'chapter_job.failed',event_id:'evt_51Hc',job:failedJob('file_too_large','The file is larger than 3 GB.','Upload a compressed copy, such as a 128 kbps MP3.')},who2:'Your server answers',st:['200 OK','ok']})+editor({pill:'Didn’t work',pillk:'bad',body:fail('This file is too large for automatic chapters (over 3 GB). Upload a compressed copy, such as an MP3, to try again.','<button class="b">Upload a smaller copy</button><button class="b q">Add a chapter by hand</button>')}));
+
+S('not-english','stops','Not in English',{
+  plain:'The episode is in Spanish. The service notices within the first minute and stops, rather than making poor chapters.',
+  example:'Like a tour guide checking you speak their language at the start, not after an hour.',
+  ask:'Nothing new: GET, or the webhook, brings the result.',
+  see:['Reply: status failed, code language_not_supported, detected_language “es”.','In the app: “Automatic chapters work for English episodes for now. This one sounds like Spanish. You can add chapters by hand.”'],
+  press:'Decided in under 60 seconds from the start of the job. Mostly-English episodes with some other language go ahead.',
+  open:'Run episodes that are mostly English? My pick: yes, stop only when most of the speech is another language (Q6).',
+  today:NEW, src:'example', ids:['CH-03','CH-12']},
+  ()=>con({...GET,st:['200 OK','warn'],res:failedJob('language_not_supported','This audio sounds like Spanish. Only English is supported for now.','Add chapters by hand for this episode.',{detected_language:'es'})})+editor({ep:'Ep. 116',title:'Ep. 116 · Entrevista con Lucía',len:'0:47:20',pill:'Didn’t work',pillk:'bad',body:fail('Automatic chapters work for English episodes for now. This one sounds like Spanish. You can add chapters by hand.','<button class="b">Add a chapter</button>')}));
+
+S('link-expired','stops','The audio link stopped working',{
+  plain:'The link to the audio stopped working before the service could download it. Your server makes a fresh link and tries once more, without bothering the podcaster.',
+  example:'Like a door code that changed overnight: you ask for the new one and try again.',
+  ask:'After the failure: a new POST with a fresh link and the key ep_112-audio-1-retry-1.',
+  see:['Message: chapter_job.failed, code audio_unreachable, with what your storage answered (403).','In the app: nothing changes the first time; the progress line carries on. Only if the second try fails: “We couldn’t open the audio file. Try again.”'],
+  press:'Links should work for at least 1 hour; the service downloads within the first minute (Q2).',
+  today:NEW, src:'example', ids:['CH-03','CH-11']},
+  ()=>con({who:'The Chapters API sends to your server',req:['POST',HOOK],h:['Chapters-Event-Id: evt_62Pd'],body:{type:'chapter_job.failed',event_id:'evt_62Pd',job:failedJob('audio_unreachable','The audio link answered 403 Forbidden.','Send a fresh link that works for at least 1 hour.',{storage_status:403})},who2:'Your server answers',st:['200 OK','ok']},'Your server makes a fresh signed link and sends a new POST (key ep_112-audio-1-retry-1). The podcaster sees no error.')+editor({pill:'Working',body:progress(8,'about 2 minutes left')}));
+
+S('not-audio','stops','Not a readable audio file',{
+  plain:'The file is not audio the service can read: a document renamed .mp3, or a damaged recording.',
+  example:'Like putting a DVD in a CD player.',
+  ask:'Nothing new: GET, or the webhook, brings the result.',
+  see:['Reply: status failed, code audio_unreadable.','In the app: “This file isn’t audio we can read. Export it again as MP3 or WAV and upload it.”'],
+  press:'Found in the first seconds of the download.',
+  today:NEW, src:'example', ids:['CH-03','CH-12']},
+  ()=>con({...GET,st:['200 OK','warn'],res:failedJob('audio_unreadable','The file is not audio, or it is damaged.','Export the recording again as MP3 or WAV and upload it.')})+editor({pill:'Didn’t work',pillk:'bad',body:fail('This file isn’t audio we can read. Export it again as MP3 or WAV and upload it.','<button class="b">Replace the audio</button><button class="b q">Add a chapter by hand</button>')}));
+
+S('no-speech','stops','Nobody is talking',{
+  plain:'The file is music or silence. Nobody talks, so there is nothing to make chapters from.',
+  example:'Like asking for a summary of a blank notebook.',
+  ask:'Nothing new: GET, or the webhook, brings the result.',
+  see:['Reply: status failed, code no_speech.','In the app: “We couldn’t hear anyone talking in this audio, so there are no chapters. Check you uploaded the right file.”'],
+  press:'Decided after listening to the whole file; no chapters are made.',
+  today:NEW, src:'example', ids:['CH-03','CH-12']},
+  ()=>con({...GET,st:['200 OK','warn'],res:failedJob('no_speech','No speech was found in this audio.','Check the right file was uploaded, or add chapters by hand.')})+editor({pill:'Didn’t work',pillk:'bad',body:fail('We couldn’t hear anyone talking in this audio, so there are no chapters. Check you uploaded the right file.','<button class="b">Replace the audio</button><button class="b q">Add a chapter by hand</button>')}));
+
+S('too-many','stops','Too many at once',{
+  plain:'Your account already has 10 episodes being worked on. The 11th waits its turn; your server tries again after the wait the service gives.',
+  example:'Like a restaurant saying “table in 5 minutes” instead of turning you away.',
+  ask:'POST /v1/chapter-jobs while 10 jobs are running.',
+  see:['Reply: 429, code too_many_jobs, Retry-After: 30.','In the app: “Episode saved. Chapters will start in a moment; lots of episodes are being processed.” Not shown as an error.'],
+  press:'Your server waits 30 seconds and sends the same request with the same Idempotency-Key, so it can never make two jobs.',
+  open:'10 at once per account is an example number (Q8).',
+  today:NEW, src:'example', ids:['CH-01','CH-05','CH-10']},
+  ()=>con({req:['POST','/v1/chapter-jobs'],h:[KEY,IDEM],body:'{ …a normal body… }',st:['429 Too Many Requests','warn'],rh:['Retry-After: 30'],res:err('too_many_jobs','This account already has 10 jobs running.','Wait 30 seconds and send the same request again with the same Idempotency-Key.')})+upload({file:EP,msg:savedMsg('Episode saved. Chapters will start in a moment; lots of episodes are being processed.'),btns:openBtn}));
+
+S('service-down','stops','The chapters service is down',{
+  plain:'The chapters service itself is down, so your server cannot even hand the job over. It keeps the request and tries again later.',
+  example:'Like a shop with a “back in 10 minutes” sign: you come back, you don’t give up.',
+  ask:'POST /v1/chapter-jobs while the service is down.',
+  see:['Reply: 503, code service_unavailable, Retry-After: 60.','In the app: “Episode saved. Chapters are delayed; we’ll add them as soon as we can.” The upload is never lost.'],
+  press:'Your server retries at 1, 5 and 15 minutes, then every hour for a day, always with the same key.',
+  today:NEW, src:'example', ids:['CH-01','CH-10']},
+  ()=>con({req:['POST','/v1/chapter-jobs'],h:[KEY,IDEM],body:'{ …a normal body… }',st:['503 Service Unavailable','bad'],rh:['Retry-After: 60'],res:err('service_unavailable','The chapters service is down for a moment.','Send the same request again after 60 seconds, with the same Idempotency-Key.')})+upload({file:EP,msg:'<div class="msg warn">Episode saved. Chapters are delayed; we’ll add them as soon as we can.</div>',btns:openBtn}));
+
+S('failed-inside','stops','Something broke inside the service',{
+  plain:'Something inside the chapters service broke while working, three times in a row. The job gives up and says so.',
+  example:'Like a print shop calling to say the printer jammed, rather than you waiting forever.',
+  ask:'Nothing new: GET, or the webhook, brings the result.',
+  see:['Reply: status failed, code processing_failed.','In the app: “Chapters didn’t work this time. Try again.”'],
+  press:'Each step retries itself up to 3 times first. Try again starts a new job with a new key.',
+  today:NEW, src:'example', ids:['CH-03','CH-12']},
+  ()=>con({...GET,st:['200 OK','warn'],res:failedJob('processing_failed','Something went wrong on our side, 3 times in a row.','Try again. If it fails again, contact support with the job id.')})+editor({pill:'Didn’t work',pillk:'bad',body:fail('Chapters didn’t work this time. Try again.')}));
+
+S('timed-out','stops','Took far too long, and was stopped',{
+  plain:'The job ran far past its promise and was stopped. It is never left hanging.',
+  example:'Like a kitchen timer that rings even if you forgot the oven.',
+  ask:'Nothing new: GET, or the webhook, brings the result.',
+  see:['Past the promise, replies carry late: true and the editor says “Taking longer than usual”.','At the hard stop: status failed, code timed_out. In the app: “Chapters took too long and were stopped. Try again.”'],
+  press:'Promise: 2 minutes per hour of audio. Hard stop: 15 minutes per hour of audio (Q11).',
+  today:NEW, src:'example', ids:['CH-03','CH-12']},
+  ()=>con({...GET,st:['200 OK','warn'],res:failedJob('timed_out','This job ran for 16 minutes, past its limit of 15 minutes per hour of audio.','Try again. If it happens again, contact support with the job id.')})+editor({pill:'Didn’t work',pillk:'bad',body:fail('Chapters took too long and were stopped. Try again.')}));
+
+S('webhook-missed','stops','Your server missed the message',{
+  plain:'The service told your server the chapters were ready, but your server was down. The service tries again later, and the editor also checks for itself when opened.',
+  example:'Like a courier coming back the next day after a missed delivery, while you can also pick up from the depot.',
+  ask:'When the editor opens and the episode is still waiting: one GET of the job.',
+  see:['Message: chapter_job.succeeded; your server answered 503.','The service tries again after 1 min, 5 min, 30 min, 2 h, 6 h, then every 6 hours for 3 days, with the same event id.','In the app: the chapters, found when the editor checked.'],
+  press:'Whichever arrives first, the retry or the editor’s check, is saved; the other is ignored by its job id.',
+  today:NEW, src:'example', ids:['CH-04','CH-11','CH-12']},
+  ()=>con({who:'The Chapters API sends to your server',req:['POST',HOOK],h:['Chapters-Event-Id: evt_93Lm','Chapters-Attempt: 1'],body:'{ …the same message as state 4… }',who2:'Your server answers',st:['503 Service Unavailable','bad']},{...GET,who:'Later, the editor opens; your server asks once',st:['200 OK','ok'],res:{id:JOB,status:'succeeded',chapters:'… 7 chapters …'}})+editor({pill:'Found when you opened this',marks:MARKS,body:chList()}));
+
+S('bad-signature','stops','A fake “ready” message',{
+  plain:'Someone who isn’t the chapters service sends a fake “ready” message to your server. The signature doesn’t match, so your server throws it away.',
+  example:'Like a cheque with a forged signature: the bank won’t cash it.',
+  ask:'Nothing.',
+  see:['Message: a Chapters-Signature that doesn’t match your secret, or a time more than 5 minutes old.','Your server answers 401 and saves nothing.','In the app: no change; still waiting for the real result.'],
+  press:'The signature is made from the time and the message with a secret only you and the service know.',
+  today:NEW, src:'example', ids:['CH-11']},
+  ()=>con({who:'Someone sends to your server',req:['POST',HOOK],h:['Chapters-Signature: t=1764684320,v1=0000…   ← does not match'],body:{type:'chapter_job.succeeded',job:{id:JOB,chapters:[{start_ms:0,title:'Buy cheap pills now'}]}},who2:'Your server answers',st:['401 Unauthorized','bad']},'Your server logs it and saves nothing.')+editor({pill:'Working',body:progress(70,'about 40 seconds left')}));
+
+S('old-version','stops','An older app after version 2 ships',{
+  plain:'Next year a version 2 ships. Your app, built for version 1, keeps working, and each reply warns when version 1 will be switched off.',
+  example:'Like an old plug that still fits, with a sticker saying “replace by 2028”.',
+  ask:'Any version 1 call, after version 2 exists.',
+  see:['Reply: as normal, plus Deprecation: true and a Sunset date.','In the app: nothing changes.'],
+  press:'Version 1 never loses a field. New fields may appear; your app ignores ones it doesn’t know. Version 1 keeps working for at least 12 months after version 2.',
+  today:NEW, src:'example', ids:['CH-02']},
+  ()=>con({...GET,st:['200 OK','ok'],rh:['Deprecation: true','Sunset: Tue, 01 Feb 2028 00:00:00 GMT','Link: <https://docs.chapters.example/v2>; rel="successor-version"'],res:{id:JOB,status:'succeeded',chapters:'… 7 chapters …',speaker_count:2}},'speaker_count is a field added later. Your version 1 code ignores it.')+editor({pill:'7 chapters',marks:MARKS,body:chList()}));
+
+/* ---------- 7 · nothing set up yet ---------- */
+S('old-episode','empty','An episode with no chapters yet',{
+  plain:'An episode from before chapters existed, or saved with the tick box off. It has no chapters, and one button asks for them.',
+  example:'Like an old photo album with no labels, and a “label these for me” button.',
+  ask:'Nothing until Find chapters is pressed; then the same POST as state 2.',
+  see:['In the app: “No chapters yet.” with Find chapters and Add one by hand.','Pressing Find chapters shows the progress line of state 3.'],
+  press:'Nothing happens until the podcaster presses.',
+  today:NEW, src:'example', ids:['CH-14']},
+  ()=>con('Nothing sent until the podcaster presses Find chapters. Then it is the POST of state 2, with this episode’s id.')+editor({ep:'Ep. 98',title:'Ep. 98 · Our first live show',len:'0:52:30',ms:3150000,body:'<div class="sub">No chapters yet. Chapters let listeners jump to the part they want.</div><div class="btns"><button class="b">Find chapters</button><button class="b q">Add one by hand</button></div>'}));
+
+S('test-key','empty','Building with a test key',{
+  plain:'While building the upload page, your developers use a test key. It never listens to audio and answers in about 5 seconds with sample chapters, at no cost.',
+  example:'Like a fire drill: everything happens as on the day, with no fire.',
+  ask:'POST /v1/chapter-jobs with a key starting sk_test_.',
+  see:['Reply: 202 as normal, then succeeded about 5 seconds later, with the same 3 sample chapters every time and test: true.','Special links force each failure: …/test/no-speech.mp3 gives no_speech, …/test/spanish.mp3 gives language_not_supported.'],
+  press:'Test and live jobs never mix: a test key cannot see a live job (404).',
+  open:'Offer test keys at all? My pick: yes (Q12).',
+  today:NEW, src:'example', ids:['CH-07']},
+  ()=>con({who:'Your server asks',req:['GET','/v1/chapter-jobs/chj_test_4Fh'],h:['Authorization: Bearer sk_test_••••01c2'],st:['200 OK','ok'],res:{id:'chj_test_4Fh',status:'succeeded',test:true,episode_id:'ep_dev_1',duration_ms:1800000,chapters:[{start_ms:0,title:'Sample: introduction'},{start_ms:540000,title:'Sample: the main story'},{start_ms:1380000,title:'Sample: wrapping up'}]}})+editor({ep:'Ep. dev-1',title:'Ep. dev-1 · Test upload',len:'0:30:00',ms:1800000,marks:[0,540000,1380000],pill:'Test data',pillk:'test',body:chList([[0,'Sample: introduction'],[540000,'Sample: the main story'],[1380000,'Sample: wrapping up']])}));
+
+/* ---------- sections below the stage ---------- */
+const RULES=[
+  ['Your key stays on your server','The browser never calls the chapters service. The upload page tells your server; your server calls the service.'],
+  ['Every reply is a job or an error','A job always has id, status and episode_id. An error always has code, message and what_to_do.'],
+  ['Status only moves forward','queued → processing → succeeded, failed or canceled. A finished job never changes again.'],
+  ['Times are whole milliseconds','From the start of the audio. The first chapter starts at 0; chapters come in order; the app shows them as 0:04:35.'],
+  ['The service suggests, the editor owns','Once chapters are on the episode, editing them never calls the service, and a new result never replaces a person’s edits without asking.'],
+  ['Asking twice does it once','The same Idempotency-Key gives the same job; the same event id is saved once; a result is saved only for the episode’s current job.'],
+  ['Told and asking both work','A webhook and the editor’s own check can both arrive; whichever comes first is saved.'],
+  ['Every failure says what to do','In the reply (what_to_do) and in the app’s own words. The episode is always saved, whatever happens to chapters.'],
+  ['Right-hand column is a stand-in','Placeholder styles until your app’s stylesheet arrives (Q1). Layout and words are the design; colours and type are not.']
+];
+const RESEARCH=[
+  ['AssemblyAI (auto chapters)','Long audio handled as a background job: start it, then get a webhook or ask by id. Chapters come back with start and end in milliseconds and a headline.','The job shape, webhook-or-ask, millisecond times. We leave out summaries and end times: you asked for title and start only.'],
+  ['Stripe (webhooks and repeat-safe requests)','An Idempotency-Key header makes retries safe; every webhook is signed with a timestamp; failed deliveries are retried for days; each event has an id so repeats can be ignored.','All four, almost as they are.'],
+  ['YouTube chapters','Chapters must start at 0:00, there must be at least three, and each must be at least 10 seconds long.','First chapter always at 0, and a minimum chapter length so the list stays useful.']
+];
+const FLOWS=[
+  {id:'F1',title:'Upload, and be told when ready (the main path)',steps:['Open New episode: the upload page, tick box on (1).','Drop a 1-hour English MP3 and press Save: your server starts the job; 202 in under 1 s (2).','Open the editor: progress line, asked every 10 s (3).','The webhook arrives; your server checks it, saves, answers 200 (4).','The chapter list and waveform marks appear without a reload (5). Speed target: under 2 minutes from the 202 to chapters on screen, timed on 10 real one-hour episodes.']},
+  {id:'F2',title:'Upload, and ask instead of being told',steps:['Start with no webhook address (6).','Ask every 10 s, as Retry-After says (6).','Status succeeded: save and show (7, 5).']},
+  {id:'F3',title:'A 4-hour episode, page closed',steps:['Save a 4-hour WAV: “about 8 minutes” (8).','Close the tab.','Next day, open the editor: chapters there, “Added yesterday” (10). Speed target: under 8 minutes from the 202 to succeeded.']},
+  {id:'F4',title:'Replace the audio mid-job',steps:['While state 3 shows, upload a corrected file: the old job is canceled, a new one starts (11).','If the person had edited chapters, the app asks before replacing (12).','A late result for the old job is ignored.']},
+  {id:'F5',title:'The same thing sent twice',steps:['Double-click Save: one job (13).','The service repeats the ready message: one list (14).']},
+  {id:'F6',title:'It stops, and says what to do',steps:['Upload a Spanish episode: within 60 s, the message of state 22.','Upload a music-only file: state 25.','Force processing_failed with the test key and press Try again: a new job starts (28, 34).']}
+];
+const WRONG=[
+  ['Audio link missing or not a web address','Episode saved, but chapters couldn’t start. Try again, or add them by hand in the editor.','400 invalid_request; nothing queued','bad-request'],
+  ['Key missing, wrong or switched off','Episode saved, but chapters couldn’t start. Try again, or add them by hand in the editor.','401 invalid_api_key; your team is alerted','no-key'],
+  ['Job id unknown or another account’s','We couldn’t find the chapters job for this episode.','404 job_not_found; the editor stops asking','not-found'],
+  ['Longer than 4 hours','This episode is 4 h 12 min. Automatic chapters work for episodes up to 4 hours. You can still save it and add chapters by hand.','Checked on the page, then 422 audio_too_long','too-long'],
+  ['File over 3 GB','This file is too large for automatic chapters (over 3 GB). Upload a compressed copy, such as an MP3, to try again.','Job failed file_too_large; download stopped','too-big'],
+  ['Not English','Automatic chapters work for English episodes for now. This one sounds like Spanish. You can add chapters by hand.','Job failed language_not_supported within 60 s','not-english'],
+  ['Audio link stopped working','Nothing the first time. After a second failure: We couldn’t open the audio file. Try again.','Job failed audio_unreachable; your server retries once with a fresh link','link-expired'],
+  ['Not a readable audio file','This file isn’t audio we can read. Export it again as MP3 or WAV and upload it.','Job failed audio_unreadable','not-audio'],
+  ['Nobody talking','We couldn’t hear anyone talking in this audio, so there are no chapters. Check you uploaded the right file.','Job failed no_speech','no-speech'],
+  ['10 jobs already running','Episode saved. Chapters will start in a moment; lots of episodes are being processed.','429 too_many_jobs; retried after 30 s with the same key','too-many'],
+  ['The chapters service is down','Episode saved. Chapters are delayed; we’ll add them as soon as we can.','503 service_unavailable; retried for a day with the same key','service-down'],
+  ['Broke inside, 3 times','Chapters didn’t work this time. Try again.','Job failed processing_failed','failed-inside'],
+  ['Far too slow','Taking longer than usual, then: Chapters took too long and were stopped. Try again.','late: true, then job failed timed_out at 15 min per hour','timed-out'],
+  ['Your server missed the ready message','Nothing: the chapters appear when the editor opens.','Retried for 3 days; the editor also asks once','webhook-missed'],
+  ['A fake ready message','Nothing.','Your server answers 401 and saves nothing','bad-signature'],
+  ['Asked about a job over 30 days old','Nothing: the episode keeps its saved chapters.','410 job_expired','expired']
+];
+const CONTRACT=[
+  ['POST /v1/chapter-jobs','—','—','Starts a job. 202 with the job; 200 with the same job if the Idempotency-Key was seen in the last 24 h.'],
+  ['Authorization (header)','text','Bearer sk_live_…','Required. Only ever sent from your server.'],
+  ['Idempotency-Key (header)','text','ep_112-audio-1','Required. Episode id plus audio version works well. Same key, same job.'],
+  ['audio_url','https link','https://files.yourapp.example/ep_112/a1.mp3?sig=…','Required. Must work for at least 1 hour. MP3, M4A, WAV or FLAC, up to 3 GB.'],
+  ['episode_id','text','ep_112','Required. Your own id, sent back in every reply and message.'],
+  ['duration_seconds','whole number','3852','Strongly advised. Over 14400 (4 h) is refused at once.'],
+  ['language','text','en','Optional. Only en for now.'],
+  ['webhook_url','https link','https://yourapp.example/hooks/chapters','Optional. Leave it out to ask instead.'],
+  ['GET /v1/chapter-jobs/{id}','—','—','The job as it is now. Retry-After tells you when to ask next.'],
+  ['DELETE /v1/chapter-jobs/{id}','—','—','Cancels. 200 canceled; 409 already_finished if it was done.'],
+  ['id','text','chj_7Kq2mX9','The job.'],
+  ['status','queued | processing | succeeded | failed | canceled','processing','Only moves forward.'],
+  ['step','fetching | checking_language | transcribing | finding_chapters | writing_titles','finding_chapters','While processing.'],
+  ['progress','number 0 to 1','0.62','While processing.'],
+  ['estimated_ready_at','time, UTC','2026-12-02T14:05:20Z','Always present until finished.'],
+  ['late','true / false','false','true once past estimated_ready_at.'],
+  ['duration_ms','whole number','3852000','Once the audio is fetched.'],
+  ['chapters[].start_ms','whole number','275000','Milliseconds from the start. First is 0; in order; at least 2 minutes apart, except a one-chapter episode.'],
+  ['chapters[].title','text, up to 60 characters','Why we waited two years to hire','Plain text, sentence case, no numbering.'],
+  ['error.code','text','audio_too_long','On refusals and failed jobs. Every code is in “When it goes wrong”.'],
+  ['error.message','text','This audio is 4 h 12 min. The limit is 4 hours.','Written for people; fine to show as it is.'],
+  ['error.what_to_do','text','Trim or split the episode to 4 hours or less.','Always present.'],
+  ['Webhook: type','chapter_job.succeeded | chapter_job.failed','chapter_job.succeeded','No message for canceled jobs.'],
+  ['Webhook: event_id','text','evt_93Lm','The same on every retry. Use it to ignore repeats.'],
+  ['Webhook: Chapters-Signature (header)','t=<time>,v1=<signature>','t=1764684320,v1=5f2c…','HMAC-SHA256 of time and body with your webhook secret. Reject if over 5 minutes old.'],
+  ['Webhook: your answer','status code','200','Any 2xx within 10 s counts as delivered. Anything else is retried for 3 days.']
+];
+const BUILD_NOTE='Sketched at draw time; it becomes build.md at hand-off. Every state maps to at least one piece.';
+const BUILD=[
+  ['Part 1 · the chapters service'],
+  ['CH-01','Start a job','POST: key check, field checks, the 4-hour limit, rate limit, 202','job-created four-hours bad-request no-key too-long too-many service-down','strongest'],
+  ['CH-02','Job status','GET: status, step, progress, late, result; 404; 410; version headers','processing poll-waiting poll-done not-found expired old-version','mid'],
+  ['CH-03','The worker','fetch → language check → transcript → chapters → titles; retries; hard stop','processing four-hours short-episode too-big not-english link-expired not-audio no-speech failed-inside timed-out','strongest'],
+  ['CH-04','Ready messages','signed webhooks, event ids, retries for 3 days','webhook-done webhook-twice webhook-missed','mid'],
+  ['CH-05','Same request twice','Idempotency-Key store for 24 h','double-click too-many','mid'],
+  ['CH-06','Cancel and clean-up','DELETE, 409, delete audio at job end, results after 30 days','replace-audio cancel expired','mid'],
+  ['CH-07','Test keys','sample result in 5 s, forced-failure links','test-key','mid'],
+  ['Part 2 · your web app'],
+  ['CH-10','Upload page','tick box, limits up front, the saved/delayed/failed lines, the server-side call','upload-start job-created four-hours bad-request no-key too-long too-many service-down double-click','mid'],
+  ['CH-11','Webhook receiver','signature check, ignore repeats, only the current job, save chapters, fresh-link retry','webhook-done left-the-page replace-audio webhook-twice link-expired webhook-missed bad-signature','strongest'],
+  ['CH-12','Editor chapters panel','progress, list, waveform marks, editing, every failure message, the one check on open','processing editor-chapters poll-waiting poll-done short-episode left-the-page not-found too-big not-english not-audio no-speech failed-inside timed-out webhook-missed','mid'],
+  ['CH-13','Replace audio, keep edits','cancel and restart, the “use new chapters?” question with Undo','replace-audio already-edited cancel','mid'],
+  ['CH-14','Find chapters button','for old episodes and unticked uploads','cancel old-episode','mid'],
+  ['Part 3 · proof'],
+  ['CH-20','Speed check','10 real one-hour episodes and 2 four-hour ones, timed from 202 to succeeded','webhook-done four-hours','small'],
+  ['CH-21','Walk every flow','F1–F6 by real input, every state checked by number','upload-start','small']
+];
+const BUILT={};
+const QUESTIONS=[
+  {id:'q1',q:'Can you send your web app’s stylesheet, or screenshots of the upload page and the episode editor?',plain:'The right-hand column is drawn in a plain stand-in look, because I can’t see your app.',example:'A floor plan drawn in pencil until the paint colours are chosen.',pick:'Yes: I redraw the right-hand column in your real look before the build. The console column does not change.'},
+  {id:'q2',q:'Send the service a link to the audio, rather than the file itself?',plain:'Your upload page already stores the file. The service downloads it from there, with a link that works for a limited time.',example:'Giving a mover your house key, instead of carrying the sofa to their depot.',pick:'Yes: a signed link that works for at least 1 hour. No second upload of a 2 GB file.'},
+  {id:'q3',q:'Call the service from your server, never from the browser?',plain:'Your secret key must stay on your server. The upload page tells your server; your server calls the service.',example:'A shop keeps the safe key in the back office, not at the till.',pick:'Yes.'},
+  {id:'q4',q:'Put the chapters inside the “ready” message?',plain:'When a job is done, the message to your server can carry the chapters, or only say “ready, come and get them”.',example:'A courier delivering the parcel, versus a card saying “collect from the depot”.',pick:'Yes, carry them: even 4 hours is under 40 chapters, a few kilobytes. One less call, one less thing to fail.'},
+  {id:'q5',q:'Tick “Find chapters automatically” by default?',plain:'Whether every new episode gets chapters unless someone unticks the box.',example:'Like spell-check: on unless you turn it off.',pick:'Yes, ticked.'},
+  {id:'q6',q:'Run episodes that are mostly English, and stop the rest within a minute?',plain:'An episode with a few sentences in another language still gets chapters; one mostly in another language stops early with a clear message.',example:'A guide who checks you speak their language at the start of the tour.',pick:'Yes: run when most of the speech is English; otherwise stop in under 60 seconds.'},
+  {id:'q7',q:'Ask before new chapters replace ones the person edited?',plain:'If the audio is replaced after someone changed the chapters, the app asks “use the new ones?” instead of overwriting.',example:'A shared document asking “keep your version or theirs?”.',pick:'Yes: ask, with Undo. Untouched chapters are replaced without asking.'},
+  {id:'q8',q:'Limits of 4 hours, 3 GB per file and 10 jobs at once per account?',plain:'The biggest episode, the biggest file and the most episodes worked on at the same time.',example:'A lift that says “8 people or 600 kg”.',pick:'Yes. 4 hours is yours; 3 GB fits a 4-hour WAV; 10 at once is an example to set from your busiest upload hour.'},
+  {id:'q9',q:'One chapter roughly every 8–15 minutes, never shorter than 2 minutes?',plain:'How long a chapter usually is. Under 10 minutes of audio gets one chapter. Titles up to 60 characters.',example:'Like a book: chapters of similar size, not one page and then fifty.',pick:'Yes: a one-hour episode gets about 4–8 chapters.'},
+  {id:'q10',q:'Delete the audio when a job ends, and its results after 30 days?',plain:'How long the service keeps anything of yours.',example:'A dry cleaner that gives the coat back and keeps only the ticket for a month.',pick:'Yes.'},
+  {id:'q11',q:'Count the 2-minute promise from “accepted” to “ready”, download included, with a hard stop at 15 minutes per hour?',plain:'What exactly “under 2 minutes for an hour” is measured from, and when a stuck job is stopped.',example:'A pizza promised in 30 minutes counts from the order, not from when the oven is free.',pick:'Yes, measured on 10 real one-hour episodes before launch (CH-20).'},
+  {id:'q12',q:'Offer test keys with sample chapters and forced failures?',plain:'A pretend mode for your developers that answers in seconds and costs nothing.',example:'A fire drill.',pick:'Yes: the upload page and editor can be built and tested without spending anything.'},
+  {id:'q13',q:'Skip a prototype and go straight to the build?',plain:'The one tricky part is order: an old job’s result arriving after the audio was replaced (state 11). A short drivable mock could test it first.',example:'Rehearsing a tricky handover before the relay race.',pick:'Yes, skip it: a test for each ordering in CH-11 covers it. Nothing else here is unusual.'}
+];
+const TERMS=[
+  ['API','A way for one program to ask another to do something, by sending a request and getting a reply.'],
+  ['API key','A secret password your server sends with every request, so the service knows it is you.'],
+  ['Job','One piece of background work: here, finding chapters for one episode.'],
+  ['Async (asynchronous)','The service answers “started” at once and finishes later, instead of keeping you waiting on the line.'],
+  ['Webhook','A message the service sends to an address on your server when something happens: here, chapters ready or failed.'],
+  ['Polling (asking)','Asking again and again, “is it ready yet?”.'],
+  ['Status code','The three-digit number at the top of a reply: 2xx went fine, 4xx you sent something wrong, 5xx the service had a problem.'],
+  ['JSON','The text format the requests and replies are written in: names and values inside curly brackets.'],
+  ['Idempotency-Key','A label on a request so sending it twice does the work once.'],
+  ['Signature','A code made from the message and a shared secret, proving the message really came from the service.'],
+  ['HMAC-SHA256','The standard recipe used to make that signature.'],
+  ['Retry-After','A line in a reply saying how many seconds to wait before trying again.'],
+  ['Rate limit','A cap on how much one account can ask for at once.'],
+  ['Signed link','A web address to a private file that only works for a limited time.'],
+  ['Milliseconds (ms)','Thousandths of a second. 275000 ms is 4 minutes 35 seconds.'],
+  ['Version (v1)','The part of the address saying which edition of the service you use, so later changes do not break you.'],
+  ['UTC','World time with no time zone, so everyone reads the same moment.'],
+  ['Transcript','The words spoken in the episode, written out with their times.'],
+  ['Deprecation, Sunset','Lines in a reply warning that an old version will stop, and on what date.']
+];
+const NOT_CHECKED=[
+  '<b>Your app’s look is a stand-in.</b> I have no access to your web app, so the right-hand column uses placeholder styles (Q1). The words and layout are the design; colours and type are not.',
+  '<b>Nothing was run.</b> No service exists yet; every reply, time, id and title is example content.',
+  '<b>The speed target is unmeasured.</b> “Under 2 minutes for an hour” depends on the speech-to-text engine chosen in the build. F1 and CH-20 measure it.',
+  '<b>Chapter quality is not drawn.</b> Whether the titles are good needs real episodes: a listening check on 5 of your own episodes before launch.',
+  '<b>Research is from memory.</b> The AssemblyAI, Stripe and YouTube notes were not re-checked against their current documentation today.',
+  '<b>Assumed:</b> chapters are written by hand in the episode editor today, or not at all; the upload page already stores the audio in your own storage (Q2).',
+  '<b>Not yet opened in a browser.</b> The page script was syntax-checked and every state was drawn in a test run, but nobody has stepped through it on screen or at phone width yet; long replies may be cut off at the bottom of the console.',
+  '<b>Example numbers:</b> 3 GB, 10 jobs at once, 24 hours, 7 days, 3 days of retries, 30 days, 15 minutes per hour (Q8, Q10, Q11).'
+];
+/* ===================================== END OF DATA ===================================== */
+
+(()=>{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KEY='sbc:'+location.pathname+':answers';
+const ANS=store.get(KEY)||{off:{},q:{}};
+$('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;
+if(document.title==='FEATURE NAME')document.title=PAGE.title;
+$('lede').textContent=PAGE.lede;$('links').innerHTML=PAGE.links||'';$('doneWhen').textContent=PAGE.doneWhen;$('rulesTitle').textContent=PAGE.rulesTitle;
+const N=STATES.length,num=i=>String(i+1),idx=id=>STATES.findIndex(s=>s.id===id);
+const fix=PAGE.mode==='fix';
+const real=STATES.filter(s=>s.src==='real').length;
+$('facts').innerHTML=`<span><b>${N}</b> states</span><span><b>${GROUPS.length}</b> groups</span><span><b>${real}</b> with real content</span><span><b>${N-real}</b> with example content</span><span>${PAGE.frame.label||''}</span>${fix?'<span>Before and After</span>':''}`;
+/* the app's styles, sealed inside each drawn screen */
+const sheet=new CSSStyleSheet();sheet.replaceSync($('appcss').textContent);
+if(PAGE.groundCss){fetch(PAGE.groundCss).then(r=>r.ok?r.text():Promise.reject()).then(t=>{sheet.replaceSync(t);paintAll()}).catch(()=>{})}
+const size=s=>s.frame||PAGE.frame;
+function screen(s,dark,which,fo){
+  const f=fo||size(s),host=document.createElement('div'),root=host.attachShadow({mode:'open'});root.adoptedStyleSheets=[sheet];
+  const fn=which==='before'&&s.before?s.before:s.draw;
+  root.innerHTML=`<div class="app${dark?' dark':''}" style="width:${f.w}px;height:${f.h}px">${fn()}</div>`;
+  if(PAGE.frame.device==='phone'){const ph=document.createElement('div');ph.className='phone';ph.innerHTML=`<div class="glass" style="width:${f.w}px;height:${f.h}px"><div class="island"></div></div>`;ph.firstChild.append(host);return ph}
+  return host;
+}
+/* which screens a state shows: Before (fix mode), then light, or light and dark */
+function shots(s){const out=[];const b=fix&&s.before;
+  if(PAGE.widths){PAGE.widths.forEach(W=>out.push([W.label||W.w+' wide',false,'after',W]));return out}
+  if(b)out.push(['Before',false,'before']);
+  if(PAGE.pairs)out.push([b?'After · light':'Light',false,'after'],[b?'After · dark':'Dark',true,'after']);
+  else out.push([b?'After':'',false,'after']);
+  return out}
+let FIT=true;
+function drawInto(el,s,tile){el.innerHTML='';for(const [label,dark,which,W] of shots(s)){const w=document.createElement('div');w.className='shot';if(label){const l=document.createElement('span');l.textContent=label;w.append(l)}
+  const scr=screen(s,dark,which,W);
+  if(W&&!tile&&FIT&&W.w>600){const k=Math.min(1,500/W.w),box=document.createElement('div');box.style.cssText=`width:${Math.round(W.w*k)}px;height:${Math.round(W.h*k)}px;overflow:hidden`;scr.style.transform=`scale(${k})`;scr.style.transformOrigin='top left';box.append(scr);w.append(box)}else w.append(scr);
+  el.append(w)}}
+/* journey + picker */
+let cur=0;const J=$('journey'),jump=$('jump');
+GROUPS.forEach(([g,name])=>{
+  const el=document.createElement('div');el.className='jg';el.innerHTML=`<h3>${name}</h3>`;
+  const og=document.createElement('optgroup');og.label=name;
+  STATES.forEach((s,i)=>{if(s.group!==g)return;
+    const b=document.createElement('button');b.type='button';b.className='jb';b.dataset.i=i;b.innerHTML=`<span>${num(i)}</span><span>${s.title}</span>`;b.onclick=()=>go(i,true);el.append(b);
+    const o=document.createElement('option');o.value=i;o.textContent=`${num(i)} · ${s.title}`;og.append(o)});
+  J.append(el);jump.append(og)});
+jump.onchange=()=>go(+jump.value,true);
+const R=PAGE.rows||{};
+function notes(s,i){const g=(GROUPS.find(x=>x[0]===s.group)||['',''])[1];
+  const off=ANS.off[s.id];
+  $('notes').innerHTML=`<div><span class="eyebrow">${num(i)} of ${N} · ${g}</span><h2>${s.title}</h2></div>
+  ${s.plain?`<div class="plainbox"><div><b>In plain words</b>${s.plain}</div>${s.example?`<div class="ex"><b>For example</b>${s.example}</div>`:''}</div>`:''}
+  ${s.ask?`<div class="nrow"><h3>${R.ask||'You ask'}</h3><div class="ask">${s.ask}</div></div>`:''}
+  <div class="nrow"><h3>${R.see||'What you see'}</h3><ul>${(s.see||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  ${s.press?`<div class="nrow"><h3>${R.press||'What you press'}</h3><p>${s.press}</p></div>`:''}
+  <div class="nrow"><h3>${PAGE.today}</h3><p class="today">${s.today||'—'}</p></div>
+  ${s.open?`<div class="open"><b>Open:</b> ${s.open}</div>`:''}
+  ${s.proof?`<div class="proof"><b>Proven by:</b> ${s.proof}</div>`:''}
+  <div class="tags">${s.src==='real'?`<span class="tag real">${PAGE.realLabel}</span>`:'<span class="tag ex">Example content</span>'}${s.proto?`<span class="tag proto">Needs a prototype: ${s.proto}</span>`:''}${(s.ids||[]).map(x=>`<span class="tag id">${x}</span>`).join('')}${(s.uses||[]).map(x=>`<span class="tag use">${x}</span>`).join('')}</div>
+  ${PAGE.answers?`<div class="offbox"><button type="button" class="btn${off!=null?' on':''}" id="offBtn">${off!=null?'Marked off · undo':'This is off'}</button><textarea id="offTxt" placeholder="What is wrong with this state?" ${off==null?'hidden':''}>${off||''}</textarea></div>`:''}`;
+  if(PAGE.answers){const b=$('offBtn'),t=$('offTxt');
+    b.onclick=()=>{if(ANS.off[s.id]==null){ANS.off[s.id]=''}else{delete ANS.off[s.id]}store.set(KEY,ANS);notes(s,i);markOff();if(ANS.off[s.id]!=null)$('offTxt').focus()};
+    t.oninput=()=>{ANS.off[s.id]=t.value;store.set(KEY,ANS)}}
+}
+function markOff(){J.querySelectorAll('.jb').forEach(b=>b.classList.toggle('off',ANS.off[STATES[+b.dataset.i].id]!=null))}
+function go(i,setHash){cur=(i+N)%N;const s=STATES[cur];drawInto($('desk'),s);notes(s,cur);jump.value=cur;$('count').textContent=`${cur+1} / ${N}`;
+  J.querySelectorAll('.jb').forEach(b=>{const on=+b.dataset.i===cur;b.setAttribute('aria-current',on);if(on&&J.scrollHeight>J.clientHeight)b.scrollIntoView({block:'nearest'})});
+  if(setHash){try{history.replaceState(null,'','#'+s.id)}catch(e){location.hash=s.id}}}
+$('prev').onclick=()=>go(cur-1,true);$('next').onclick=()=>go(cur+1,true);
+document.addEventListener('keydown',e=>{if(e.composedPath().some(n=>['TEXTAREA','SELECT','INPUT'].includes(n.tagName)))return;
+  if(e.key==='ArrowRight')go(cur+1,true);if(e.key==='ArrowLeft')go(cur-1,true)});
+const fromHash=()=>{const i=idx(location.hash.slice(1));return i<0?0:i};
+addEventListener('hashchange',()=>{const i=idx(location.hash.slice(1));if(i>=0){go(i,false);document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'})}});
+/* every state at once: each tile holds the same screens as the stage, scaled to fit */
+const F=PAGE.frame,ch=F.device==='phone'?22:0,cnt=PAGE.widths?PAGE.widths.length:(fix&&STATES.some(s=>s.before)?1:0)+(PAGE.pairs?2:1);
+const natW=PAGE.widths?PAGE.widths.reduce((a,W)=>a+W.w,0)+16*(cnt-1):(F.w+ch)*cnt+16*(cnt-1),natH=(PAGE.widths?Math.max(...PAGE.widths.map(W=>W.h)):F.h+ch)+(cnt>1?24:0);
+const scale=Math.min(1,(cnt>1?520:300)/natW),tw=Math.round(natW*scale),th=Math.round(natH*scale);
+const all=$('all');all.style.setProperty('--tile-w',`min(${tw}px,100%)`);const tiles=[];
+GROUPS.forEach(([g,name])=>{const h=document.createElement('div');h.className='gh';h.textContent=name;all.append(h);
+  STATES.forEach((s,i)=>{if(s.group!==g)return;const t=document.createElement('button');t.type='button';t.className='tile';
+    t.innerHTML=`<span><i>${num(i)}</i>${s.title}</span><div class="clip" style="width:${tw}px;height:${th}px"><div class="scaler" style="transform:scale(${scale});width:${natW}px"></div></div>`;
+    t.onclick=()=>{go(i,true);document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'})};all.append(t);tiles.push([t.querySelector('.scaler'),s])})});
+document.querySelector('.stage').classList.toggle('wide',natW>560||!!PAGE.widths);
+function paintAll(){tiles.forEach(([h,s])=>drawInto(h,s,true));go(cur,false)}
+if(PAGE.widths){$('fitbar').hidden=false;const fb=$('fitBtn'),rb=$('realBtn');fb.onclick=()=>{FIT=true;fb.classList.add('on');rb.classList.remove('on');go(cur,false)};rb.onclick=()=>{FIT=false;rb.classList.add('on');fb.classList.remove('on');go(cur,false)}}
+/* sections drawn from data; an empty one is hidden */
+const refLink=id=>{const i=idx(id);return i<0?id:`<a href="#${id}">${num(i)}</a>`};
+const refs=v=>String(v||'').split(/[\s,]+/).filter(Boolean).map(refLink).join(' ');
+const fill=(sec,el,html)=>{$(el).innerHTML=html;$(sec).hidden=!html};
+fill('secRules','rules',RULES.map(([b,t])=>`<li><b>${b}</b><span>${t}</span></li>`).join(''));
+fill('secResearch','research',RESEARCH.map(([a,b,c])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join(''));
+fill('secFlows','flows',FLOWS.map(f=>`<div class="card"><div class="h"><em>${f.id}</em><h3>${f.title}</h3></div><ol>${f.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join(''));
+fill('secWrong','wrong',WRONG.map(([a,b,c,st])=>`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td><td>${refs(st)}</td></tr>`).join(''));
+fill('secContract','contract',CONTRACT.map(([a,b,c,d])=>`<tr><td><code>${a}</code></td><td>${b}</td><td><code>${c}</code></td><td>${d||''}</td></tr>`).join(''));
+$('buildNote').textContent=BUILD_NOTE;
+fill('secBuild','build',BUILD.map(r=>r.length===1?`<tr class="grp"><td colspan="5">${r[0]}</td></tr>`:`<tr><td class="id">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${refs(r[3])}</td><td>${r[4]||''}</td></tr>`).join(''));
+fill('secBuilt','built',Object.keys(BUILT).length?STATES.map((s,i)=>{const b=BUILT[s.id];return `<tr><td>${num(i)} · ${s.title}</td><td>${b?(b[0]==='built'?'<span class="tag real">Built</span>':'<span class="tag ex">Different</span>'):'<span class="tag">Not yet</span>'}</td><td>${b&&b[1]||''}</td></tr>`}).join(''):'');
+fill('secTerms','terms',(typeof TERMS!=='undefined'?TERMS:[]).map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join(''));
+function qs(){fill('secQs','questions',QUESTIONS.map(q=>{const a=ANS.q[q.id]||{};
+  return `<li><b>${q.q}</b>${q.plain?`<span class="plainq">${q.plain}</span>`:''}${q.example?`<span class="exq">For example: ${q.example}</span>`:''}${q.decided?`<span class="decided">Decided, ${q.decided}</span>`:`<span class="pick"><b>My pick:</b> ${q.pick}</span>`}
+  ${PAGE.answers&&!q.decided?`<div class="ans"><button type="button" class="btn${a.v==='yes'?' on':''}" data-q="${q.id}" data-v="yes">Yes, take your pick</button><button type="button" class="btn${a.v==='else'?' on':''}" data-q="${q.id}" data-v="else">Something else</button></div>${a.v==='else'?`<textarea data-qt="${q.id}" placeholder="What would you like instead?">${a.t||''}</textarea>`:''}`:''}</li>`}).join(''));
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ANS.q[b.dataset.q]={...(ANS.q[b.dataset.q]||{}),v:b.dataset.v};store.set(KEY,ANS);qs()});
+  document.querySelectorAll('[data-qt]').forEach(t=>t.oninput=()=>{ANS.q[t.dataset.qt].t=t.value;store.set(KEY,ANS)})}
+qs();
+const opens=STATES.map((s,i)=>s.open?`<li><b>${num(i)} · ${s.title}.</b> ${s.open}</li>`:'').join('');
+$('notChecked').innerHTML=opens+NOT_CHECKED.map(x=>`<li>${x}</li>`).join('');
+/* answers: kept in this browser, and copied out as plain text */
+if(PAGE.answers){$('answerbar').hidden=false;markOff();
+  const fallback=t=>{let ta=$('copyFallback');if(!ta){ta=document.createElement('textarea');ta.id='copyFallback';$('answerbar').append(ta)}ta.value=t;ta.select()};
+  $('copyAnswers').onclick=()=>{const lines=[`Answers for: ${PAGE.title}`];
+    STATES.forEach((s,i)=>{if(ANS.off[s.id]!=null)lines.push(`State ${num(i)} (${s.title}) is off: ${ANS.off[s.id]||'(no note)'}`)});
+    QUESTIONS.forEach((q,i)=>{const a=ANS.q[q.id];if(a&&a.v)lines.push(`Q${i+1} ${q.q} — ${a.v==='yes'?'Yes, take your pick':'Something else: '+(a.t||'')}`)});
+    const text=lines.join('\n'),msg=m=>{$('copyMsg').textContent=m};
+    try{navigator.clipboard.writeText(text).then(()=>msg('Copied. Paste it into a message.'),()=>{fallback(text);msg('Select the text below and copy it.')})}catch(e){fallback(text);msg('Select the text below and copy it.')}}}
+new MutationObserver(paintAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintAll);
+paintAll();go(fromHash(),false);
+})();
+</script>
+</body>
+</html>

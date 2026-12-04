@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tandem Two Phones</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!-- PROTOTYPE · throwaway. Lives on the branch prototype/two-phones, never on main.
+     Built with Matt Pocock's prototype skill (logic branch). The script with id "logic" is the part worth keeping. -->
+<style>
+:root{--bg:#F4F4F6;--card:#fff;--ink:#0B0B0F;--mut:#5E5E66;--faint:#9A9AA2;--rule:#E2E2E6;--acc:#2047FF;--acc-soft:#E8EDFF;--warn:#FFE94A;--warn-soft:#FFFBE0;--bad:#E5312B;--bad-soft:#FDE8E7;--ok:#0F7A4D;--ok-soft:#E2F4EA;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B0B0F;--card:#17171C;--ink:#fff;--mut:#A6A6AE;--faint:#6E6E76;--rule:#2A2A31;--acc:#7D95FF;--acc-soft:#1E2444;--warn-soft:#2E2A0A;--bad-soft:#3A1614;--ok:#5FD39B;--ok-soft:#12301F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0B0F;--card:#17171C;--ink:#fff;--mut:#A6A6AE;--faint:#6E6E76;--rule:#2A2A31;--acc:#7D95FF;--acc-soft:#1E2444;--warn-soft:#2E2A0A;--bad-soft:#3A1614;--ok:#5FD39B;--ok-soft:#12301F;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:24px max(16px,env(safe-area-inset-left,0px)) 60px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font:800 34px/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:800 13px Archivo,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0}
+p{margin:0;max-width:78ch}
+.tag{display:inline-block;font:800 11px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--warn);color:#0B0B0F;padding:3px 7px;margin-bottom:8px}
+.q{background:var(--card);border-left:4px solid var(--acc);padding:14px 16px;display:grid;gap:6px}
+.q b{font:700 16px Archivo,sans-serif}
+button{font:inherit;cursor:pointer}
+.btn{height:34px;padding:0 12px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:700 13px Archivo,sans-serif;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--acc-soft)}
+.btn.on{background:var(--ink);color:var(--card)}
+.btn.blue{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* walkthroughs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{height:32px;padding:0 11px;border:0;background:var(--card);color:var(--mut);font:700 13px Archivo,sans-serif}
+.tab.on{background:var(--ink);color:var(--card)}
+.walk{background:var(--card);padding:16px;display:grid;gap:12px}
+.walk .what{color:var(--mut)}
+.walk .watch{padding:8px 12px;background:var(--acc-soft);font-size:14px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.steps .btn i{font-style:normal;font-family:var(--mono);font-size:11px;opacity:.6}
+.steps .btn.done{opacity:.4}
+.steps .btn.next{background:var(--acc);border-color:var(--acc);color:#fff}
+/* agreement */
+.agree{padding:12px 16px;font:700 16px Archivo,sans-serif;display:flex;gap:10px;align-items:center}
+.agree.yes{background:var(--ok-soft);color:var(--ok)} .agree.no{background:var(--warn-soft);color:var(--ink)}
+.agree small{font:500 14px Inter,sans-serif;color:var(--mut)}
+.last{font-size:14px;color:var(--mut)} .last b{color:var(--ink)}
+/* the three columns */
+.cols{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.25fr) minmax(280px,1fr);gap:16px;align-items:start}
+@media (max-width:1050px){.cols{grid-template-columns:1fr}}
+.col{background:var(--card);display:flex;flex-direction:column}
+.colh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:3px solid var(--ink);gap:8px}
+.colh b{font:800 20px Archivo,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1.5px solid var(--rule)}
+.ctl .btn{height:30px;font-size:12px;padding:0 9px}
+.status{padding:7px 14px;font:700 13px Archivo,sans-serif}
+.status.ok{color:var(--mut)} .status.wait{background:var(--warn);color:#0B0B0F} .status.bad{background:var(--bad);color:#fff}
+.list{padding:0 14px;min-height:200px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1.5px solid var(--rule)}
+.box{width:24px;height:24px;border:2.5px solid var(--ink);background:none;flex:none;display:grid;place-items:center;font:800 14px Archivo;color:var(--card);padding:0}
+.item.done .box{background:var(--ink)}
+.nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.nm b{font:700 16px Archivo,sans-serif}.item.done .nm b{color:var(--faint);text-decoration:line-through;font-weight:500}
+.nm small{font-size:12.5px;color:var(--mut)}
+.nm .lost{color:var(--bad)}
+.item.gone .nm b{color:var(--faint);font-weight:500}
+.av{width:24px;height:24px;display:grid;place-items:center;font:800 12px Archivo;background:var(--ink);color:var(--card);flex:none}
+.av.s{background:var(--acc);color:#fff}
+.x{border:0;background:none;color:var(--faint);font-size:18px;padding:0 4px}
+.link{border:0;background:none;color:var(--acc);font:800 12px Archivo;text-transform:uppercase;letter-spacing:.05em;padding:0}
+.sec{padding:12px 0 2px;font:800 12px Archivo;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.add{display:flex;margin:12px 14px 14px;background:var(--ink)}
+.add input{flex:1;min-width:0;border:0;background:none;color:var(--card);font:500 15px Archivo,sans-serif;padding:0 12px;height:44px}
+.add input::placeholder{color:var(--faint)}
+.add button{width:44px;border:0;background:var(--acc);color:#fff;font:800 18px Archivo}
+.queue{padding:8px 14px 12px;font:12px var(--mono);color:var(--mut);border-top:1.5px solid var(--rule)}
+/* server log */
+.log{font:12.5px/1.4 var(--mono);width:100%;border-collapse:collapse}
+.log th{font:800 10.5px Archivo;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px 8px;border-bottom:1.5px solid var(--rule)}
+.log td{padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.log tr.fresh td{background:var(--acc-soft)}
+.log .late{color:var(--bad)}
+.clock{font:700 26px var(--mono);letter-spacing:-.02em}
+.rules{background:var(--card);padding:14px 16px;display:grid;gap:8px}
+.rules ol{margin:0;padding-left:20px;display:grid;gap:3px;font-size:14px;color:var(--mut)}
+.rules ol b{color:var(--ink)}
+.switch{display:flex;gap:10px;align-items:center;font-size:14px;padding-top:6px;border-top:1.5px solid var(--rule)}
+.verdict{background:var(--card);padding:16px;display:grid;gap:8px}
+.verdict ul{margin:0;padding-left:20px;display:grid;gap:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="tag">Prototype · throwaway</span>
+  <h1>Tandem: two phones, one list</h1>
+</header>
+
+<div class="q"><b>The question</b><p>Do Tandem’s order rules keep both phones showing the same list, whatever order changes arrive in, with no signal, with a lost answer or with the server down? Press the steps in a walkthrough, or play freely: every change you make goes through a pretend server, and the bar under this box says whether the two phones agree.</p></div>
+
+<section class="rules"><h2>The rules being tested</h2>
+<ol>
+ <li><b>The phone first.</b> A change shows on your own phone straight away, then goes to the server.</li>
+ <li><b>Every change carries a tag</b>, so the same change sent twice is saved once.</li>
+ <li><b>The server numbers</b> every saved change: 1, 2, 3, with no gaps.</li>
+ <li><b>Newest wins</b>, by the time the change was <i>made</i>, on the phone’s clock corrected to the server’s at the last contact. Not by when it arrived.</li>
+ <li><b>The losing change is kept</b>, and shown, so Put back works.</li>
+ <li><b>The same name twice</b> (ignoring capitals) is one line, wanted by both.</li>
+ <li><b>No signal:</b> changes wait on the phone, in order, with no limit.</li>
+</ol>
+<label class="switch"><input type="checkbox" id="revive" checked> <span><b>A later tick brings a removed item back</b> (into Got it). Untick to see the other rule.</span></label>
+</section>
+
+<section style="display:grid;gap:10px"><h2>Walkthroughs</h2><div class="tabs" id="tabs"></div><div class="walk" id="walk"></div></section>
+
+<div class="agree" id="agree"></div>
+<div class="last" id="last"></div>
+
+<div class="cols">
+  <div class="col" id="alex"></div>
+  <div class="col" id="server"></div>
+  <div class="col" id="sam"></div>
+</div>
+
+<section class="verdict" id="verdictBox"><h2>What it showed</h2><ul id="verdict"></ul></section>
+</div>
+
+<!-- ============ THE LOGIC: pure, no page code. The part worth lifting into the real sync. ============ -->
+<script id="logic">
+const TandemSync = (() => {
+  const norm = s => s.trim().toLowerCase();
+  const clone = w => JSON.parse(JSON.stringify(w));
+
+  /* Fold a set of changes into a list. Changes are applied in the order they were MADE (corrected time),
+     ties broken by server number, then tag. Both phones and the server use this same function. */
+  function resolve(changes, rules) {
+    const sorted = [...changes].sort((a, b) => a.made - b.made || (a.num ?? 1e9) - (b.num ?? 1e9) || (a.tag < b.tag ? -1 : 1));
+    const items = new Map(), alias = {};
+    for (const c of sorted) {
+      if (c.kind === 'add') {
+        const twin = [...items.values()].find(i => !i.removed && norm(i.name) === norm(c.name));
+        if (twin) {
+          alias[c.item] = twin.id;
+          if (!twin.wantedBy.includes(c.by)) twin.wantedBy.push(c.by);
+          if (twin.qty && c.qty) twin.qty += c.qty;
+          twin.last = c; continue;
+        }
+        items.set(c.item, { id: c.item, name: c.name, qty: c.qty, addedBy: c.by, wantedBy: [c.by], ticked: false, removed: false, last: c, lost: [] });
+        continue;
+      }
+      const it = items.get(alias[c.item] || c.item);
+      if (!it) continue;
+      const before = it.last;
+      if (c.kind === 'tick') {
+        if (it.removed && !rules.tickRevives) { it.lost.push({ c, to: before }); continue; }
+        it.removed = false; it.ticked = true;
+      }
+      if (c.kind === 'untick') it.ticked = false;
+      if (c.kind === 'remove' || c.kind === 'clear') {
+        if (!it.removed && before && before.by !== c.by && c.made - before.made < 60) it.lost.push({ c: before, to: c });
+        it.removed = true;
+      }
+      if (c.kind === 'putback') { it.removed = false; it.ticked = false; }
+      it.last = c;
+    }
+    return [...items.values()];
+  }
+
+  const phone = who => ({ who, online: true, skew: 0, est: 0, known: [], queue: [], dropNext: false });
+
+  function start() {
+    const w = { t: 0, n: 0, rules: { tickRevives: true }, server: { up: true, log: [], next: 1 }, phones: { alex: phone('alex'), sam: phone('sam') }, lastNote: '' };
+    const seed = [['sam', 'Oat milk', 2], ['alex', 'Eggs'], ['sam', 'Bread']];
+    seed.forEach(([by, name, qty], i) => w.server.log.push({ num: w.server.next++, tag: 'seed' + i, kind: 'add', item: 'i' + i, name, qty, by, made: -300 + i * 10, arrived: -300 + i * 10 }));
+    for (const p of Object.values(w.phones)) p.known = clone(w.server.log);
+    w.n = seed.length;
+    return w;
+  }
+
+  /* Every online phone talks to the server after every action: it sends what waits, then catches up. */
+  function syncAll(w) {
+    const notes = [], heard = [];
+    /* pass 1: every reachable phone sends what waits */
+    for (const p of Object.values(w.phones)) {
+      if (!p.online || !w.server.up) continue;
+      p.est = p.skew;                                   // the phone learns how far its clock is off
+      for (const c of p.queue) {
+        const had = w.server.log.find(x => x.tag === c.tag);
+        if (had) { notes.push(`The server already had ${who(p.who)}’s change ${c.tag}: saved once, not twice.`); continue; }
+        w.server.log.push({ ...c, num: w.server.next++, arrived: w.t });
+      }
+      if (p.dropNext && p.queue.length) {               // the answer is lost: the phone never hears “saved”
+        p.dropNext = false; p.online = false;
+        notes.push(`${who(p.who)}’s signal dropped just after sending: the server saved it, the phone didn’t hear back and still holds it.`);
+        continue;
+      }
+      p.queue = []; heard.push(p);
+    }
+    /* pass 2: the server passes everything to every open phone (found by the prototype: doing this
+       inside pass 1 left the first phone one change behind the second) */
+    for (const p of heard) p.known = clone(w.server.log);
+    return notes;
+  }
+
+  const who = k => k === 'alex' ? 'Alex' : 'Sam';
+
+  function step(w0, a) {
+    const w = clone(w0); let note = '';
+    const p = a.who && w.phones[a.who];
+    if (a.type === 'make') {
+      const nowOnPhone = w.t + p.skew;
+      const id = a.kind === 'add' ? 'i' + (w.n++) : a.item;
+      p.queue.push({ tag: p.who[0] + (++w.n), kind: a.kind, item: id, name: a.name, qty: a.qty, by: p.who, made: nowOnPhone - p.est, phoneTime: nowOnPhone });
+    }
+    if (a.type === 'signal') { p.online = a.on; note = `${who(a.who)} ${a.on ? 'has signal again' : 'lost signal'}.`; }
+    if (a.type === 'server') { w.server.up = a.up; note = a.up ? 'The server is back.' : 'The server is down.'; }
+    if (a.type === 'wait') { w.t += a.secs; note = `${a.secs >= 60 ? a.secs / 60 + ' minute' + (a.secs > 60 ? 's' : '') : a.secs + ' seconds'} pass.`; }
+    if (a.type === 'clock') { p.skew = a.skew; note = `${who(a.who)}’s phone clock is now ${a.skew === 0 ? 'right' : (a.skew > 0 ? a.skew / 60 + ' min fast' : -a.skew / 60 + ' min slow')}.`; }
+    if (a.type === 'drop') { p.dropNext = true; note = `${who(a.who)}’s signal will drop right after the next send.`; }
+    if (a.type === 'rules') { w.rules = { ...w.rules, ...a.rules }; }
+    if (a.type !== 'wait') w.t += 1;
+    const notes = syncAll(w);
+    w.lastNote = [note, ...notes].filter(Boolean).join(' ');
+    return w;
+  }
+
+  const view = (w, k) => resolve([...w.phones[k].known, ...w.phones[k].queue], w.rules);
+  const serverView = w => resolve(w.server.log, w.rules);
+  const shape = list => JSON.stringify(list.map(i => [norm(i.name), i.qty || 0, i.ticked, i.removed, [...i.wantedBy].sort()]).sort());
+  function agree(w) {
+    const a = view(w, 'alex'), s = view(w, 'sam');
+    const same = shape(a) === shape(s);
+    const settled = !w.phones.alex.queue.length && !w.phones.sam.queue.length && w.phones.alex.online && w.phones.sam.online && w.server.up;
+    return { same, settled, matchesServer: shape(a) === shape(serverView(w)) };
+  }
+  return { start, step, view, serverView, agree, resolve };
+})();
+</script>
+
+<!-- ============ THE PAGE: a thin shell over the logic ============ -->
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const W = TandemSync;
+let world = W.start();
+const NAME = { alex: 'Alex', sam: 'Sam' };
+const T = s => { const d = new Date(Date.UTC(2026, 11, 3, 10, 0, 0) + s * 1000); return d.toISOString().slice(11, 19) };
+const findItem = (k, name) => W.view(world, k).find(i => i.name.toLowerCase() === name.toLowerCase());
+const act = a => { world = W.step(world, a); render() };
+
+/* free-play actions, in domain words */
+const add = (k, text) => { const m = text.trim().match(/^(\d+)\s+(.+)$/); act({ type: 'make', who: k, kind: 'add', name: m ? m[2] : text.trim(), qty: m ? +m[1] : undefined }) };
+const change = (k, name, kind) => { const it = findItem(k, name); if (it) act({ type: 'make', who: k, kind, item: it.id }) };
+
+const KIND = { add: 'added', tick: 'ticked', untick: 'unticked', remove: 'removed', clear: 'cleared', putback: 'put back' };
+function itemRow(k, i) {
+  const mine = i.addedBy === k, other = k === 'alex' ? 'sam' : 'alex';
+  const lastBy = i.last.by === k ? 'You' : NAME[i.last.by];
+  const both = i.wantedBy.length > 1 ? ` · ${mine ? NAME[other] : 'you'} added it too` : '';
+  const lost = i.lost.map(l => `<small class="lost">${l.c.by === k ? 'Your' : NAME[l.c.by] + '’s'} ${KIND[l.c.kind].replace('ed', '').replace('put back', 'put-back')} at ${T(l.c.made)} lost to ${l.to.by === k ? 'your' : NAME[l.to.by] + '’s'} ${KIND[l.to.kind] === 'removed' ? 'removal' : KIND[l.to.kind]} at ${T(l.to.made)}</small>`).join('');
+  if (i.removed) return `<div class="item gone"><span class="nm"><b>${lastBy} ${KIND[i.last.kind]} ${i.name}</b>${lost}</span><button class="link" data-k="${k}" data-n="${i.name}" data-do="putback">Put back</button></div>`;
+  return `<div class="item${i.ticked ? ' done' : ''}"><button class="box" data-k="${k}" data-n="${i.name}" data-do="${i.ticked ? 'untick' : 'tick'}" aria-label="${i.ticked ? 'Untick' : 'Tick'} ${i.name}">${i.ticked ? '✓' : ''}</button><span class="nm"><b>${i.qty ? i.qty + ' ' : ''}${i.name}</b><small>${lastBy} ${KIND[i.last.kind]} this at ${T(i.last.made)}${both}</small>${lost}</span><span class="av${mine ? '' : ' s'}">${NAME[i.addedBy][0]}</span><button class="x" data-k="${k}" data-n="${i.name}" data-do="remove" aria-label="Remove ${i.name}">×</button></div>`;
+}
+function phoneCol(k) {
+  const p = world.phones[k], list = W.view(world, k);
+  const open = list.filter(i => !i.ticked && !i.removed), done = list.filter(i => i.ticked && !i.removed), gone = list.filter(i => i.removed);
+  const st = !world.server.up && p.online ? ['bad', 'Couldn’t reach Tandem · your list is safe on this phone'] : !p.online ? ['wait', `No signal · ${p.queue.length} change${p.queue.length === 1 ? '' : 's'} wait on this phone`] : p.queue.length ? ['wait', `${p.queue.length} waiting`] : ['ok', `Up to date · has every change up to #${world.server.next - 1}`];
+  const clockLabel = p.skew === 0 ? 'Clock right' : p.skew > 0 ? `Clock ${p.skew / 60} min fast` : `Clock ${-p.skew / 60} min slow`;
+  return `<div class="colh"><b>${NAME[k]}’s phone</b><span class="clock" style="font-size:15px">${T(world.t + p.skew)}</span></div>
+  <div class="ctl"><button class="btn${p.online ? '' : ' on'}" data-sig="${k}">${p.online ? 'Lose signal' : 'Signal back'}</button><button class="btn" data-drop="${k}" ${p.dropNext || !p.online ? 'disabled' : ''}>${p.dropNext ? 'Will drop after next send' : 'Drop signal after next send'}</button><button class="btn" data-clock="${k}">${clockLabel}</button></div>
+  <div class="status ${st[0]}">${st[1]}</div>
+  <div class="list">${open.map(i => itemRow(k, i)).join('')}${done.length ? `<div class="sec">Got it · ${done.length}</div>` + done.map(i => itemRow(k, i)).join('') : ''}${gone.map(i => itemRow(k, i)).join('')}</div>
+  <form class="add" data-add="${k}"><input placeholder="Add an item, like “2 milk”" aria-label="Add an item on ${NAME[k]}’s phone"><button aria-label="Add">↑</button></form>
+  <div class="queue">${p.queue.length ? 'Waiting on this phone: ' + p.queue.map(c => `${c.tag} ${c.kind}${c.name ? ' ' + c.name : ''} (made ${T(c.made)})`).join(' · ') : 'Nothing waiting on this phone.'}</div>`;
+}
+function serverCol() {
+  const s = world.server, rows = [...s.log].reverse().slice(0, 14);
+  const name = c => c.name || (W.serverView(world).find(i => i.id === c.item) || {}).name || c.item;
+  return `<div class="colh"><b>Pretend server</b><span class="clock">${T(world.t)}</span></div>
+  <div class="ctl"><button class="btn${s.up ? '' : ' on'}" data-srv>${s.up ? 'Take the server down' : 'Bring the server back'}</button><button class="btn" data-wait="10">Wait 10 s</button><button class="btn" data-wait="60">Wait 1 min</button><button class="btn" data-reset>Start again</button></div>
+  <div class="status ${s.up ? 'ok' : 'bad'}">${s.up ? `${s.log.length} changes saved, numbered 1 to ${s.next - 1}` : 'Down: phones keep their changes and try again'}</div>
+  <table class="log"><thead><tr><th>#</th><th>Change</th><th>By</th><th>Made</th><th>Arrived</th></tr></thead><tbody>
+  ${rows.map(c => `<tr class="${c.arrived >= world.t - 1 ? 'fresh' : ''}"><td>${c.num}</td><td>${c.kind} ${name(c)}${c.qty ? ' ×' + c.qty : ''}<br><span style="color:var(--faint)">tag ${c.tag}</span></td><td>${NAME[c.by]}</td><td>${T(c.made)}</td><td class="${c.arrived - c.made > 20 ? 'late' : ''}">${T(c.arrived)}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+/* walkthroughs: each step is a real action */
+const WALKS = [
+ { id: 'add', title: 'Add and see it', pages: 'List 4–5 · Sync 1',
+   what: 'Alex adds “2 lemons”. Watch it appear on Alex’s phone first, get a number on the server, and land on Sam’s phone.',
+   watch: 'The bar should stay green: both phones agree after every step.',
+   steps: [['Alex adds “2 lemons”', () => add('alex', '2 lemons')], ['Sam ticks Lemons', () => change('sam', 'Lemons', 'tick')]] },
+ { id: 'conflict', title: 'Tick against remove', pages: 'List 10 · Sync 4',
+   what: 'Sam ticks Oat milk in the shop; three seconds later Alex removes it at home. Both have signal.',
+   watch: 'The later change (Alex’s removal) wins. Sam’s phone says who removed it and shows the lost tick. Put back brings it back on both.',
+   steps: [['Sam ticks Oat milk', () => change('sam', 'Oat milk', 'tick')], ['Wait 3 s', () => act({ type: 'wait', secs: 3 })], ['Alex removes Oat milk', () => change('alex', 'Oat milk', 'remove')], ['Sam presses Put back', () => change('sam', 'Oat milk', 'putback')]] },
+ { id: 'same', title: 'Both add milk', pages: 'List 11 · Sync 5',
+   what: 'Alex adds “Milk”, then Sam adds “milk”, a few seconds apart.',
+   watch: 'One line, wanted by both. Capitals don’t matter.',
+   steps: [['Alex adds “Milk”', () => add('alex', 'Milk')], ['Wait 10 s', () => act({ type: 'wait', secs: 10 })], ['Sam adds “milk”', () => add('sam', 'milk')]] },
+ { id: 'basement', title: 'The shop basement', pages: 'List 14–15 · Sync 7–8',
+   what: 'Sam loses signal, ticks Eggs and Bread and adds Cereal. Meanwhile Alex adds Coffee. Then Sam walks outside.',
+   watch: 'While Sam has no signal the bar is yellow (they differ, and that’s expected). When signal is back it turns green, with every change once.',
+   steps: [['Sam loses signal', () => act({ type: 'signal', who: 'sam', on: false })], ['Sam ticks Eggs', () => change('sam', 'Eggs', 'tick')], ['Sam ticks Bread', () => change('sam', 'Bread', 'tick')], ['Sam adds “Cereal”', () => add('sam', 'Cereal')], ['Alex adds “Coffee”', () => add('alex', 'Coffee')], ['Wait 1 min', () => act({ type: 'wait', secs: 60 })], ['Sam’s signal is back', () => act({ type: 'signal', who: 'sam', on: true })]] },
+ { id: 'late', title: 'An old tick arrives late', pages: 'Sync Q1',
+   what: 'Sam ticks Oat milk with no signal at about 10:00. Twenty seconds later Alex, at home, removes Oat milk. Sam only gets signal a minute later.',
+   watch: 'Sam’s tick arrives last but was made first, so Alex’s removal wins. Untick the switch at the top and run it again to compare the other rule.',
+   steps: [['Sam loses signal', () => act({ type: 'signal', who: 'sam', on: false })], ['Sam ticks Oat milk', () => change('sam', 'Oat milk', 'tick')], ['Wait 10 s', () => act({ type: 'wait', secs: 10 })], ['Wait 10 s', () => act({ type: 'wait', secs: 10 })], ['Alex removes Oat milk', () => change('alex', 'Oat milk', 'remove')], ['Wait 1 min', () => act({ type: 'wait', secs: 60 })], ['Sam’s signal is back', () => act({ type: 'signal', who: 'sam', on: true })]] },
+ { id: 'buyafter', title: 'Bought after it was removed', pages: 'New case',
+   what: 'Alex removes Oat milk at home. Sam, with no signal, still sees it and buys it, ticking it after the removal.',
+   watch: 'With the switch on, Sam’s later tick wins and the milk comes back under Got it on both phones. With it off, the tick is lost and Sam is told. Which is right?',
+   steps: [['Sam loses signal', () => act({ type: 'signal', who: 'sam', on: false })], ['Alex removes Oat milk', () => change('alex', 'Oat milk', 'remove')], ['Wait 1 min', () => act({ type: 'wait', secs: 60 })], ['Sam ticks Oat milk', () => change('sam', 'Oat milk', 'tick')], ['Sam’s signal is back', () => act({ type: 'signal', who: 'sam', on: true })]] },
+ { id: 'lost', title: 'A lost answer', pages: 'Sync 6, 16',
+   what: 'Alex adds Coffee, but the signal drops just after it’s sent: the server saves it, the phone never hears “saved”. When the signal is back the phone sends it again.',
+   watch: 'The server log shows Coffee once. “Saved once, not twice” appears in the last-step line.',
+   steps: [['Alex’s signal will drop after sending', () => act({ type: 'drop', who: 'alex' })], ['Alex adds “Coffee”', () => add('alex', 'Coffee')], ['Wait 10 s', () => act({ type: 'wait', secs: 10 })], ['Alex’s signal is back', () => act({ type: 'signal', who: 'alex', on: true })]] },
+ { id: 'down', title: 'Server down', pages: 'List 16 · Sync 14',
+   what: 'The server goes down. Both people keep using the list. Then it comes back.',
+   watch: 'Both phones show the red bar and keep their changes. When the server is back, both catch up and agree.',
+   steps: [['Take the server down', () => act({ type: 'server', up: false })], ['Alex adds “Butter”', () => add('alex', 'Butter')], ['Sam ticks Eggs', () => change('sam', 'Eggs', 'tick')], ['Wait 1 min', () => act({ type: 'wait', secs: 60 })], ['Bring the server back', () => act({ type: 'server', up: true })]] },
+ { id: 'clock', title: 'A wrong clock', pages: 'Sync Q1, the weak spot',
+   what: 'Sam’s phone clock is 3 minutes slow. While Sam has signal, Tandem corrects it. Then Sam goes offline and the clock is fixed (say, by the phone network) before Sam ticks anything.',
+   watch: 'First run: correction works, the right change wins. Last steps: the correction Sam’s phone learned is now wrong by 3 minutes, so its offline tick is dated 3 minutes late and beats Alex’s removal that really came later.',
+   steps: [['Sam’s clock: 3 min slow', () => act({ type: 'clock', who: 'sam', skew: -180 })], ['Sam loses signal', () => act({ type: 'signal', who: 'sam', on: false })], ['Sam’s clock fixed while offline', () => act({ type: 'clock', who: 'sam', skew: 0 })], ['Sam ticks Bread', () => change('sam', 'Bread', 'tick')], ['Wait 1 min', () => act({ type: 'wait', secs: 60 })], ['Alex removes Bread', () => change('alex', 'Bread', 'remove')], ['Sam’s signal is back', () => act({ type: 'signal', who: 'sam', on: true })]] }];
+let walk = WALKS[0], at = 0;
+function startWalk(wk) { walk = wk; at = 0; world = W.start(); world.rules.tickRevives = $('revive').checked; world.lastNote = 'Fresh start: both phones have Oat milk, Eggs and Bread.'; render() }
+function renderWalk() {
+  $('tabs').innerHTML = WALKS.map(x => `<button class="tab${x === walk ? ' on' : ''}" data-walk="${x.id}">${x.title}</button>`).join('');
+  $('walk').innerHTML = `<div class="row" style="justify-content:space-between"><b style="font:800 18px Archivo">${walk.title}</b><span class="last">${walk.pages}</span></div><p class="what">${walk.what}</p><div class="watch"><b>Watch for:</b> ${walk.watch}</div>
+  <div class="steps">${walk.steps.map((s, i) => `<button class="btn${i < at ? ' done' : i === at ? ' next' : ''}" data-step="${i}" ${i !== at ? 'disabled' : ''}><i>${i + 1}</i>${s[0]}</button>`).join('')}<button class="btn" data-restart>Run it again</button></div>`;
+}
+function render() {
+  renderWalk();
+  $('alex').innerHTML = phoneCol('alex'); $('sam').innerHTML = phoneCol('sam'); $('server').innerHTML = serverCol();
+  const g = W.agree(world);
+  $('agree').className = 'agree ' + (g.same ? 'yes' : 'no');
+  $('agree').innerHTML = g.same ? `✓ Both phones show the same list${g.settled ? (g.matchesServer ? '' : ' · <small>but not the server’s</small>') : ' <small>(something still waits)</small>'}` : `≠ The phones differ right now <small>${g.settled ? '— with nothing waiting, this is a bug' : '— expected while a change waits'}</small>`;
+  $('last').innerHTML = world.lastNote ? `<b>Last step:</b> ${world.lastNote}` : '';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.walk) return startWalk(WALKS.find(x => x.id === b.dataset.walk));
+  if (b.dataset.step) { walk.steps[+b.dataset.step][1](); at++; return render() }
+  if ('restart' in b.dataset) return startWalk(walk);
+  if ('reset' in b.dataset) return startWalk(walk);
+  if (b.dataset.do) return change(b.dataset.k, b.dataset.n, b.dataset.do);
+  if (b.dataset.sig) return act({ type: 'signal', who: b.dataset.sig, on: !world.phones[b.dataset.sig].online });
+  if (b.dataset.drop) return act({ type: 'drop', who: b.dataset.drop });
+  if (b.dataset.clock) { const k = b.dataset.clock, s = world.phones[k].skew; return act({ type: 'clock', who: k, skew: s === 0 ? -180 : s < 0 ? 180 : 0 }) }
+  if ('srv' in b.dataset) return act({ type: 'server', up: !world.server.up });
+  if (b.dataset.wait) return act({ type: 'wait', secs: +b.dataset.wait });
+});
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target, v = f.querySelector('input').value; if (v.trim()) add(f.dataset.add, v); });
+$('revive').onchange = () => act({ type: 'rules', rules: { tickRevives: $('revive').checked } });
+
+$('verdict').innerHTML = [
+ '<b>The rules hold.</b> All nine walkthroughs, plus both people adding the same thing with no signal, end with both phones showing the same list as the server, with the revival switch on and with it off (checked by running every walkthrough in code, 3 Dec).',
+ '<b>Found a bug in the idea, fixed:</b> the server must pass a change to every open phone <i>after</i> all phones have sent theirs. Done one phone at a time, the first phone stayed one change behind. This is now a rule for the build (SY-03).',
+ '<b>Found a weak spot:</b> correcting the clock by the gap measured at the last contact goes wrong if the phone’s clock is changed while it has no signal (walkthrough “A wrong clock”): the offline tick is dated 3 minutes late and beats a removal that really came after it. The fix: date offline changes by the server’s time at the last contact plus the phone’s own stopwatch since then, which doesn’t jump when the clock is changed.',
+ '<b>A new question for you:</b> “Bought after it was removed”. Sam, with no signal, buys and ticks milk that Alex had removed. Should the milk come back under Got it on both phones (switch on), or should the tick be lost, with Sam told (switch off)?'].map(x => `<li>${x}</li>`).join('');
+startWalk(WALKS[0]);
+})();
+</script>
+</body>
+</html>
