@@ -44,6 +44,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## The review pass
+
+[references/review-pass.md](references/review-pass.md) asks five other people's skills to review every page when they are installed. Their text is not copied here; the built-in checklists are our own short versions, used only when a skill is missing.
+
+- **ui-ux-pro-max** (UX guidelines), by Next Level Builder: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+- **impeccable** (`critique`, `audit`), by Paul Bakaus: https://github.com/pbakaus/impeccable
+- **unslop** (finds and fixes AI-looking UI), by Damir Sokolovsky, CC BY 4.0: https://github.com/heydamir/unslop
+- **design-taste-frontend** (tasteskill, anti-slop), by Leonxlnx: https://github.com/Leonxlnx/taste-skill
+- **humanizer** (removes the signs of AI writing), by Siqi Chen: https://github.com/blader/humanizer
+
 ## Anthropic's skill-creator
 
 This skill was written and tested with Anthropic's `skill-creator`: every test prompt was run with and without the skill before it was shared. The tests are kept beside the skill, not inside it, so a test run cannot read its own expected answers.

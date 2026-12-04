@@ -37,6 +37,7 @@ h1{font-size:32px;font-weight:600;letter-spacing:-.01em} h2{font-size:21px;font-
 p{margin:0;max-width:68ch} a{color:var(--accent)}
 .eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .meta{color:var(--muted);font-size:13.5px}
+.review{margin-top:4px}.review b{color:var(--ink)}
 header{display:flex;flex-direction:column;gap:10px}
 .facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:var(--muted)}
 .facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
@@ -190,6 +191,7 @@ dialog.pv::backdrop{background:rgba(10,12,16,.6)}
   <p id="lede"></p>
   <div class="facts" id="facts"></div>
   <p class="meta" id="links"></p>
+  <p class="meta review" id="review" hidden></p>
 </header>
 
 <nav class="secnav" id="secnav" aria-label="Sections of this page"></nav>
@@ -311,6 +313,7 @@ const BUILD=[['Part 1 · the screens'],['TK-01','Welcome','The first screen','we
 const BUILT={};                     // after the build: {stateId:['built'|'different','note']}
 const QUESTIONS=[{id:'q1',q:'Sign in with Apple only, at first?',plain:'How people prove it is them when they open the app.',example:'A door that opens with your face, instead of a key you can lose.',pick:'Yes: one tap, no password to forget.'}];
 const TERMS=[['Sync','Making two phones show the same list, by sending each change to the other.']];  // every technical word used on the page  // add decided:'2 Dec: …' once answered
+const REVIEW='';  // the review pass (references/review-pass.md), e.g. 'Reviewed by a fresh agent: UX, craft, taste, words. 14 fixed, 2 became questions. Details in review.md.'
 const NOT_CHECKED=['<b>Example content throughout.</b> No real account was used.'];
 /* ===================================== END OF DATA ===================================== */
 
@@ -321,6 +324,7 @@ const KEY='sbc:'+location.pathname+':answers';
 const ANS=store.get(KEY)||{off:{},q:{}};
 $('eyebrow').textContent=PAGE.eyebrow;$('title').textContent=PAGE.title;
 if(document.title==='FEATURE NAME')document.title=PAGE.title;
+if(REVIEW){$('review').hidden=false;$('review').innerHTML='<b>Review pass</b> · '+REVIEW;}
 $('lede').textContent=PAGE.lede;$('links').innerHTML=PAGE.links||'';$('doneWhen').textContent=PAGE.doneWhen;$('rulesTitle').textContent=PAGE.rulesTitle;
 const N=STATES.length,num=i=>String(i+1),idx=id=>STATES.findIndex(s=>s.id===id);
 const fix=PAGE.mode==='fix';

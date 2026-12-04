@@ -80,6 +80,7 @@ Read each plain line back as the person would: if they would ask "what does that
 A finished page is clean and complete: every state drawn, every note filled, the plain lines on every state and question, the word list, flows, failures, build list, questions with picks, Not checked. [examples/](../examples/) holds finished pages: open one before drawing and match its level of detail.
 
 ## Drawing well
+- **The review pass comes after the drawing.** A fresh reviewer checks every state for UX, craft, taste and words before the person sees the page ([review-pass.md](review-pass.md)). Draw well anyway: the pass catches what slipped, it is not the plan.
 - **Never name a helper `top`, `parent`, `self`, `name`, `status`, `length`, `origin`, `history` or `location`.** The data block runs as a top-level script; those names belong to the browser window, the script stops at the first line, and the page is blank with no syntax error. Twice in testing a helper called `top` broke a whole page. `node --check` does not catch it: open the page in a browser.
 - **Link files, not folders, and only pages that exist.** Write `../list-20261202/index.html`; a bare folder link opened from a file shows a folder listing. A Planned screen on the map gets no link until its page is drawn.
 - **Real size, real look.** A sketch-style mock is a failure when the app has a Ground. When it has none yet, make the Ground first.

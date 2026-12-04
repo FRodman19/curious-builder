@@ -16,9 +16,32 @@ It runs nine steps, in order. You can start at any step, and a step that is alre
 8. **Hand off.** A build list per page, in order, with every state covered.
 9. **Close.** After the build, it checks every state against its number.
 
+Before you see any page, a **review pass** checks every drawn state through four lenses: UX, craft, taste (does it look AI-made?) and words. A fresh reviewer does it, using these skills when they are installed:
+- [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) for UX
+- [impeccable](https://github.com/pbakaus/impeccable) for craft
+- [unslop](https://github.com/heydamir/unslop) or [design-taste-frontend](https://github.com/Leonxlnx/taste-skill) for taste
+- [humanizer](https://github.com/blader/humanizer) for words
+
+If one isn't installed, a short built-in checklist takes its place. Your look and your decisions always win: a finding that would change them becomes a question on the page. Each finding is listed in `review.md` beside the page.
+
 Every card on the page says what it means "In plain words" and gives an example, and every page ends with a word list. Someone who isn't technical can decide from it.
 
 It works for phone apps, desktop and web apps, websites, apps on several devices, AI chats, and things with no screen at all (APIs, command lines, background jobs). For those it draws what reaches a person.
+
+## Actions
+
+Ask for one step by name, or for nothing and it runs the whole thing from wherever your project is:
+
+```
+/screens-before-code                    the whole run
+/screens-before-code grill <idea>       settle the decisions only
+/screens-before-code draw checkout      the feature page, every state
+/screens-before-code fix <what's wrong> a fix sheet, before and after
+/screens-before-code review <page>      only the review pass
+/screens-before-code handoff            the build list
+```
+
+Also `ground`, `map`, `decide`, `prototype`, `close` and `show`. In Codex it's `$screens-before-code review`. In any chat, just say it ("only review the checkout page").
 
 ## Who it is for
 
@@ -35,7 +58,7 @@ cp -R curious-builder/skills/screens-before-code ~/.claude/skills/
 
 For Codex, copy it into `~/.codex/skills/` instead. Other agents that read a `SKILL.md` work the same way.
 
-Recommended: Matt Pocock's skills, for the grilling and prototype steps. In Claude Code:
+Recommended: Matt Pocock's skills, for the grilling and prototype steps, and the five review skills linked above. In Claude Code, Pocock's skills install with:
 
 ```bash
 claude plugin install mattpocock-skills@claude-plugins-official

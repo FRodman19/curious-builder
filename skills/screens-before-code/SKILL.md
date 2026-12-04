@@ -1,6 +1,6 @@
 ---
 name: screens-before-code
-description: Screens Before Code — design an app, a feature or a fix as one HTML page that draws every screen and every state at its real size, in the project's own look, before any code is written. It grills the decisions out of the person first, then draws, then hands off to prototype and build. Use it whenever someone wants to design, plan, spec, redesign or map an app, a screen, a flow, a feature or a fix; asks how something should look or work; wants mockups of every state, a screen map, a flow page or a design system for a new app; or is about to build something people will see and nothing is designed yet. Backends, APIs, command-line tools, agents and background jobs count too: the skill draws what reaches a person.
+description: "Screens Before Code — design an app, a feature or a fix as one HTML page that draws every screen and every state at its real size, in the project's own look, before any code is written. It grills the decisions out of the person first, then draws, then hands off to prototype and build. Use it whenever someone wants to design, plan, spec, redesign or map an app, a screen, a flow, a feature or a fix; asks how something should look or work; wants mockups of every state, a screen map, a flow page or a design system for a new app; or is about to build something people will see and nothing is designed yet. Backends, APIs, command-line tools, agents and background jobs count too: the skill draws what reaches a person. One step can be asked for by name, such as review, draw, fix or handoff."
 ---
 
 # Screens Before Code
@@ -10,6 +10,27 @@ By Frank, Curious Builder. Credits: [CREDITS.md](CREDITS.md).
 A person decides faster and better by pointing at "state 14 is off" than by reading a spec. So every screen and every state is drawn at its real size, in the app's real look, and decided by number **before** any code exists. The build then copies decisions instead of making them, and nothing is built twice.
 
 The page never comes first. Decisions come first (grilling), then the drawing, then the build. A vague one-line request is the start of a grilling, never the start of a drawing.
+
+## Actions
+
+The person can ask for one step by name. In Claude Code they type `/screens-before-code <action>`, in Codex `$screens-before-code <action>`, and anywhere they can just say it ("only review the checkout page"). With no action, run the whole run from wherever the project is.
+
+| Action | What it does | Steps |
+|---|---|---|
+| *(none)* | The whole run, starting at the first step not yet done | 1 → 9 |
+| `grill <idea or feature>` | Settle the decisions and write `decisions.md`. Draws nothing | 1, 2 |
+| `ground` | The look: three directions for a new app, or the Ground from its code. Then the review pass | 1, 3 |
+| `map` | Every screen and how they connect | 1, 4 |
+| `draw <feature>` | The feature page, every state. Grilling shrinks to a check. Then the review pass | 1, 5 |
+| `fix <what is wrong>` | A fix sheet: Before and After per state. Then the review pass | 1, 5 (fix mode) |
+| `review <page>` | Only the [review pass](references/review-pass.md) on a page that exists | the pass |
+| `decide` | Read the person's answers, mark them Decided on the page and in `decisions.md` | 6 |
+| `prototype <question>` | Matt Pocock's prototype for a question a drawing cannot answer | 7 |
+| `handoff` | The build list per page, in order | 8 |
+| `close` | After the build: check every state against its number | 9 |
+| `show` | Show the pages: publish, serve on this computer, or give the files | Showing the pages |
+
+Every action starts with a quick step 1, so it uses the look and decisions that exist and never redoes them. It runs only its own steps, then ends with **You are here** and what comes next. An action for a step whose input is missing (a `handoff` with nothing decided) says what is missing and offers the step that makes it.
 
 ## The run
 
@@ -62,7 +83,9 @@ Facts are your job: look them up, never ask the person for what the project can 
 
 The Ground is the app's look as a page: colour, type, spacing, the components drawn live. Every later page takes its styles from it, so pages always look like the app. Follow the start file from step 1 and [templates/ground.html](templates/ground.html).
 
-**Done when** the Ground page exists and the person has picked or confirmed it.
+Before the person sees the directions or the Ground, run [the review pass](references/review-pass.md) on them.
+
+**Done when** the Ground page exists, its review pass is done, and the person has picked or confirmed it.
 
 ### 4 · App map, if the app has none
 
@@ -79,9 +102,11 @@ Read [references/recipe.md](references/recipe.md) before drawing: it is the anat
 - A question grilling left open is a **question with your pick**, never a guess drawn as fact.
 - Flag any question a drawing cannot answer as *Needs a prototype*: **feel** (a drag, a camera move), **logic** (two devices at once, an undo), or **look** (two layouts still split). See [handoffs/to-prototype.md](handoffs/to-prototype.md).
 
-Check it before anyone sees it: open the page in a browser, step through every state, look at "every state at once" to see it is one look, and load it at phone width. Then show it: see **Showing the pages**.
+Check it before anyone sees it: open the page in a browser, step through every state, look at "every state at once" to see it is one look, and load it at phone width.
 
-**Done when** every decision is on a numbered state, every failure has a state, the page passes the check above, and the person has the link or the file path.
+Then run **[the review pass](references/review-pass.md)**: a fresh reviewer looks at every drawn state through four lenses (UX with `ui-ux-pro-max`, craft with `impeccable`, taste with `unslop` or `design-taste-frontend`, words with `humanizer`, or the built-in checklists when one is not installed). Fix the findings in one batch, recheck once, and fill `REVIEW` on the page. A fix sheet gets the same pass. Then show it: see **Showing the pages**.
+
+**Done when** every decision is on a numbered state, every failure has a state, the page passes the check above, the review pass is done (`review.md` beside the page, `REVIEW` filled), and the person has the link or the file path.
 
 ### 6 · Decide
 
